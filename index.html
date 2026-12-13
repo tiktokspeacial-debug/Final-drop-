@@ -203,7 +203,7 @@
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING REAL KOTA MAP...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Kishore Sagar Talab • Seven Wonders • Chambal Bridge • Aerodrome Circle</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Kishore Sagar Talab • Jagmandir • Seven Wonders • Chambal Bridge</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -263,8 +263,8 @@
           <span style="color:#94a3b8;">Reward: +500 Coins per task</span>
         </div>
         <div class="car-card">
-          <b>2. Kishore Sagar & Seven Wonders Tour</b>
-          <span style="color:#94a3b8;">KST & Jagmandir checkpoint (+500 Coins)</span>
+          <b>2. Kishore Sagar & Jagmandir Tour</b>
+          <span style="color:#94a3b8;">KST Pal & Seven Wonders checkpoint (+500 Coins)</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -315,7 +315,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script>
-    // Top speeds in m/s (1 m/s = 3.6 KM/H, so 36 m/s = ~130 KM/H realistic city speed)
     const CARS = [
       { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 34, accel: 9, cyber: true },
       { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 36, accel: 9.5 },
@@ -440,16 +439,16 @@
 
     const waterTex = makeTex(256, 256, (ctx, w, h) => {
       ctx.fillStyle = "#0a587a"; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 800; i++) {
+      for (let i = 0; i < 900; i++) {
         ctx.fillStyle = "rgba(125,211,252,0.22)";
-        ctx.fillRect(Math.random() * w, Math.random() * h, 22, 2);
+        ctx.fillRect(Math.random() * w, Math.random() * h, 24, 2);
       }
     }, 10, 10);
 
     const vp = getViewportSize();
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x6ba4d9);
-    scene.fog = new THREE.FogExp2(0x7fb3df, 0.0028);
+    scene.fog = new THREE.FogExp2(0x7fb3df, 0.0026);
 
     const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 650);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -483,7 +482,6 @@
     sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
     scene.add(sun);
 
-    // --- Realistic 3D Car Builder ---
     function buildCarMesh(spec, withLights = false) {
       const g = new THREE.Group();
       const paint = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.88, roughness: 0.14 });
@@ -509,7 +507,6 @@
         rearBar.position.set(0, 0.98, 2.54);
         g.add(lower, wedgeFront, bumper, frontBar, rearBar);
       } else {
-        // Sculpted Realistic Coupe / Sedan Body
         const underbody = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 4.75), darkTrim);
         underbody.position.y = 0.36;
         const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.46, 4.7), paint);
@@ -519,7 +516,6 @@
         const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 1.05), paint);
         trunk.position.set(0, 0.92, 1.78); trunk.rotation.x = -0.06;
 
-        // Angled Front & Rear Windshields + Side Cabin
         const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.56, 0.95), glass);
         windshield.position.set(0, 1.15, -0.55); windshield.rotation.x = -0.78;
         const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.55, 0.95), glass);
@@ -566,7 +562,6 @@
         beam.target = target;
       }
 
-      // Nitro Flame (hidden when Nitro is OFF)
       const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
       const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
       flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.48, 0.36, 2.8); flameL.visible = false;
@@ -574,7 +569,6 @@
       g.add(flameL, flameR);
       g.userData.flames = [flameL, flameR];
 
-      // Detailed Wheels with Spokes & Calipers
       const wGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 20); wGeo.rotateZ(Math.PI / 2);
       const rGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.34, 12); rGeo.rotateZ(Math.PI / 2);
       const calGeo = new THREE.BoxGeometry(0.36, 0.16, 0.16);
@@ -645,7 +639,6 @@
       road.receiveShadow = true;
       cityGroup.add(road);
 
-      // Raised footpaths on both sides
       [-width / 2 - 0.7, width / 2 + 0.7].forEach(off => {
         const curb = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.24, len), curbMat);
         curb.rotation.y = ang;
@@ -656,29 +649,29 @@
       roadSegments.push({ x1, z1, x2, z2 });
     }
 
-    // Real Kota Road Network connecting exact Chaurahas
     const CIRCLES = {
       aerodrome: { name: "Aerodrome Circle", x: 0, z: 0, color: 0xfacc15, r: 9 },
-      nayapura:  { name: "Nayapura Circle", x: 0, z: -125, color: 0x38bdf8, r: 8 },
-      gumanpura: { name: "Gumanpura Chauraha", x: 100, z: -15, color: 0x0ea5e9, r: 8 },
+      nayapura:  { name: "Nayapura Circle", x: 0, z: -128, color: 0x38bdf8, r: 8 },
+      gumanpura: { name: "Gumanpura Chauraha", x: 105, z: -22, color: 0x0ea5e9, r: 8 },
       cad:       { name: "CAD Circle", x: -90, z: 10, color: 0xf97316, r: 8 },
       vigyan:    { name: "Vigyan Nagar Circle", x: 75, z: 90, color: 0xec4899, r: 8 },
       talwandi:  { name: "Talwandi Circle", x: -65, z: 120, color: 0xa855f7, r: 8 },
       kunhadi:   { name: "Kunhadi / Landmark", x: -195, z: -135, color: 0x22c55e, r: 8 }
     };
 
-    // Connect Kota Roads
-    addRoad(0, -190, 0, 210, 17);          // Jhalawar Rd / Station Rd (Nayapura - Aerodrome - South)
-    addRoad(-145, 10, 185, -20, 16);       // Hanging Bridge Rd - CAD - Aerodrome - Gumanpura
-    addRoad(-90, 10, -65, 120, 15);        // CAD to Talwandi
-    addRoad(-65, 120, 75, 90, 15);         // Talwandi to Vigyan Nagar
-    addRoad(75, 90, 100, -15, 15);         // Vigyan Nagar to Gumanpura
-    addRoad(0, 0, 75, 90, 15);             // Aerodrome to Vigyan Nagar
-    addRoad(0, -125, 100, -15, 15);        // Nayapura to Gumanpura (KST Bypass)
-    addRoad(-240, -135, 0, -125, 16);      // Kunhadi -> Kota Barrage -> Nayapura
-    addRoad(-195, -135, -155, -10, 15);    // Kunhadi -> Chambal Hanging Bridge
+    // Kota Roads (Routed cleanly around KST & Seven Wonders without cutting the lake!)
+    addRoad(0, -195, 0, 210, 17);            // Jhalawar Rd / Nayapura - Aerodrome - South
+    addRoad(-145, 10, 185, -22, 16);         // Hanging Bridge Rd - CAD - Aerodrome - Gumanpura
+    addRoad(-90, 10, -65, 120, 15);          // CAD to Talwandi
+    addRoad(-65, 120, 75, 90, 15);           // Talwandi to Vigyan Nagar
+    addRoad(75, 90, 105, -22, 15);           // Vigyan Nagar to Gumanpura
+    addRoad(0, 0, 75, 90, 15);               // Aerodrome to Vigyan Nagar
+    addRoad(0, -128, 105, -128, 15);         // Nayapura North KST Bypass
+    addRoad(105, -128, 105, -22, 15);        // Station / East KST Road to Gumanpura
+    addRoad(0, -34, 105, -22, 15);           // KST Pal / Seven Wonders Promenade Road
+    addRoad(-240, -135, 0, -128, 16);        // Kunhadi -> Kota Barrage -> Nayapura
+    addRoad(-195, -135, -155, -10, 15);      // Kunhadi -> Chambal Hanging Bridge
 
-    // Build Kota Circles (Chaurahas)
     Object.values(CIRCLES).forEach(c => {
       const curb = new THREE.Mesh(new THREE.CylinderGeometry(c.r, c.r + 0.5, 0.5, 32), curbMat);
       curb.position.set(c.x, 0.25, c.z);
@@ -689,7 +682,7 @@
       cityGroup.add(curb, grassPatch, pillar);
     });
 
-    // Chambal River (Flowing along NW/West side of Kota)
+    // Chambal River & Hanging Bridge
     const chambalMat = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.08, metalness: 0.72 });
     const riverSeg1 = new THREE.Mesh(new THREE.PlaneGeometry(42, 340), chambalMat);
     riverSeg1.rotation.x = -Math.PI / 2;
@@ -697,7 +690,6 @@
     riverSeg1.position.set(-145, 0.05, -110);
     cityGroup.add(riverSeg1);
 
-    // Chambal Hanging Bridge (at -155, -25)
     const hangBridge = new THREE.Mesh(new THREE.BoxGeometry(17, 1.2, 54), new THREE.MeshStandardMaterial({ color: 0x334155 }));
     hangBridge.position.set(-165, 1.4, -35); hangBridge.rotation.y = -0.35;
     cityGroup.add(hangBridge);
@@ -713,49 +705,112 @@
       });
     });
 
-    // Kota Barrage (near Nayapura)
     const barrage = new THREE.Mesh(new THREE.BoxGeometry(58, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0x475569 }));
     barrage.position.set(-100, 1.1, -130);
     cityGroup.add(barrage);
 
-    // --- Kishore Sagar Talab (KST) & Jagmandir Palace (Realistic KST) ---
-    const kstX = 48, kstZ = -88;
-    const kstStoneBorder = new THREE.Mesh(new THREE.BoxGeometry(74, 0.6, 56), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.8 }));
-    kstStoneBorder.position.set(kstX, 0.3, kstZ); kstStoneBorder.receiveShadow = true;
-    const kstWater = new THREE.Mesh(new THREE.PlaneGeometry(66, 48), chambalMat);
+    // --- REALISTIC KISHORE SAGAR TALAB (KST) & JAGMANDIR PALACE ---
+    const kstX = 52, kstZ = -86;
+    const kstW = 68, kstD = 46;
+    const sandstoneMat = new THREE.MeshStandardMaterial({ color: 0xe7d8c3, roughness: 0.72 });
+    const redSandMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
+    const kstWalkMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 });
+
+    // Sunken Lake Water
+    const kstWater = new THREE.Mesh(new THREE.PlaneGeometry(kstW, kstD), chambalMat);
     kstWater.rotation.x = -Math.PI / 2;
-    kstWater.position.set(kstX, 0.62, kstZ);
-    cityGroup.add(kstStoneBorder, kstWater);
+    kstWater.position.set(kstX, 0.08, kstZ);
+    cityGroup.add(kstWater);
 
-    // Jagmandir Island & Sandstone Pavilion inside KST
-    const jagIsland = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 14), new THREE.MeshStandardMaterial({ color: 0xe7e5e4 }));
-    jagIsland.position.set(kstX, 0.8, kstZ);
-    const jagHall = new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 9), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 }));
-    jagHall.position.set(kstX, 3.6, kstZ); jagHall.castShadow = true;
-    const jagDome = new THREE.Mesh(new THREE.SphereGeometry(3.6, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.3 }));
-    jagDome.position.set(kstX, 6.2, kstZ);
-    const jagSpire = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8 }));
-    jagSpire.position.set(kstX, 10.2, kstZ);
-    cityGroup.add(jagIsland, jagHall, jagDome, jagSpire);
+    // 4-Sided Raised Stone Ghats, Walkways & Railings around KST
+    const ghatSpecs = [
+      { x: kstX, z: kstZ - kstD / 2 - 2.2, w: kstW + 9, d: 4.4 },
+      { x: kstX, z: kstZ + kstD / 2 + 2.2, w: kstW + 9, d: 4.4 },
+      { x: kstX - kstW / 2 - 2.2, z: kstZ, w: 4.4, d: kstD },
+      { x: kstX + kstW / 2 + 2.2, z: kstZ, w: 4.4, d: kstD }
+    ];
+    ghatSpecs.forEach(gs => {
+      const ghat = new THREE.Mesh(new THREE.BoxGeometry(gs.w, 0.7, gs.d), kstWalkMat);
+      ghat.position.set(gs.x, 0.35, gs.z);
+      ghat.receiveShadow = true;
+      cityGroup.add(ghat);
+    });
 
-    // Seven Wonders Park right next to KST (at 35, -52)
-    const eiffel = new THREE.Mesh(new THREE.ConeGeometry(4, 19, 4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, wireframe: true }));
-    eiffel.position.set(28, 9.5, -52);
-    const pyramid = new THREE.Mesh(new THREE.ConeGeometry(6, 9, 4), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 }));
-    pyramid.position.set(44, 4.5, -52); pyramid.castShadow = true;
-    const tajBase = new THREE.Mesh(new THREE.BoxGeometry(9, 4, 9), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-    tajBase.position.set(62, 2, -52);
-    const tajDome = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-    tajDome.position.set(62, 5.5, -52);
-    cityGroup.add(eiffel, pyramid, tajBase, tajDome);
+    // Parapet Railings & Warm Lakeside Streetlamps around KST
+    for (let lx = kstX - kstW / 2; lx <= kstX + kstW / 2; lx += 11) {
+      [kstZ - kstD / 2 - 0.6, kstZ + kstD / 2 + 0.6].forEach(lz => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.9, 0.45), sandstoneMat);
+        post.position.set(lx, 0.9, lz);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.6, 6), poleMat);
+        pole.position.set(lx, 2.5, lz);
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), lampMat);
+        globe.position.set(lx, 4.4, lz);
+        cityGroup.add(post, pole, globe);
+      });
+    }
 
-    // Kota Buildings & Coaching Institutes (Placed safely outside roads & lakes)
+    // Jagmandir Palace in Center of KST
+    const jagStep1 = new THREE.Mesh(new THREE.BoxGeometry(17, 0.7, 17), sandstoneMat);
+    jagStep1.position.set(kstX, 0.35, kstZ);
+    const jagStep2 = new THREE.Mesh(new THREE.BoxGeometry(14, 0.6, 14), sandstoneMat);
+    jagStep2.position.set(kstX, 0.95, kstZ);
+    const jagBase = new THREE.Mesh(new THREE.BoxGeometry(10.5, 3.4, 10.5), sandstoneMat);
+    jagBase.position.set(kstX, 2.9, kstZ); jagBase.castShadow = true;
+    const jagArchVoid = new THREE.Mesh(new THREE.BoxGeometry(10.7, 2.1, 4.2), new THREE.MeshStandardMaterial({ color: 0x292524 }));
+    jagArchVoid.position.set(kstX, 2.4, kstZ);
+    const jagArchVoid2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.1, 10.7), new THREE.MeshStandardMaterial({ color: 0x292524 }));
+    jagArchVoid2.position.set(kstX, 2.4, kstZ);
+    const jagChajja = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 12), redSandMat);
+    jagChajja.position.set(kstX, 4.75, kstZ);
+    const jagMainDome = new THREE.Mesh(new THREE.SphereGeometry(3.5, 18, 14), sandstoneMat);
+    jagMainDome.position.set(kstX, 6.2, kstZ); jagMainDome.castShadow = true;
+    const jagKalash = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85 }));
+    jagKalash.position.set(kstX, 9.8, kstZ);
+    cityGroup.add(jagStep1, jagStep2, jagBase, jagArchVoid, jagArchVoid2, jagChajja, jagMainDome, jagKalash);
+
+    // 4 Corner Chhatri Domes on Jagmandir
+    [[-4.2, -4.2], [4.2, -4.2], [-4.2, 4.2], [4.2, 4.2]].forEach(([cx, cz]) => {
+      const chDome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 10), redSandMat);
+      chDome.position.set(kstX + cx, 5.5, kstZ + cz);
+      cityGroup.add(chDome);
+    });
+
+    // Warm Glow Light at Jagmandir
+    const jagGlow = new THREE.PointLight(0xfde047, 1.4, 38);
+    jagGlow.position.set(kstX, 6.5, kstZ);
+    cityGroup.add(jagGlow);
+
+    // Animated KST Musical Fountain Jets
+    const fountainJets = [];
+    const jetMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.72 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.55, 3.5, 8), jetMat);
+      jet.position.set(kstX - 18 + Math.cos(a) * 3.5, 1.8, kstZ + Math.sin(a) * 3.5);
+      cityGroup.add(jet);
+      fountainJets.push(jet);
+    }
+
+    // Seven Wonders Park (Right on the Southern Bank of KST, North of KST Pal Road!)
+    const swLawn = new THREE.Mesh(new THREE.BoxGeometry(58, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 }));
+    swLawn.position.set(52, 0.12, -52); swLawn.receiveShadow = true;
+    const eiffel = new THREE.Mesh(new THREE.ConeGeometry(3.4, 16, 4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, wireframe: true }));
+    eiffel.position.set(32, 8.2, -52);
+    const pyramid = new THREE.Mesh(new THREE.ConeGeometry(5, 7.5, 4), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 }));
+    pyramid.position.set(50, 3.8, -52); pyramid.castShadow = true;
+    const tajBase = new THREE.Mesh(new THREE.BoxGeometry(8, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    tajBase.position.set(68, 1.8, -52);
+    const tajDome = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    tajDome.position.set(68, 4.8, -52);
+    cityGroup.add(swLawn, eiffel, pyramid, tajBase, tajDome);
+
+    // Kota Buildings & Coaching Institutes
     const bMat = new THREE.MeshStandardMaterial({ map: buildingTex, roughness: 0.55 });
     const cMat = new THREE.MeshStandardMaterial({ map: coachingTex, roughness: 0.45 });
 
     function nearRoadOrLandmark(x, z) {
-      if (Math.abs(x - kstX) < 46 && Math.abs(z - kstZ) < 38) return true; // KST
-      if (Math.abs(x - 45) < 28 && Math.abs(z + 52) < 16) return true;     // Seven Wonders
+      if (Math.abs(x - kstX) < 46 && Math.abs(z - kstZ) < 35) return true; // KST Lake & Ghats
+      if (Math.abs(x - 52) < 36 && Math.abs(z + 52) < 16) return true;     // Seven Wonders Park
       if (x < -110 && z < 10) return true;                                  // Chambal River
       for (const c of Object.values(CIRCLES)) {
         if (Math.hypot(x - c.x, z - c.z) < 22) return true;
@@ -792,9 +847,9 @@
 
     const KOTA_TASKS = [
       { title: "Aerodrome Circle pahuncho", x: 0, z: 0 },
-      { title: "Kishore Sagar Talab (KST) pahuncho", x: 18, z: -65 },
-      { title: "Seven Wonders Park visit karo", x: 42, z: -52 },
-      { title: "Gumanpura Chauraha pahuncho", x: 100, z: -15 },
+      { title: "Kishore Sagar Talab (KST Pal) pahuncho", x: 50, z: -30 },
+      { title: "Seven Wonders Park visit karo", x: 26, z: -32 },
+      { title: "Gumanpura Chauraha pahuncho", x: 105, z: -22 },
       { title: "Vigyan Nagar Circle pahuncho", x: 75, z: 90 },
       { title: "Talwandi Circle pahuncho", x: -65, z: 120 },
       { title: "CAD Circle pahuncho", x: -90, z: 10 },
@@ -1007,11 +1062,9 @@
       mmCtx.fillStyle = "#0f172a";
       mmCtx.fillRect(0, 0, S, S);
 
-      // KST Lake on minimap
       mmCtx.fillStyle = "#0284c7";
-      mmCtx.fillRect(cx + (kstX - 33) * scale, cy + (kstZ - 24) * scale, 66 * scale, 48 * scale);
+      mmCtx.fillRect(cx + (kstX - kstW / 2) * scale, cy + (kstZ - kstD / 2) * scale, kstW * scale, kstD * scale);
 
-      // Roads on minimap
       mmCtx.strokeStyle = "#475569";
       mmCtx.lineWidth = 3;
       roadSegments.forEach(r => {
@@ -1021,7 +1074,6 @@
         mmCtx.stroke();
       });
 
-      // Circles
       mmCtx.fillStyle = "#94a3b8";
       Object.values(CIRCLES).forEach(c => {
         mmCtx.beginPath();
@@ -1029,14 +1081,12 @@
         mmCtx.fill();
       });
 
-      // Active Task
       const t = KOTA_TASKS[currentTaskIdx];
       mmCtx.fillStyle = "#22c55e";
       mmCtx.beginPath();
       mmCtx.arc(cx + t.x * scale, cy + t.z * scale, 4, 0, Math.PI * 2);
       mmCtx.fill();
 
-      // Player
       mmCtx.fillStyle = "#facc15";
       mmCtx.beginPath();
       mmCtx.arc(cx + playerMesh.position.x * scale, cy + playerMesh.position.z * scale, 3.8, 0, Math.PI * 2);
@@ -1054,6 +1104,11 @@
         camera.position.set(0, 2.7, 7.2);
         camera.lookAt(0, 0.85, 0);
       } else if (gameState === "playing" && playerMesh) {
+        // Animate KST Musical Fountain
+        fountainJets.forEach((jet, idx) => {
+          jet.scale.y = 0.65 + 0.5 * Math.sin(now * 0.005 + idx);
+        });
+
         const spec = CARS[selectedCarId];
         const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
         if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
@@ -1067,7 +1122,6 @@
         const top = spec.top * (nitroActive ? 1.32 : 1);
         const accel = spec.accel * (nitroActive ? 1.6 : 1);
 
-        // Smooth gradual speed from 0 sec-by-sec
         if (fwdOn) {
           carSpeed = Math.min(top, carSpeed + accel * dt);
         } else if (backOn) {
@@ -1088,7 +1142,6 @@
         playerMesh.position.z = Math.max(-200, Math.min(210, playerMesh.position.z));
         playerMesh.rotation.y = carYaw;
 
-        // Wheel & Flame Animations
         if (playerMesh.userData.frontWheels) {
           playerMesh.userData.frontWheels.forEach(fw => { fw.rotation.y = steerVal * 0.42; });
         }
