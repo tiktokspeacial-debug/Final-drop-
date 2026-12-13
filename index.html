@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Car Dance 3D</title>
+  <title>Highway Turbo Racing 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #050816; font-family: system-ui, -apple-system, sans-serif; touch-action: none;
+      background: #090d16; font-family: system-ui, -apple-system, sans-serif; touch-action: none;
     }
     #hud {
       position: fixed; top: 12px; left: 12px; right: 12px;
@@ -16,425 +16,344 @@
       z-index: 10; pointer-events: none; color: #fff; font-weight: 800; font-size: 14px;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(236, 72, 153, 0.5);
-      padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(6px);
-      box-shadow: 0 0 12px rgba(236, 72, 153, 0.25);
+      background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 7px 14px; border-radius: 10px; backdrop-filter: blur(6px);
     }
-    #feedback {
-      position: fixed; top: 22%; left: 50%; transform: translate(-50%, -50%);
-      font-size: 30px; font-weight: 900; letter-spacing: 1px;
-      pointer-events: none; z-index: 12; opacity: 0; transition: transform 0.15s, opacity 0.2s;
-      text-shadow: 0 0 16px rgba(0,0,0,0.9);
+    #nitroBarWrap {
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+      width: 160px; height: 10px; background: rgba(0,0,0,0.65);
+      border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.25);
+      z-index: 10; pointer-events: none;
     }
-    #rhythmTrack {
-      position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%);
-      width: min(92vw, 380px); height: 210px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      pointer-events: none; z-index: 11;
-    }
-    .lane {
-      position: relative; height: 100%;
-      border-bottom: 3px solid rgba(255,255,255,0.25);
-      background: linear-gradient(to bottom, transparent, rgba(15, 23, 42, 0.45));
-      border-radius: 10px;
-    }
-    .target-ring {
-      position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
-      width: 46px; height: 46px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,0.45);
-    }
-    .note {
-      position: absolute; left: 50%; transform: translateX(-50%);
-      width: 38px; height: 38px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; font-weight: 900; color: #fff;
-      box-shadow: 0 0 14px currentColor;
-    }
+    #nitroBar { width: 100%; height: 100%; background: linear-gradient(90deg, #0ea5e9, #facc15); transition: width 0.1s; }
+
     #controls {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      width: min(94vw, 390px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      position: fixed; bottom: 20px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
       z-index: 15;
     }
-    .dance-btn {
-      height: 72px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.3);
-      background: rgba(15, 23, 42, 0.82); color: #fff;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800; backdrop-filter: blur(6px);
+    .ctrl-btn {
+      height: 76px; flex: 1; max-width: 125px; border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.28); background: rgba(15, 23, 42, 0.78);
+      color: #fff; font-size: 26px; font-weight: 900; backdrop-filter: blur(6px);
     }
-    .dance-btn span { font-size: 10px; margin-top: 3px; opacity: 0.85; letter-spacing: 0.5px; }
-    .dance-btn:active, .dance-btn.flash { transform: scale(0.93); border-color: #fff; }
-    #btn0 { border-color: #38bdf8; color: #38bdf8; }
-    #btn1 { border-color: #facc15; color: #facc15; }
-    #btn2 { border-color: #ec4899; color: #ec4899; }
-    #btn3 { border-color: #4ade80; color: #4ade80; }
+    .ctrl-btn:active { transform: scale(0.94); background: rgba(56, 189, 248, 0.35); }
+    #btnNitro {
+      max-width: 110px; height: 76px; border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border: 2px solid #fde047; font-size: 15px; letter-spacing: 0.5px;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+    }
 
     #overlay {
-      position: fixed; inset: 0; background: radial-gradient(circle, rgba(15,23,42,0.88), rgba(3,7,18,0.96));
+      position: fixed; inset: 0; background: radial-gradient(circle, rgba(15,23,42,0.88), rgba(2,6,23,0.96));
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       color: #fff; z-index: 30; text-align: center; padding: 24px;
     }
-    #overlay h1 { font-size: 32px; color: #ec4899; margin-bottom: 10px; text-shadow: 0 0 18px rgba(236,72,153,0.6); }
+    #overlay h1 { font-size: 32px; color: #facc15; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
     #overlay p { font-size: 15px; color: #cbd5e1; margin-bottom: 22px; max-width: 310px; line-height: 1.5; }
     #startBtn {
-      background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border: none;
       padding: 15px 40px; font-size: 18px; font-weight: 800; border-radius: 999px;
-      cursor: pointer; box-shadow: 0 6px 24px rgba(236, 72, 153, 0.5);
+      cursor: pointer; box-shadow: 0 6px 24px rgba(37, 99, 235, 0.5);
     }
   </style>
 </head>
 <body>
   <div id="hud">
     <div class="pill">Score: <span id="scoreEl">0</span></div>
-    <div class="pill">Combo: <span id="comboEl">0</span>x</div>
+    <div class="pill"><span id="speedEl">0</span> KM/H</div>
     <div class="pill">Best: <span id="bestEl">0</span></div>
   </div>
-
-  <div id="feedback">PERFECT!</div>
-
-  <div id="rhythmTrack">
-    <div class="lane" id="lane0"><div class="target-ring"></div></div>
-    <div class="lane" id="lane1"><div class="target-ring"></div></div>
-    <div class="lane" id="lane2"><div class="target-ring"></div></div>
-    <div class="lane" id="lane3"><div class="target-ring"></div></div>
-  </div>
+  <div id="nitroBarWrap"><div id="nitroBar"></div></div>
 
   <div id="controls">
-    <button class="dance-btn" id="btn0">◀<span>TILT L</span></button>
-    <button class="dance-btn" id="btn1">⬆<span>JUMP</span></button>
-    <button class="dance-btn" id="btn2">⬇<span>DRIFT</span></button>
-    <button class="dance-btn" id="btn3">▶<span>TILT R</span></button>
+    <button class="ctrl-btn" id="btnLeft">◀</button>
+    <button class="ctrl-btn" id="btnNitro">NITRO</button>
+    <button class="ctrl-btn" id="btnRight">▶</button>
   </div>
 
   <div id="overlay">
-    <h1>NEON CAR DANCE</h1>
-    <p>Music beat ke saath neeche ke 4 buttons dabao aur apni 3D Sports Car ko dance karao!</p>
-    <button id="startBtn">PLAY &amp; DANCE</button>
+    <h1 id="ovTitle">HIGHWAY TURBO 3D</h1>
+    <p id="ovDesc">Traffic cars se bachte hue full speed mein race lagao! Overtake karne par extra points milenge.</p>
+    <button id="startBtn">START RACE</button>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script>
     const scoreEl = document.getElementById("scoreEl");
-    const comboEl = document.getElementById("comboEl");
+    const speedEl = document.getElementById("speedEl");
     const bestEl = document.getElementById("bestEl");
-    const feedback = document.getElementById("feedback");
+    const nitroBar = document.getElementById("nitroBar");
     const overlay = document.getElementById("overlay");
+    const ovTitle = document.getElementById("ovTitle");
+    const ovDesc = document.getElementById("ovDesc");
     const startBtn = document.getElementById("startBtn");
-    const lanes = [0, 1, 2, 3].map(i => document.getElementById("lane" + i));
-    const btns = [0, 1, 2, 3].map(i => document.getElementById("btn" + i));
+    const btnLeft = document.getElementById("btnLeft");
+    const btnRight = document.getElementById("btnRight");
+    const btnNitro = document.getElementById("btnNitro");
 
-    const COLORS = ["#38bdf8", "#facc15", "#ec4899", "#4ade80"];
-    const ICONS = ["◀", "⬆", "⬇", "▶"];
-
-    let score = 0, combo = 0, best = Number(localStorage.getItem("car_dance_best") || 0);
+    let best = Number(localStorage.getItem("highway_best") || 0);
     bestEl.textContent = best;
-    let isPlaying = false;
 
-    // --- Web Audio API Synth Beat ---
+    // --- Sound Effects (Web Audio API) ---
     let audioCtx = null;
-    let beatStep = 0;
-    function playBeatSound(step) {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      // Kick drum every 2 steps
-      if (step % 2 === 0) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-        gain.gain.setValueAtTime(0.45, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.17);
-      }
-      // Synth bass melody
-      const notes = [110, 130.8, 146.8, 164.8, 110, 146.8, 196, 164.8];
-      const osc2 = audioCtx.createOscillator();
-      const gain2 = audioCtx.createGain();
-      osc2.type = "sawtooth";
-      osc2.frequency.setValueAtTime(notes[step % notes.length], now);
-      gain2.gain.setValueAtTime(0.08, now);
-      gain2.gain.exponentialRampToValueAtTime(0.005, now + 0.18);
-      osc2.connect(gain2); gain2.connect(audioCtx.destination);
-      osc2.start(now); osc2.stop(now + 0.19);
-    }
-
-    function playHitSound(good) {
+    function playTone(freq, dur, type = "sawtooth", vol = 0.12) {
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(good ? 580 : 180, now);
-      osc.frequency.exponentialRampToValueAtTime(good ? 880 : 110, now + 0.1);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.5), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + dur);
       osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.13);
+      osc.start(now); osc.stop(now + dur + 0.02);
     }
 
     // --- Three.js Scene ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050816);
-    scene.fog = new THREE.FogExp2(0x050816, 0.035);
+    scene.background = new THREE.Color(0x0b1120);
+    scene.fog = new THREE.FogExp2(0x0b1120, 0.014);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 3.6, 8.2);
-    camera.lookAt(0, 1.0, 0);
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 3.8, 7.2);
+    camera.lookAt(0, 1.0, -8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
     renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const spotPink = new THREE.SpotLight(0xec4899, 2.2, 35, 0.6);
-    spotPink.position.set(-6, 10, 6);
-    spotPink.castShadow = true;
-    scene.add(spotPink);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.1);
+    sun.position.set(15, 30, 20);
+    sun.castShadow = true;
+    scene.add(sun);
 
-    const spotBlue = new THREE.SpotLight(0x38bdf8, 2.2, 35, 0.6);
-    spotBlue.position.set(6, 10, 6);
-    scene.add(spotBlue);
+    // Road Texture
+    const rCanvas = document.createElement("canvas");
+    rCanvas.width = 256; rCanvas.height = 512;
+    const rCtx = rCanvas.getContext("2d");
+    rCtx.fillStyle = "#1e293b"; rCtx.fillRect(0, 0, 256, 512);
+    rCtx.fillStyle = "#facc15"; rCtx.fillRect(8, 0, 6, 512); rCtx.fillRect(242, 0, 6, 512);
+    rCtx.fillStyle = "#e2e8f0";
+    for (let y = 0; y < 512; y += 64) {
+      rCtx.fillRect(84, y, 5, 34);
+      rCtx.fillRect(167, y, 5, 34);
+    }
+    const roadTex = new THREE.CanvasTexture(rCanvas);
+    roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+    roadTex.repeat.set(1, 14);
 
-    // Disco Stage Floor
-    const stage = new THREE.Mesh(
-      new THREE.CylinderGeometry(7.5, 8.2, 0.6, 36),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.7 })
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(11.5, 220),
+      new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.8 })
     );
-    stage.position.y = -0.3;
-    stage.receiveShadow = true;
-    scene.add(stage);
+    road.rotation.x = -Math.PI / 2;
+    road.position.z = -90;
+    road.receiveShadow = true;
+    scene.add(road);
 
-    const stageRing = new THREE.Mesh(
-      new THREE.TorusGeometry(7.55, 0.1, 12, 48),
-      new THREE.MeshBasicMaterial({ color: 0xec4899 })
+    const grass = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 220),
+      new THREE.MeshStandardMaterial({ color: 0x14331b, roughness: 0.95 })
     );
-    stageRing.rotation.x = Math.PI / 2;
-    stageRing.position.y = 0.02;
-    scene.add(stageRing);
+    grass.rotation.x = -Math.PI / 2;
+    grass.position.set(0, -0.04, -90);
+    scene.add(grass);
 
-    const grid = new THREE.GridHelper(30, 20, 0x38bdf8, 0x1e293b);
-    grid.position.y = -0.58;
-    scene.add(grid);
-
-    // --- 3D Sports Car ---
-    const car = new THREE.Group();
-    const carPaint = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.75, roughness: 0.2 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.95, roughness: 0.08 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.85 });
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
-
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.72, 4.6), carPaint);
-    body.position.y = 0.72; body.castShadow = true;
-    car.add(body);
-
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.58, 2.2), glassMat);
-    cabin.position.set(0, 1.32, -0.15); cabin.castShadow = true;
-    car.add(cabin);
-
-    const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.45), carPaint);
-    spoiler.position.set(0, 1.38, -2.05);
-    car.add(spoiler);
-
-    // Headlights & Taillights
-    const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    const tlMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
-    [-0.75, 0.75].forEach(x => {
-      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.1), hlMat);
-      hl.position.set(x, 0.75, 2.31);
-      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.1), tlMat);
-      tl.position.set(x, 0.78, -2.31);
-      car.add(hl, tl);
-    });
-
-    // Neon Underglow
-    const underglow = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.6, 4.9),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
-    );
-    underglow.rotation.x = Math.PI / 2;
-    underglow.position.y = 0.06;
-    car.add(underglow);
-
-    // Wheels
-    const wheels = [];
-    const wGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.34, 16); wGeo.rotateZ(Math.PI / 2);
-    const rGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.36, 12); rGeo.rotateZ(Math.PI / 2);
-    [[-1.18, 0.42, 1.4], [1.18, 0.42, 1.4], [-1.18, 0.42, -1.4], [1.18, 0.42, -1.4]].forEach(([wx, wy, wz]) => {
-      const wg = new THREE.Group();
-      wg.add(new THREE.Mesh(wGeo, tireMat), new THREE.Mesh(rGeo, rimMat));
-      wg.position.set(wx, wy, wz);
-      car.add(wg);
-      wheels.push(wg);
-    });
-
-    scene.add(car);
-
-    // Dance Physics State
-    let carVy = 0, carY = 0;
-    let targetTiltZ = 0, targetSpinY = 0;
-    let danceSpinVel = 0;
-
-    function triggerDanceMove(laneIdx) {
-      underglow.material.color.set(COLORS[laneIdx]);
-      stageRing.material.color.set(COLORS[laneIdx]);
-      if (laneIdx === 0) { // Tilt Left
-        targetTiltZ = 0.38;
-        carVy = 0.14;
-      } else if (laneIdx === 1) { // Hydraulic Jump
-        carVy = 0.28;
-        danceSpinVel = 0.18;
-      } else if (laneIdx === 2) { // 360 Drift
-        danceSpinVel = 0.32;
-        carVy = 0.1;
-      } else if (laneIdx === 3) { // Tilt Right
-        targetTiltZ = -0.38;
-        carVy = 0.14;
-      }
-    }
-
-    function showFeedback(text, color) {
-      feedback.textContent = text;
-      feedback.style.color = color;
-      feedback.style.opacity = "1";
-      feedback.style.transform = "translate(-50%, -50%) scale(1.12)";
-      setTimeout(() => {
-        feedback.style.opacity = "0";
-        feedback.style.transform = "translate(-50%, -50%) scale(0.95)";
-      }, 360);
-    }
-
-    // Rhythm Notes
-    const notes = [];
-    const TRACK_H = 210;
-    const HIT_Y = TRACK_H - 30; // center of target-ring
-
-    function spawnNote() {
-      const laneIdx = Math.floor(Math.random() * 4);
-      const el = document.createElement("div");
-      el.className = "note";
-      el.style.background = COLORS[laneIdx];
-      el.style.color = "#0f172a";
-      el.textContent = ICONS[laneIdx];
-      el.style.top = "-30px";
-      lanes[laneIdx].appendChild(el);
-      notes.push({ lane: laneIdx, y: -30, el, hit: false });
-    }
-
-    function handleLaneTap(laneIdx) {
-      if (!isPlaying) return;
-      btns[laneIdx].classList.add("flash");
-      setTimeout(() => btns[laneIdx].classList.remove("flash"), 120);
-
-      // Find closest note in this lane
-      let bestNote = null, minDist = 999;
-      for (const n of notes) {
-        if (!n.hit && n.lane === laneIdx) {
-          const d = Math.abs(n.y - HIT_Y);
-          if (d < minDist) { minDist = d; bestNote = n; }
-        }
-      }
-
-      if (bestNote && minDist < 42) {
-        bestNote.hit = true;
-        bestNote.el.remove();
-        combo++;
-        const pts = minDist < 18 ? 100 : 50;
-        score += pts * Math.min(4, 1 + Math.floor(combo / 5));
-        showFeedback(minDist < 18 ? "PERFECT!" : "GOOD!", COLORS[laneIdx]);
-        playHitSound(true);
-        triggerDanceMove(laneIdx);
-      } else {
-        // Free dance tap still moves car slightly, resets combo only if missed badly
-        playHitSound(false);
-        triggerDanceMove(laneIdx);
-      }
-
-      scoreEl.textContent = score;
-      comboEl.textContent = combo;
-      if (score > best) {
-        best = score;
-        localStorage.setItem("car_dance_best", best);
-        bestEl.textContent = best;
-      }
-    }
-
-    btns.forEach((b, idx) => {
-      b.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        handleLaneTap(idx);
+    // Side Guardrails & Streetlights
+    const props = [];
+    for (let z = 10; z > -180; z -= 18) {
+      [-6.3, 6.3].forEach(x => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 4.5), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+        pole.position.set(x, 2.25, z);
+        const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.3), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        bulb.position.set(x > 0 ? x - 0.35 : x + 0.35, 4.45, z);
+        scene.add(pole, bulb);
+        props.push(pole, bulb);
       });
-    });
+    }
+
+    // Car Builder
+    function makeCar(color, isPlayer = false) {
+      const g = new THREE.Group();
+      const paint = new THREE.MeshStandardMaterial({ color, metalness: 0.65, roughness: 0.25 });
+      const glass = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.9, roughness: 0.1 });
+      const tire = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.65, 4.1), paint);
+      body.position.y = 0.65; body.castShadow = true;
+      g.add(body);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.52, 2.0), glass);
+      cabin.position.set(0, 1.2, 0.1);
+      g.add(cabin);
+
+      if (isPlayer) {
+        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 0.35), paint);
+        spoiler.position.set(0, 1.18, 1.85);
+        g.add(spoiler);
+        [-0.6, 0.6].forEach(x => {
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 0.08), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
+          tl.position.set(x, 0.68, 2.06);
+          g.add(tl);
+        });
+      }
+
+      const wGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 12);
+      wGeo.rotateZ(Math.PI / 2);
+      [[-0.95, 0.36, 1.25], [0.95, 0.36, 1.25], [-0.95, 0.36, -1.25], [0.95, 0.36, -1.25]].forEach(([wx, wy, wz]) => {
+        const w = new THREE.Mesh(wGeo, tire);
+        w.position.set(wx, wy, wz);
+        g.add(w);
+      });
+      return g;
+    }
+
+    const playerCar = makeCar(0xef4444, true);
+    scene.add(playerCar);
+
+    // Nitro Flame
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.32, 1.3, 8),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+    );
+    flame.rotation.x = Math.PI / 2;
+    flame.position.set(0, 0.48, 2.75);
+    flame.visible = false;
+    playerCar.add(flame);
+
+    // Traffic Cars
+    const LANES = [-3.6, 0, 3.6];
+    const TRAFFIC_COLORS = [0x3b82f6, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316, 0xe2e8f0];
+    const traffic = [];
+
+    function spawnTraffic() {
+      traffic.forEach(t => scene.remove(t.mesh));
+      traffic.length = 0;
+      for (let i = 0; i < 6; i++) {
+        const c = makeCar(TRAFFIC_COLORS[i % TRAFFIC_COLORS.length], false);
+        const lane = LANES[Math.floor(Math.random() * 3)];
+        c.position.set(lane, 0, -35 - i * 28);
+        scene.add(c);
+        traffic.push({ mesh: c, speed: 0.32 + Math.random() * 0.18 });
+      }
+    }
+
+    // Controls State
+    let steerLeft = false, steerRight = false, nitroOn = false;
+    let playerX = 0, speed = 0.7, score = 0, nitro = 100, running = false;
+
+    const bindHold = (el, onDown, onUp) => {
+      el.addEventListener("pointerdown", (e) => { e.preventDefault(); onDown(); });
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointerleave", onUp);
+      el.addEventListener("pointercancel", onUp);
+    };
+    bindHold(btnLeft, () => { steerLeft = true; }, () => { steerLeft = false; });
+    bindHold(btnRight, () => { steerRight = true; }, () => { steerRight = false; });
+    bindHold(btnNitro, () => { nitroOn = true; }, () => { nitroOn = false; });
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") handleLaneTap(0);
-      if (e.key === "ArrowUp") handleLaneTap(1);
-      if (e.key === "ArrowDown") handleLaneTap(2);
-      if (e.key === "ArrowRight") handleLaneTap(3);
+      if (e.key === "ArrowLeft" || e.key === "a") steerLeft = true;
+      if (e.key === "ArrowRight" || e.key === "d") steerRight = true;
+      if (e.key === " " || e.key === "ArrowUp") nitroOn = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") steerLeft = false;
+      if (e.key === "ArrowRight" || e.key === "d") steerRight = false;
+      if (e.key === " " || e.key === "ArrowUp") nitroOn = false;
     });
 
-    let beatTimer = 0;
-    startBtn.addEventListener("click", () => {
+    function startGame() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
+      playerX = 0; playerCar.position.set(0, 0, 0); playerCar.rotation.z = 0;
+      speed = 0.72; score = 0; nitro = 100;
+      spawnTraffic();
       overlay.style.display = "none";
-      isPlaying = true;
-    });
+      running = true;
+      playTone(260, 0.15, "triangle", 0.15);
+    }
 
-    // Main Loop
-    let t = 0;
+    function gameOver() {
+      running = false;
+      flame.visible = false;
+      playTone(110, 0.35, "sawtooth", 0.25);
+      if (Math.floor(score) > best) {
+        best = Math.floor(score);
+        localStorage.setItem("highway_best", best);
+        bestEl.textContent = best;
+      }
+      ovTitle.textContent = "CRASHED!";
+      ovDesc.textContent = `Aapka Score: ${Math.floor(score)} | Best Score: ${best}`;
+      startBtn.textContent = "RACE AGAIN";
+      overlay.style.display = "flex";
+    }
+
+    startBtn.addEventListener("click", startGame);
+
     function animate() {
       requestAnimationFrame(animate);
-      t += 0.04;
 
-      if (isPlaying) {
-        beatTimer++;
-        if (beatTimer >= 26) { // ~138 BPM feel
-          beatTimer = 0;
-          beatStep++;
-          playBeatSound(beatStep);
-          if (beatStep % 2 === 0) spawnNote();
-          // Subtle stage bounce on beat
-          stage.position.y = -0.24;
+      if (running) {
+        // Steering
+        const steerSpeed = 0.16;
+        if (steerLeft) { playerX -= steerSpeed; playerCar.rotation.z = 0.1; }
+        else if (steerRight) { playerX += steerSpeed; playerCar.rotation.z = -0.1; }
+        else { playerCar.rotation.z *= 0.8; }
+        playerX = Math.max(-4.3, Math.min(4.3, playerX));
+        playerCar.position.x = playerX;
+
+        // Nitro & Speed
+        const usingNitro = nitroOn && nitro > 2;
+        if (usingNitro) {
+          nitro = Math.max(0, nitro - 0.7);
+          flame.visible = true;
+          flame.scale.set(1, 0.8 + Math.random() * 0.5, 1);
+          camera.fov += (78 - camera.fov) * 0.12;
         } else {
-          stage.position.y += (-0.3 - stage.position.y) * 0.2;
+          nitro = Math.min(100, nitro + 0.18);
+          flame.visible = false;
+          camera.fov += (65 - camera.fov) * 0.1;
         }
+        camera.updateProjectionMatrix();
 
-        // Move Notes
-        for (let i = notes.length - 1; i >= 0; i--) {
-          const n = notes[i];
-          if (n.hit) { notes.splice(i, 1); continue; }
-          n.y += 2.7;
-          n.el.style.top = n.y + "px";
-          if (n.y > TRACK_H + 10) {
-            n.el.remove();
-            notes.splice(i, 1);
-            combo = 0;
-            comboEl.textContent = combo;
-            showFeedback("MISS", "#ef4444");
+        const targetSpeed = Math.min(1.65, 0.72 + score * 0.00025) * (usingNitro ? 1.55 : 1);
+        speed += (targetSpeed - speed) * 0.08;
+
+        // Scroll Road & Lights
+        roadTex.offset.y -= speed * 0.08;
+        props.forEach(p => {
+          p.position.z += speed;
+          if (p.position.z > 14) p.position.z -= 180;
+        });
+
+        // Traffic Update & Collision
+        for (const t of traffic) {
+          t.mesh.position.z += speed - t.speed;
+          if (t.mesh.position.z > 12) {
+            t.mesh.position.z = -145 - Math.random() * 35;
+            t.mesh.position.x = LANES[Math.floor(Math.random() * 3)];
+            score += usingNitro ? 40 : 20;
+          }
+          // Hitbox Check
+          if (Math.abs(t.mesh.position.z - playerCar.position.z) < 3.6 &&
+              Math.abs(t.mesh.position.x - playerCar.position.x) < 1.55) {
+            gameOver();
+            break;
           }
         }
+
+        score += speed * (usingNitro ? 0.6 : 0.3);
+        scoreEl.textContent = Math.floor(score);
+        speedEl.textContent = Math.floor(speed * 165);
+        nitroBar.style.width = nitro + "%";
       }
-
-      // Car Dance Animation
-      carY += carVy;
-      carVy -= 0.018;
-      if (carY <= 0) { carY = 0; carVy = 0; }
-      car.position.y = carY + Math.sin(t * 2) * 0.04;
-
-      car.rotation.z += (targetTiltZ - car.rotation.z) * 0.2;
-      targetTiltZ *= 0.9;
-
-      car.rotation.y += danceSpinVel + 0.008;
-      danceSpinVel *= 0.92;
-
-      wheels.forEach(w => { w.rotation.x += 0.12 + danceSpinVel; });
-
-      // Disco Lights Orbit
-      spotPink.position.x = Math.sin(t * 0.8) * 7;
-      spotBlue.position.x = Math.cos(t * 0.8) * 7;
 
       renderer.render(scene, camera);
     }
