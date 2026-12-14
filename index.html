@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Kota Map Edition</title>
+  <title>Kota Turbo 3D - Flyover & Underpass Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>KOTA CITY MAP • 13 ZONES EDITION</p>
+      <p>FLYOVER • UNDERPASS • 13 ZONES</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota Map 3D... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v3.0</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v3.2 (Roads + Bridges + Flyover + Underpass)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CITY MAP...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">13 Kota Zones • NH-52 • NH-27 • Chambal River & Bridges</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Vigyan Nagar Flyover • Goriya Bawdi-Anantpura Underpass • Chambal Bridges</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -276,12 +276,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Vigyan Nagar to Kota Junction</b>
-          <span style="color:#94a3b8;">Drive through Gumanpura & Nayapura (+500 Coins per task)</span>
+          <b>1. Vigyan Nagar Flyover & Entry</b>
+          <span style="color:#94a3b8;">Main road flyover se upar cross karein ya niche se Vigyan Nagar jayein!</span>
         </div>
         <div class="car-card">
-          <b>2. Chambal River Bridge Run</b>
-          <span style="color:#94a3b8;">Cross NH-52 & Bundi Road Bridges (+500 Coins)</span>
+          <b>2. Goriya Bawdi - Anantpura Underpass</b>
+          <span style="color:#94a3b8;">NH-52 Jhalawar Road par underpass tunnel cross karein (+500 Coins)</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -432,9 +432,97 @@
         return tex;
       }
 
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function makeZoneGroundTex(z) {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = z.color;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 502, 502);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.font = "900 44px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(z.name.toUpperCase(), 256, 256);
+
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+        ctx.fillText(z.name, 22, 34);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeLabelSprite(text, bg = "rgba(15, 23, 42, 0.86)", border = "#facc15", fg = "#fde047", scaleX = 52, scaleY = 13) {
+        const c = document.createElement("canvas");
+        c.width = 640; c.height = 128;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 6;
+        drawRoundedRect(ctx, 12, 16, 616, 96, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.font = "900 34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 320, 65);
+
+        const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(scaleX, scaleY, 1);
+        return sprite;
+      }
+
+      function makeRoadSurfaceLabel(text) {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 128;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        drawRoundedRect(ctx, 20, 20, 472, 88, 16);
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 256, 64);
+
+        const tex = new THREE.CanvasTexture(c);
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(18, 4.5),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+        );
+        plane.rotation.x = -Math.PI / 2;
+        return plane;
+      }
+
       const asphaltTex = makeTex(512, 512, (ctx, w, h) => {
         ctx.fillStyle = "#374151"; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 9000; i++) {
+        for (let i = 0; i < 8000; i++) {
           ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.18)";
           ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
         }
@@ -449,7 +537,7 @@
 
       const groundTex = makeTex(256, 256, (ctx, w, h) => {
         ctx.fillStyle = "#cfc7b8"; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 3500; i++) {
+        for (let i = 0; i < 3000; i++) {
           ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.06)";
           ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
         }
@@ -470,7 +558,7 @@
       const vp = getViewportSize();
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe87a48);
-      scene.fog = new THREE.FogExp2(0xe87a48, 0.0012);
+      scene.fog = new THREE.FogExp2(0xe87a48, 0.0011);
 
       const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 950);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -647,7 +735,7 @@
         solidBoxes.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
       }
 
-      // 1. ZONES (From your Kota Map)
+      // 1. ZONES
       const ZONES = [
         { name: "Kunhari", x: 180, y: 90, w: 220, h: 190, color: "#fde68a" },
         { name: "Kota Junction", x: 560, y: 70, w: 230, h: 130, color: "#dbeafe" },
@@ -664,24 +752,24 @@
         { name: "Mahaveer Nagar", x: 770, y: 870, w: 190, h: 230, color: "#fae8ff" }
       ];
 
-      // 2. ROADS (From your Kota Map)
+      // 2. ROADS (With Names)
       const ROADS = [
-        [[390, 20], [490, 370]],                  // NH-52
-        [[40, 215], [490, 370]],                  // Bundi Road
-        [[740, 340], [1140, 180]],                // Baran Road
-        [[620, 200], [580, 370], [590, 530]],     // Station - Nayapura - Gumanpura
-        [[270, 580], [590, 570], [740, 640]],     // Talwandi - Dadabari
-        [[580, 570], [580, 1130]],                // Vigyan Nagar Road
-        [[740, 340], [840, 760], [1040, 1260]],   // Jhalawar Road South
-        [[60, 1170], [580, 1130], [990, 1120]]    // NH-27
+        { name: "NH-52", pts: [[390, 20], [490, 370]] },
+        { name: "Bundi Road", pts: [[40, 215], [490, 370]] },
+        { name: "Baran Road", pts: [[740, 340], [1140, 180]] },
+        { name: "Station - Nayapura", pts: [[620, 200], [580, 370], [590, 530]] },
+        { name: "Talwandi - Dadabari", pts: [[270, 580], [590, 570], [740, 640]] },
+        { name: "Vigyan Nagar Road", pts: [[580, 570], [580, 1130]] },
+        { name: "Jhalawar Rd (NH-52)", pts: [[740, 340], [840, 760], [1040, 1260]] },
+        { name: "NH-27", pts: [[60, 1170], [580, 1130], [990, 1120]] }
       ];
 
-      // 3. RIVER (From your Kota Map)
+      // 3. RIVER
       const RIVER = [[540, 10], [445, 260], [405, 390], [210, 535], [40, 590]];
 
-      // Render 3D Zone Ground Pads & Borders
+      // Render 3D Zone Ground Pads + Area Name Labels
       ZONES.forEach(z => {
-        const zMat = new THREE.MeshStandardMaterial({ color: z.color, roughness: 0.92 });
+        const zMat = new THREE.MeshStandardMaterial({ map: makeZoneGroundTex(z), roughness: 0.92 });
         const pad = new THREE.Mesh(new THREE.PlaneGeometry(z.w, z.h), zMat);
         pad.rotation.x = -Math.PI / 2;
         pad.position.set(z.x + z.w / 2, 0.02, z.y + z.h / 2);
@@ -692,6 +780,10 @@
         const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
         line.position.set(z.x + z.w / 2, 0.04, z.y + z.h / 2);
         cityGroup.add(line);
+
+        const label = makeLabelSprite(z.name, "rgba(15, 23, 42, 0.85)", "#facc15", "#fde047", 48, 11);
+        label.position.set(z.x + z.w / 2, 20, z.y + z.h / 2);
+        cityGroup.add(label);
       });
 
       // Render 3D Chambal River
@@ -732,7 +824,6 @@
       endCap.position.set(RIVER[RIVER.length - 1][0], 0.05, RIVER[RIVER.length - 1][1]);
       cityGroup.add(endCap);
 
-      // Helper: segment intersection for bridges
       function segIntersect(ax, az, bx, bz, cx, cz, dx, dz) {
         const rX = bx - ax, rZ = bz - az;
         const sX = dx - cx, sZ = dz - cz;
@@ -746,14 +837,72 @@
         return null;
       }
 
-      // Render 3D Roads + Bridges where crossing River
+      // Track Bridges for car elevation
+      const bridges = [];
       const roadSegments = [];
       const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+      const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
       const bridgeRailMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
       const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
 
-      ROADS.forEach(poly => {
+      function buildElevatedBridge(cx, cz, ang, roadName) {
+        const halfLen = 46;
+        const topH = 3.2;
+        const dx = Math.sin(ang), dz = Math.cos(ang);
+
+        // Approach ramps + main elevated span
+        const rampLen = 20;
+        const spanLen = 52;
+        const rAng = Math.atan2(topH, rampLen);
+
+        // Ramp 1
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(25, 0.7, rampLen + 1), bridgeDeckMat);
+        r1.position.set(cx - dx * (spanLen / 2 + rampLen / 2), topH / 2, cz - dz * (spanLen / 2 + rampLen / 2));
+        r1.rotation.y = ang;
+        r1.rotation.x = rAng;
+        cityGroup.add(r1);
+
+        // Ramp 2
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(25, 0.7, rampLen + 1), bridgeDeckMat);
+        r2.position.set(cx + dx * (spanLen / 2 + rampLen / 2), topH / 2, cz + dz * (spanLen / 2 + rampLen / 2));
+        r2.rotation.y = ang;
+        r2.rotation.x = -rAng;
+        cityGroup.add(r2);
+
+        // Main Bridge Deck over River
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(26, 0.9, spanLen), bridgeDeckMat);
+        deck.position.set(cx, topH, cz);
+        deck.rotation.y = ang;
+        deck.receiveShadow = true;
+        cityGroup.add(deck);
+
+        // Side Railings & Pillars into river
+        [-12.6, 12.6].forEach(off => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.5, spanLen), bridgeRailMat);
+          rail.rotation.y = ang;
+          rail.position.set(cx + Math.cos(ang) * off, topH + 0.9, cz - Math.sin(ang) * off);
+          cityGroup.add(rail);
+        });
+        [-18, 0, 18].forEach(pOff => {
+          [-9, 9].forEach(side => {
+            const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, topH + 2, 10), pillarMat);
+            pier.position.set(cx + dx * pOff + Math.cos(ang) * side, topH / 2 - 0.5, cz + dz * pOff - Math.sin(ang) * side);
+            cityGroup.add(pier);
+          });
+        });
+
+        const bLbl = makeLabelSprite(`${roadName} Bridge`, "rgba(2, 132, 199, 0.88)", "#38bdf8", "#ffffff", 44, 10);
+        bLbl.position.set(cx, topH + 11, cz);
+        cityGroup.add(bLbl);
+
+        bridges.push({ cx, cz, dx, dz, spanHalf: spanLen / 2, rampLen, topH, halfW: 13 });
+      }
+
+      // Render 3D Roads + Road Names + River Bridges
+      ROADS.forEach(roadObj => {
+        const poly = roadObj.pts;
         for (let i = 0; i < poly.length - 1; i++) {
           const [x1, z1] = poly[i];
           const [x2, z2] = poly[i + 1];
@@ -774,13 +923,17 @@
           road.receiveShadow = true;
           cityGroup.add(road);
 
-          // Road junction rounded cap
+          // Road Name printed on road surface
+          const rLbl = makeRoadSurfaceLabel(roadObj.name);
+          rLbl.position.set(mx, 0.14, mz);
+          rLbl.rotation.z = ang;
+          cityGroup.add(rLbl);
+
           const jCap = new THREE.Mesh(new THREE.CircleGeometry(12, 20), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.65 }));
           jCap.rotation.x = -Math.PI / 2;
           jCap.position.set(x1, 0.085, z1);
           cityGroup.add(jCap);
 
-          // Street lights along road
           const lightCount = Math.floor(len / 75);
           for (let k = 1; k < lightCount; k++) {
             const t = k / lightCount;
@@ -794,22 +947,10 @@
             cityGroup.add(pole, bulb);
           }
 
-          // Check if this road crosses any river segment -> add 3D bridge deck & railings
           riverSegments.forEach(rs => {
             const hit = segIntersect(x1, z1, x2, z2, rs.x1, rs.z1, rs.x2, rs.z2);
             if (hit) {
-              const brLen = 58;
-              const brDeck = new THREE.Mesh(new THREE.BoxGeometry(26, 0.8, brLen), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
-              brDeck.rotation.y = ang;
-              brDeck.position.set(hit.x, 0.45, hit.z);
-              cityGroup.add(brDeck);
-
-              [-12.6, 12.6].forEach(off => {
-                const rail = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, brLen), bridgeRailMat);
-                rail.rotation.y = ang;
-                rail.position.set(hit.x + Math.cos(ang) * off, 1.4, hit.z - Math.sin(ang) * off);
-                cityGroup.add(rail);
-              });
+              buildElevatedBridge(hit.x, hit.z, ang, roadObj.name);
             }
           });
 
@@ -822,7 +963,203 @@
         cityGroup.add(eCap);
       });
 
-      // Distance from point to segment
+      // ============================================================
+      // 1) VIGYAN NAGAR MAIN ROAD OVERBRIDGE (FLYOVER) + LOWER ENTRY
+      // ============================================================
+      // Main road is at x = 580, z = 570..1130.
+      // Flyover spans z = 740..1060 on center lane (|x - 580| < 7.5), peak height = 6.2
+      // Below flyover (ground y = 0.1), side service roads + cross-road into Vigyan Nagar (z = 900, x = 580 -> 740)
+      const FLYOVER = { x: 580, zStart: 740, zEnd: 1060, flatStart: 800, flatEnd: 1000, peakH: 6.2, halfW: 7.5 };
+      (function buildVigyanNagarFlyover() {
+        const fDeckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
+        const fWallMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+        const rampLen = FLYOVER.flatStart - FLYOVER.zStart; // 60
+        const flatLen = FLYOVER.flatEnd - FLYOVER.flatStart; // 200
+        const rAng = Math.atan2(FLYOVER.peakH, rampLen);
+
+        // North Ramp (z: 740 -> 800)
+        const rampN = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, rampLen + 1), fDeckMat);
+        rampN.position.set(FLYOVER.x, FLYOVER.peakH / 2, FLYOVER.zStart + rampLen / 2);
+        rampN.rotation.x = -rAng;
+        rampN.castShadow = true; rampN.receiveShadow = true;
+        cityGroup.add(rampN);
+
+        // South Ramp (z: 1000 -> 1060)
+        const rampS = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, rampLen + 1), fDeckMat);
+        rampS.position.set(FLYOVER.x, FLYOVER.peakH / 2, FLYOVER.flatEnd + rampLen / 2);
+        rampS.rotation.x = rAng;
+        rampS.castShadow = true; rampS.receiveShadow = true;
+        cityGroup.add(rampS);
+
+        // Elevated Main Flyover Deck
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.9, flatLen), fDeckMat);
+        deck.position.set(FLYOVER.x, FLYOVER.peakH, (FLYOVER.flatStart + FLYOVER.flatEnd) / 2);
+        deck.castShadow = true; deck.receiveShadow = true;
+        cityGroup.add(deck);
+
+        // Flyover Side Barriers
+        [-7.1, 7.1].forEach(off => {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, flatLen), fWallMat);
+          bar.position.set(FLYOVER.x + off, FLYOVER.peakH + 0.8, (FLYOVER.flatStart + FLYOVER.flatEnd) / 2);
+          cityGroup.add(bar);
+        });
+
+        // Concrete Piers supporting Flyover (cars can pass smoothly underneath)
+        for (let pz = FLYOVER.flatStart + 15; pz <= FLYOVER.flatEnd - 15; pz += 45) {
+          if (Math.abs(pz - 900) < 16) continue; // Keep z=900 Vigyan Nagar entry clear!
+          const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, FLYOVER.peakH, 10), pillarMat);
+          pier.position.set(FLYOVER.x, FLYOVER.peakH / 2, pz);
+          cityGroup.add(pier);
+        }
+
+        // Ground-Level Service Lanes on both sides of flyover + Vigyan Nagar Entry Road at z = 900
+        const entryRoad = new THREE.Mesh(new THREE.PlaneGeometry(160, 20), new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.65 }));
+        entryRoad.rotation.x = -Math.PI / 2;
+        entryRoad.rotation.z = Math.PI / 2;
+        entryRoad.position.set(660, 0.1, 900);
+        entryRoad.receiveShadow = true;
+        cityGroup.add(entryRoad);
+
+        // Signboards
+        const fLbl = makeLabelSprite("Vigyan Nagar Flyover (UPAR SE CROSS)", "rgba(234, 88, 12, 0.92)", "#fde047", "#ffffff", 56, 12);
+        fLbl.position.set(FLYOVER.x, FLYOVER.peakH + 9, 900);
+        cityGroup.add(fLbl);
+
+        const eLbl = makeLabelSprite("Vigyan Nagar Entry (NICHE SE ANDAR)", "rgba(22, 163, 74, 0.9)", "#86efac", "#ffffff", 48, 10);
+        eLbl.position.set(630, 5, 900);
+        cityGroup.add(eLbl);
+      })();
+
+      // ============================================================
+      // 2) NH-52 GORIYA BAWDI TO ANANTPURA UNDERPASS
+      // ============================================================
+      // Placed along Jhalawar Rd (NH-52) south corridor: from [905, 920] (Goriya Bawdi) to [1005, 1170] (Anantpura)
+      const UNDERPASS = {
+        x1: 905, z1: 920,
+        x2: 1005, z2: 1170,
+        depth: -3.6,
+        halfW: 11
+      };
+      (function buildNH52Underpass() {
+        const dx = UNDERPASS.x2 - UNDERPASS.x1;
+        const dz = UNDERPASS.z2 - UNDERPASS.z1;
+        const totalLen = Math.hypot(dx, dz);
+        const ang = Math.atan2(dx, dz);
+        const ux = dx / totalLen, uz = dz / totalLen;
+        UNDERPASS.len = totalLen;
+        UNDERPASS.ux = ux;
+        UNDERPASS.uz = uz;
+
+        const mx = (UNDERPASS.x1 + UNDERPASS.x2) / 2;
+        const mz = (UNDERPASS.z1 + UNDERPASS.z2) / 2;
+
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+        const tunnelFloorMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 });
+
+        // Retaining Side Walls along the underpass
+        [-11.5, 11.5].forEach(side => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, totalLen * 0.75), wallMat);
+          wall.rotation.y = ang;
+          wall.position.set(mx + Math.cos(ang) * side, -1.6, mz - Math.sin(ang) * side);
+          cityGroup.add(wall);
+        });
+
+        // Sunken Floor
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, totalLen * 0.6), tunnelFloorMat);
+        floor.rotation.y = ang;
+        floor.position.set(mx, UNDERPASS.depth - 0.25, mz);
+        cityGroup.add(floor);
+
+        // Overhead Cross Beams & Tunnel Lights in middle section
+        for (let t = -0.25; t <= 0.25; t += 0.1) {
+          const bx = mx + dx * t;
+          const bz = mz + dz * t;
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(24, 1.2, 10), roofMat);
+          beam.rotation.y = ang;
+          beam.position.set(bx, 0.4, bz);
+          cityGroup.add(beam);
+
+          const light = new THREE.Mesh(new THREE.BoxGeometry(8, 0.25, 2), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          light.rotation.y = ang;
+          light.position.set(bx, -0.3, bz);
+          cityGroup.add(light);
+        }
+
+        const uLbl1 = makeLabelSprite("Goriya Bawdi Underpass (NH-52)", "rgba(15, 23, 42, 0.9)", "#38bdf8", "#7dd3fc", 52, 11);
+        uLbl1.position.set(UNDERPASS.x1, 9, UNDERPASS.z1);
+        const uLbl2 = makeLabelSprite("Anantpura Underpass Exit (NH-52)", "rgba(15, 23, 42, 0.9)", "#38bdf8", "#7dd3fc", 52, 11);
+        uLbl2.position.set(UNDERPASS.x2, 9, UNDERPASS.z2);
+        cityGroup.add(uLbl1, uLbl2);
+      })();
+
+      // Track whether car is currently on the upper flyover level
+      let onFlyoverLevel = false;
+      function getCarElevation(x, z, prevY) {
+        let targetY = 0.1;
+
+        // 1. Check River Bridges
+        for (const b of bridges) {
+          const rx = x - b.cx, rz = z - b.cz;
+          const along = rx * b.dx + rz * b.dz;
+          const across = Math.abs(-rx * b.dz + rz * b.dx);
+          if (across <= b.halfW) {
+            const absAlong = Math.abs(along);
+            if (absAlong <= b.spanHalf) {
+              targetY = Math.max(targetY, b.topH + 0.45);
+            } else if (absAlong <= b.spanHalf + b.rampLen) {
+              const t = 1 - (absAlong - b.spanHalf) / b.rampLen;
+              targetY = Math.max(targetY, 0.1 + t * (b.topH + 0.35));
+            }
+          }
+        }
+
+        // 2. Check Vigyan Nagar Flyover (Upper vs Lower)
+        const distFromCenterX = Math.abs(x - FLYOVER.x);
+        if (z >= FLYOVER.zStart && z <= FLYOVER.zEnd) {
+          // Entering ramp from north or south on center lane puts you on flyover
+          if (distFromCenterX <= FLYOVER.halfW) {
+            if (z < FLYOVER.flatStart || z > FLYOVER.flatEnd || prevY > 2.2) {
+              onFlyoverLevel = true;
+            }
+          } else if (prevY <= 2.2) {
+            onFlyoverLevel = false;
+          }
+
+          if (onFlyoverLevel && distFromCenterX <= FLYOVER.halfW + 1.2) {
+            if (z >= FLYOVER.flatStart && z <= FLYOVER.flatEnd) {
+              targetY = Math.max(targetY, FLYOVER.peakH + 0.45);
+            } else if (z < FLYOVER.flatStart) {
+              const t = (z - FLYOVER.zStart) / (FLYOVER.flatStart - FLYOVER.zStart);
+              targetY = Math.max(targetY, 0.1 + t * (FLYOVER.peakH + 0.35));
+            } else {
+              const t = (FLYOVER.zEnd - z) / (FLYOVER.zEnd - FLYOVER.flatEnd);
+              targetY = Math.max(targetY, 0.1 + t * (FLYOVER.peakH + 0.35));
+            }
+          }
+        } else {
+          onFlyoverLevel = false;
+        }
+
+        // 3. Check Goriya Bawdi - Anantpura Underpass
+        const rx = x - UNDERPASS.x1, rz = z - UNDERPASS.z1;
+        const along = rx * UNDERPASS.ux + rz * UNDERPASS.uz;
+        const across = Math.abs(-rx * UNDERPASS.uz + rz * UNDERPASS.ux);
+        if (across <= UNDERPASS.halfW && along >= 0 && along <= UNDERPASS.len) {
+          const p = along / UNDERPASS.len;
+          const rampFrac = 0.25;
+          if (p < rampFrac) {
+            targetY = 0.1 + (p / rampFrac) * (UNDERPASS.depth - 0.1);
+          } else if (p > 1 - rampFrac) {
+            targetY = 0.1 + ((1 - p) / rampFrac) * (UNDERPASS.depth - 0.1);
+          } else {
+            targetY = UNDERPASS.depth;
+          }
+        }
+
+        return targetY;
+      }
+
       function distToSeg(px, pz, x1, z1, x2, z2) {
         const vx = x2 - x1, vz = z2 - z1;
         const len2 = vx * vx + vz * vz;
@@ -838,10 +1175,11 @@
         for (const rv of riverSegments) {
           if (distToSeg(x, z, rv.x1, rv.z1, rv.x2, rv.z2) < (rv.width / 2 + 18)) return true;
         }
+        // Keep Vigyan Nagar entry road clear
+        if (distToSeg(x, z, 580, 900, 740, 900) < 22) return true;
         return false;
       }
 
-      // Realistic 3D Houses inside Zones
       const houseWallColors = [0xf8fafc, 0xfef3c7, 0xe0f2fe, 0xfce7f3, 0xe2e8f0, 0xffedd5];
       const roofColors = [0xb45309, 0x991b1b, 0x334155, 0x0f766e, 0x475569];
       const winLitMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.35 });
@@ -908,6 +1246,7 @@
         for (let bx = z.x + 25; bx < z.x + z.w - 20; bx += 48) {
           for (let bz = z.y + 25; bz < z.y + z.h - 20; bz += 48) {
             if (nearRoadOrRiver(bx, bz)) continue;
+            if (Math.hypot(bx - (z.x + z.w / 2), bz - (z.y + z.h / 2)) < 28) continue;
             const style = Math.abs(bx + bz) % 3;
             const floors = style === 2 ? 3 : (1 + (Math.abs(bz) % 2));
             buildRealisticHouse(bx, bz, style, floors);
@@ -926,7 +1265,6 @@
         cityGroup.add(trunk, leaf);
       }
 
-      // Tasks mapped directly to your 13 Kota Zones
       const KOTA_TASKS = ZONES.map(z => ({
         title: `${z.name} pahuncho`,
         x: z.x + z.w / 2,
@@ -1142,9 +1480,9 @@
 
         if (playerMesh) cityGroup.remove(playerMesh);
         playerMesh = buildCarMesh(CARS[selectedCarId], true);
-        playerMesh.position.set(660, 0.1, 920); // Vigyan Nagar Spawn
+        playerMesh.position.set(660, 0.1, 900); // Vigyan Nagar Spawn near Flyover Entry
         cityGroup.add(playerMesh);
-        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100; onFlyoverLevel = false;
 
         currentTaskIdx = Math.floor(Math.random() * KOTA_TASKS.length);
         updateTaskUI();
@@ -1174,15 +1512,26 @@
         mmCtx.fillStyle = "#0b1120";
         mmCtx.fillRect(0, 0, S, S);
 
-        // Zones on minimap
+        // Zones + Area Names on Minimap
         ZONES.forEach(z => {
+          const zx = z.x * scale + 6;
+          const zy = z.y * scale + 4;
+          const zw = z.w * scale;
+          const zh = z.h * scale;
+
           mmCtx.fillStyle = z.color;
-          mmCtx.globalAlpha = 0.55;
-          mmCtx.fillRect(z.x * scale + 6, z.y * scale + 4, z.w * scale, z.h * scale);
+          mmCtx.globalAlpha = 0.52;
+          mmCtx.fillRect(zx, zy, zw, zh);
           mmCtx.globalAlpha = 1;
+
+          mmCtx.fillStyle = "#ffffff";
+          mmCtx.font = "bold 6px sans-serif";
+          mmCtx.textAlign = "center";
+          mmCtx.textBaseline = "middle";
+          mmCtx.fillText(z.name, zx + zw / 2, zy + zh / 2, zw - 2);
         });
 
-        // River on minimap
+        // River on Minimap
         mmCtx.strokeStyle = "#38bdf8";
         mmCtx.lineWidth = 5;
         mmCtx.lineCap = "round";
@@ -1191,18 +1540,24 @@
         RIVER.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
         mmCtx.stroke();
 
-        // Roads on minimap
-        ROADS.forEach(r => {
+        // Roads + Road Names on Minimap
+        ROADS.forEach(rObj => {
+          const pts = rObj.pts;
           mmCtx.strokeStyle = "#475569";
           mmCtx.lineWidth = 3;
           mmCtx.beginPath();
-          mmCtx.moveTo(r[0][0] * scale + 6, r[0][1] * scale + 4);
-          r.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
+          mmCtx.moveTo(pts[0][0] * scale + 6, pts[0][1] * scale + 4);
+          pts.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
           mmCtx.stroke();
 
           mmCtx.strokeStyle = "#fbbf24";
           mmCtx.lineWidth = 0.7;
           mmCtx.stroke();
+
+          const mid = pts[Math.floor(pts.length / 2)];
+          mmCtx.fillStyle = "#fde047";
+          mmCtx.font = "bold 5px sans-serif";
+          mmCtx.fillText(rObj.name, mid[0] * scale + 6, mid[1] * scale + 4);
         });
 
         // Task Beacon
@@ -1276,7 +1631,10 @@
           playerMesh.position.z = Math.max(-200, Math.min(1400, playerMesh.position.z));
 
           resolveCollisions();
-          playerMesh.position.y = 0.1;
+
+          // Smooth Elevation for Bridges, Vigyan Nagar Flyover, & Goriya Bawdi-Anantpura Underpass
+          const targetY = getCarElevation(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y);
+          playerMesh.position.y += (targetY - playerMesh.position.y) * 0.25;
           playerMesh.rotation.y = carYaw;
 
           if (playerMesh.userData.frontWheels) {
@@ -1297,7 +1655,6 @@
           ), 0.14);
           camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.1, playerMesh.position.z);
 
-          // Update Rivals along roads
           rivals.forEach(r => {
             r.t += r.speed * r.dir * dt;
             if (r.t > 1) { r.t = 1; r.dir = -1; }
@@ -1308,14 +1665,15 @@
             r.mesh.rotation.y = Math.atan2(-(r.ln.x2 - r.ln.x1) * r.dir, -(r.ln.z2 - r.ln.z1) * r.dir);
           });
 
-          // Area detection
           const hitZone = ZONES.find(z =>
             playerMesh.position.x >= z.x && playerMesh.position.x <= z.x + z.w &&
             playerMesh.position.z >= z.y && playerMesh.position.z <= z.y + z.h
           );
-          document.getElementById("areaTxt").textContent = hitZone ? hitZone.name : "Kota Outskirts";
+          let areaLabel = hitZone ? hitZone.name : "Kota Outskirts";
+          if (onFlyoverLevel) areaLabel += " (Flyover Upar)";
+          else if (playerMesh.position.y < -0.5) areaLabel += " (Underpass)";
+          document.getElementById("areaTxt").textContent = areaLabel;
 
-          // Task check
           const t = KOTA_TASKS[currentTaskIdx];
           if (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) < 22) {
             coins += 500;
