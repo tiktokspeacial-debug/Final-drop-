@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Wide Cross Road & Shifted Chhawani Bridge</title>
+  <title>Kota Turbo 3D - Connected Yellow Slip Lanes Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>WIDE CROSS ROAD • SHIFTED CHHAWANI BRIDGE • KOTA CORRIDOR</p>
+      <p>CONNECTED YELLOW SLIP LANES • WHITE-LINED CURVED BRIDGE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v32.0 (Wide Cross Road + Shifted Chhawani Bridge)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v33.0 (Connected Yellow Slip Lanes Matching Red Guidelines)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Wide Cross Road • Shifted Chhawani Bridge • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Connected Yellow Slip Lanes • Curved Bridge • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Wide Cross Road & Shifted Chhawani Bridge</b>
-          <span style="color:#94a3b8;">Chauda underpass cross road aur aage shift ki gayi Chhawani pulia par smooth drive karein!</span>
+          <b>1. Connected Yellow Slip Lanes & Curved Bridge</b>
+          <span style="color:#94a3b8;">Main road aur cross road se judi hui yellow slip lanes aur white-lined curved bridge!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // WIDE WHITE-LINED CROSS ROAD + SHIFTED FORWARD BRIDGE
+      // CONNECTED YELLOW SLIP LANES MATCHING RED LINES IN REFERENCE IMAGE
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -621,7 +621,6 @@
       const Z_AERODROME_END         = Z_AERODROME_START - 5 * BASE_RATE;
       const Z_AERODROME_CENTER      = (Z_AERODROME_START + Z_AERODROME_END) / 2;
 
-      // Shifted Chhawani Pulia forward (-140 units further North as marked by green line)
       const Z_CHHAWANI_PULIA_START  = Z_AERODROME_END - 5 * BASE_RATE - 140;
       const Z_CHHAWANI_PULIA_END    = Z_CHHAWANI_PULIA_START - 10 * BASE_RATE;
       const Z_CHOURAHA_5S           = Z_CHHAWANI_PULIA_END - 5 * BASE_RATE;
@@ -631,7 +630,6 @@
       const Z_JDB                   = Z_KST - 10 * BASE_RATE;
       const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE;
 
-      // Wider ground cutout (trenchHalfZ = 31 -> 62 units wide opening) matching white line width
       const trenchHalfZ = 31;
       const trenchHalfX = 222;
       const zSouthEdge = Z_AERODROME_CENTER + trenchHalfZ;
@@ -894,38 +892,65 @@
         });
       }
 
-      // Aerodrome Junction with Wide Cross Road (58w) matching white line
+      // Aerodrome Junction with Yellow Lanes Connected Directly to Both Roads (Matching Red Lines)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
         const zNorthConnect = cz - 190;
+        const uDepth = -7.5;
+        const uFlatHalf = 110;
+        const uRampLen = 110;
+        const uW = 58;
+        const outerRoadStart = uFlatHalf + uRampLen; // ±220 where ground cross roads meet
 
-        // 1. Yellow curved lanes on sides
+        // 1. Yellow curved slip lanes directly attached from main road (x=±14, z=cz±185)
+        // to the outer ground cross roads (x=±225, z=cz±20) as marked in red!
         const yellowCurves = [
-          [new THREE.Vector3(-12, 0.25, cz + 170), new THREE.Vector3(-36, 0.25, cz + 105), new THREE.Vector3(-95, 0.25, cz + 64), new THREE.Vector3(-240, 0.25, cz + 56)],
-          [new THREE.Vector3(12, 0.25, cz + 170), new THREE.Vector3(36, 0.25, cz + 105), new THREE.Vector3(95, 0.25, cz + 64), new THREE.Vector3(240, 0.25, cz + 56)],
-          [new THREE.Vector3(-12, 0.25, cz - 170), new THREE.Vector3(-36, 0.25, cz - 105), new THREE.Vector3(-95, 0.25, cz - 64), new THREE.Vector3(-240, 0.25, cz - 56)],
-          [new THREE.Vector3(12, 0.25, cz - 170), new THREE.Vector3(36, 0.25, cz - 105), new THREE.Vector3(95, 0.25, cz - 64), new THREE.Vector3(240, 0.25, cz - 56)]
+          // South-Left: attaches from main South road (-14, cz+185) to West ground road (-225, cz+20)
+          [
+            new THREE.Vector3(-14, 0.25, cz + 185),
+            new THREE.Vector3(-34, 0.25, cz + 115),
+            new THREE.Vector3(-105, 0.25, cz + 52),
+            new THREE.Vector3(-outerRoadStart - 8, 0.25, cz + 18)
+          ],
+          // South-Right: attaches from main South road (+14, cz+185) to East ground road (+225, cz+20)
+          [
+            new THREE.Vector3(14, 0.25, cz + 185),
+            new THREE.Vector3(34, 0.25, cz + 115),
+            new THREE.Vector3(105, 0.25, cz + 52),
+            new THREE.Vector3(outerRoadStart + 8, 0.25, cz + 18)
+          ],
+          // North-Left: attaches from main North road (-14, cz-185) to West ground road (-225, cz-20)
+          [
+            new THREE.Vector3(-14, 0.25, cz - 185),
+            new THREE.Vector3(-34, 0.25, cz - 115),
+            new THREE.Vector3(-105, 0.25, cz - 52),
+            new THREE.Vector3(-outerRoadStart - 8, 0.25, cz - 18)
+          ],
+          // North-Right: attaches from main North road (+14, cz-185) to East ground road (+225, cz-20)
+          [
+            new THREE.Vector3(14, 0.25, cz - 185),
+            new THREE.Vector3(34, 0.25, cz - 115),
+            new THREE.Vector3(105, 0.25, cz - 52),
+            new THREE.Vector3(outerRoadStart + 8, 0.25, cz - 18)
+          ]
         ];
 
         yellowCurves.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 24;
+          const segs = 28;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 1.2;
+            const len = p1.distanceTo(p2) + 1.5;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const laneMesh = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            laneMesh.scale.set(16, 0.28, len);
+            laneMesh.scale.set(18, 0.28, len);
             laneMesh.position.set((p1.x + p2.x) / 2, 0.16, (p1.z + p2.z) / 2);
             laneMesh.rotation.y = yaw;
             cityGroup.add(laneMesh);
           }
         });
-
-        addPlainRoad(-240, cz + 145, -240, cz - 145, 24, "");
-        addPlainRoad(240, cz + 145, 240, cz - 145, 24, "");
 
         // 2. White-Lined Curved Overbridge on Left & Right of the Orange Base
         [-1, 1].forEach(side => {
@@ -989,11 +1014,7 @@
           });
         });
 
-        // 3. Extra-Wide Underpass & Cross Road (uW = 58 matching the white line width!)
-        const uDepth = -7.5;
-        const uFlatHalf = 110;
-        const uRampLen = 110;
-        const uW = 58;
+        // 3. Extra-Wide Underpass & Cross Road (uW = 58)
         const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
         const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
 
@@ -1048,9 +1069,9 @@
           tag: " (Aerodrome Wide Underpass)"
         });
 
-        // Wide 58-unit roads continuing to Sanjay Nagar & Dussehra Maidan
-        addPlainRoad(-(uFlatHalf + uRampLen), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
-        addPlainRoad(uFlatHalf + uRampLen, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
+        // Wide 58-unit roads continuing to Sanjay Nagar & Dussehra Maidan (connected directly with yellow slip lanes!)
+        addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
+        addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
         // 4. Orange Circle Base + Minar Statue
         const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 1.4, 32), orangeBaseMat);
@@ -1113,7 +1134,6 @@
 
       buildWhiteLinedCurvedAerodromeJunction(Z_AERODROME_CENTER);
 
-      // Shifted Chhawani Pulia further forward as marked in green
       buildPlainBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (Shifted Forward)");
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
 
