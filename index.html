@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Branched Sculpture & Underpass Lattice</title>
+  <title>Kota Turbo 3D - Gobariya Real Grass & Pink Small Flowers</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA BRANCHED SCULPTURE & UNDERPASS LATTICE</p>
+      <p>GOBARIYA REAL GRASS & SMALL PINK FLOWERS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v46.0 (Gobariya Branched Metallic Sculpture Added at Center)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v47.0 (Real Grass Blades & Small Pink Flowers Between Two White Circle Borders)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Branched Sculpture & Lattice • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Real Grass & Pink Flowers • Branched Sculpture • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Branched Sculpture & Lattice</b>
-          <span style="color:#94a3b8;">Circle ke center mein metallic branched sculpture aur niche underpass lattice!</span>
+          <b>1. Real Grass & Small Pink Flowers on Circle</b>
+          <span style="color:#94a3b8;">Dono white borders ke beech real grass aur chote pink flowers!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GOBARIYA BRANCHED METALLIC SCULPTURE + UNDERPASS LATTICE[span_28](start_span)[span_28](end_span)
+      // REAL GRASS & SMALL PINK FLOWERS BETWEEN TWO WHITE BORDERS ON CIRCLE
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -599,6 +599,10 @@
       const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xd8b467 });
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
+      const realGrassMat = new THREE.MeshLambertMaterial({ color: 0x3f8f29 });
+      const grassBladeMat = new THREE.MeshBasicMaterial({ color: 0x4ea832 });
+      const pinkFlowerMat = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
+      const flowerCenterMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
@@ -778,7 +782,6 @@
         cityGroup.add(lbl);
       }
 
-      // Helper to build a single branched metallic sculpture column matching 116083.png[span_2](start_span)[span_2](end_span)
       function buildBranchedSculptureColumn(x, yBase, z, height) {
         const grp = new THREE.Group();
         grp.position.set(x, yBase, z);
@@ -787,7 +790,6 @@
         trunk.position.y = height / 2;
         grp.add(trunk);
 
-        // Two tiers of upward-curving branches along the upper half
         const tiers = [
           { yStart: height * 0.42, reach: 1.15, tipH: 1.65 },
           { yStart: height * 0.64, reach: 0.95, tipH: 1.45 }
@@ -814,7 +816,23 @@
         return grp;
       }
 
-      // Gobariya Bawdi with branched metallic sculptures + top & underpass lattice[span_3](start_span)[span_3](end_span)
+      function buildSmallPinkFlower(x, y, z) {
+        const fg = new THREE.Group();
+        fg.position.set(x, y, z);
+        for (let p = 0; p < 5; p++) {
+          const ang = (p / 5) * Math.PI * 2;
+          const petal = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), pinkFlowerMat);
+          petal.scale.set(1.1, 0.55, 1.1);
+          petal.position.set(Math.cos(ang) * 0.16, 0.06, Math.sin(ang) * 0.16);
+          fg.add(petal);
+        }
+        const center = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), flowerCenterMat);
+        center.position.y = 0.09;
+        fg.add(center);
+        return fg;
+      }
+
+      // Gobariya Bawdi with real grass & small pink flowers between two white borders
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -869,16 +887,57 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        const outerR = 10.6;
+        // Two white borders around real grass & small pink flowers
+        const outerWhiteR = 11.2;
+        const innerWhiteR = 7.4;
         const gridR = 6.6;
 
-        const outerBorder = new THREE.Mesh(
-          new THREE.RingGeometry(outerR - 0.35, outerR + 0.45, 40),
+        const outerWhiteBorder = new THREE.Mesh(
+          new THREE.RingGeometry(outerWhiteR - 0.4, outerWhiteR + 0.4, 44),
           new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
         );
-        outerBorder.rotation.x = -Math.PI / 2;
-        outerBorder.position.set(0, 0.45, midZ);
-        cityGroup.add(outerBorder);
+        outerWhiteBorder.rotation.x = -Math.PI / 2;
+        outerWhiteBorder.position.set(0, 0.48, midZ);
+
+        const realGrassRing = new THREE.Mesh(
+          new THREE.RingGeometry(innerWhiteR + 0.35, outerWhiteR - 0.4, 44),
+          new THREE.MeshLambertMaterial({ color: 0x3f8f29, side: THREE.DoubleSide })
+        );
+        realGrassRing.rotation.x = -Math.PI / 2;
+        realGrassRing.position.set(0, 0.52, midZ);
+
+        const innerWhiteBorder = new THREE.Mesh(
+          new THREE.RingGeometry(innerWhiteR - 0.35, innerWhiteR + 0.35, 44),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        );
+        innerWhiteBorder.rotation.x = -Math.PI / 2;
+        innerWhiteBorder.position.set(0, 0.50, midZ);
+
+        cityGroup.add(outerWhiteBorder, realGrassRing, innerWhiteBorder);
+
+        // Real grass blades & small pink flowers placed between the two white borders
+        const grassBandMidR = (innerWhiteR + 0.35 + (outerWhiteR - 0.4)) / 2;
+        const bladeCount = 64;
+        for (let b = 0; b < bladeCount; b++) {
+          const ang = (b / bladeCount) * Math.PI * 2;
+          const rOff = grassBandMidR + Math.sin(b * 3.7) * 0.95;
+          const gx = Math.cos(ang) * rOff;
+          const gz = midZ + Math.sin(ang) * rOff;
+
+          const blade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.55, 5), grassBladeMat);
+          blade.position.set(gx, 0.78, gz);
+          blade.rotation.z = Math.cos(ang * 2) * 0.22;
+          cityGroup.add(blade);
+        }
+
+        const flowerCount = 24;
+        for (let f = 0; f < flowerCount; f++) {
+          const ang = (f / flowerCount) * Math.PI * 2 + 0.13;
+          const rOff = grassBandMidR + Math.cos(f * 2.3) * 0.7;
+          const fx = Math.cos(ang) * rOff;
+          const fz = midZ + Math.sin(ang) * rOff;
+          cityGroup.add(buildSmallPinkFlower(fx, 0.56, fz));
+        }
 
         const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
         [0.45, -0.35].forEach(ly => {
@@ -906,7 +965,6 @@
           });
         });
 
-        // Branched metallic sculpture cluster at the center of Gobariya circle matching 116083.png[span_4](start_span)[span_4](end_span)
         const clusterSpecs = [
           { dx: 0, dz: 0, h: 9.5 },
           { dx: -2.2, dz: -1.4, h: 7.8 },
@@ -920,7 +978,7 @@
           cityGroup.add(buildBranchedSculptureColumn(cs.dx, 0.55, midZ + cs.dz, cs.h));
         });
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (स्कल्पचर व जाली)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (ग्रास, पिंक फूल व जाली)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
