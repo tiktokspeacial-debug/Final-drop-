@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - City Mall Bridge & Small Bridge Low Ramp</title>
+  <title>Kota Turbo 3D - City Mall Bridge Inside Mark With Short Ramps</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>CITY MALL & SMALL BRIDGE • LOW RAMP</p>
+      <p>CITY MALL BRIDGE INSIDE MARK • SHORT RAMPS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v60.0 (City Mall Bridge & Small Bridge Sized to Marks With Low Ramp)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v61.0 (City Mall Bridge Fitted Inside White Mark With Short Ramps)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">City Mall & Small Bridge • Low Ramp • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">City Mall Bridge • Short Ramps • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. City Mall Bridge & Small Bridge (Low Ramp)</b>
-          <span style="color:#94a3b8;">White line wale bridge aur orange wale chote bridge ki ramp kam rakhi gayi hai!</span>
+          <b>1. City Mall Bridge Inside Mark With Short Ramps</b>
+          <span style="color:#94a3b8;">White line mark ke andar city mall bridge aur chote ramps!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // CITY MALL BRIDGE & SMALL BRIDGE SIZED TO MARKS WITH LOW RAMP (116124.jpg)
+      // CITY MALL BRIDGE INSIDE WHITE MARK WITH SHORT RAMPS (116130.jpg)[span_4](start_span)[span_4](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -717,10 +717,10 @@
         AREA_LIST.push({ name: "Grand Kota Gate", x: 0, z: Z_GATE });
       })();
 
-      function buildPlainBridge(zEntry, zExit, width = 30, peakH = 9.0, label = "Bridge", rampRatio = 0.16) {
+      function buildPlainBridge(zEntry, zExit, width = 30, peakH = 9.0, label = "Bridge", rampRatio = 0.08) {
         const totalLen = Math.abs(zEntry - zExit);
         const rampLen = totalLen * rampRatio;
-        const flatLen = Math.max(12, totalLen - rampLen * 2);
+        const flatLen = Math.max(16, totalLen - rampLen * 2);
         const slopeAngle = Math.atan2(peakH, rampLen);
         const rampHyp = Math.hypot(rampLen, peakH);
 
@@ -748,7 +748,7 @@
           cityGroup.add(rFlat);
         });
 
-        const pierCount = Math.max(2, Math.floor(flatLen / 35));
+        const pierCount = Math.max(2, Math.floor(flatLen / 40));
         for (let p = 0; p < pierCount; p++) {
           const pz = (zEntry - rampLen) - flatLen * ((p + 0.5) / pierCount);
           [-width / 2 + 2.5, width / 2 - 2.5].forEach(px => {
@@ -1217,30 +1217,30 @@
         AREA_LIST.push({ name: label, x: cx, z: cz });
       }
 
-      buildPlainBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 34, 9.5, "अनंतपुरा पुलिया (बड़ा ब्रिज)", 0.22);
+      buildPlainBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 34, 9.5, "अनंतपुरा पुलिया (बड़ा ब्रिज)", 0.10);
       AREA_LIST.push({ name: "अनंतपुरा पुलिया", x: 0, z: (Z_ANANTPURA_PULIA_START + Z_ANANTPURA_PULIA_END) / 2 });
 
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
       buildGobariyaChaurahaAndUnderpass(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 22, -8.2);
 
-      // City Mall bridge (white line mark) with low ramp
-      buildPlainBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 30, 5.5, "सिटी मॉल ब्रिज", 0.14);
+      // City Mall bridge fitted inside the white mark with short ramps
+      buildPlainBridge(Z_CITY_MALL_START - 25, Z_CITY_MALL_END + 25, 30, 5.2, "सिटी मॉल ब्रिज", 0.08);
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
 
-      // Smaller bridge (orange line mark) with low ramp
-      buildPlainBridge(Z_CITY_MALL_END - 18, Z_BRIDGE_5S_END + 18, 28, 4.5, "छोटा ब्रिज", 0.14);
+      // Smaller bridge with short ramps
+      buildPlainBridge(Z_CITY_MALL_END - 22, Z_BRIDGE_5S_END + 22, 28, 4.4, "छोटा ब्रिज", 0.08);
 
-      buildPlainBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)", 0.22);
+      buildPlainBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)", 0.10);
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
       buildWhiteLinedCurvedAerodromeJunction(Z_AERODROME_CENTER);
 
-      buildPlainBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (Shifted Forward)", 0.20);
+      buildPlainBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (Shifted Forward)", 0.10);
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
 
       addSmallCircleAt(0, Z_CHOURAHA_5S, 5, 36, "सर्कल (190s)");
-      buildPlainBridge(Z_KOTRI_START, Z_KOTRI_END, 28, 8.5, "कोटड़ी ब्रिज (5s)", 0.20);
+      buildPlainBridge(Z_KOTRI_START, Z_KOTRI_END, 28, 8.5, "कोटड़ी ब्रिज (5s)", 0.10);
       buildKotriUnderpassSlab(Z_KOTRI_START, Z_KOTRI_END, 32, -7.2);
 
       (function buildKSTFullArea() {
