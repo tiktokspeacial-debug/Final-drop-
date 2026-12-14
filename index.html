@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Top & Underpass Ceiling Lattice</title>
+  <title>Kota Turbo 3D - Gobariya Branched Sculpture & Underpass Lattice</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA TOP & UNDERPASS CEILING LATTICE</p>
+      <p>GOBARIYA BRANCHED SCULPTURE & UNDERPASS LATTICE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v45.0 (Top View Lattice + Underpass Ceiling Steel Lattice Matching Reference Images)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v46.0 (Gobariya Branched Metallic Sculpture Added at Center)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Lattice Top & Underpass View • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Branched Sculpture & Lattice • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Circle Top & Underpass Ceiling Lattice</b>
-          <span style="color:#94a3b8;">Upar se bhi aur neeche underpass ke andar se bhi steel lattice jali dikhegi!</span>
+          <b>1. Gobariya Branched Sculpture & Lattice</b>
+          <span style="color:#94a3b8;">Circle ke center mein metallic branched sculpture aur niche underpass lattice!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GOBARIYA TOP & UNDERPASS CEILING LATTICE (MATCHING REFERENCE IMAGES)[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span)
+      // GOBARIYA BRANCHED METALLIC SCULPTURE + UNDERPASS LATTICE[span_28](start_span)[span_28](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -594,12 +594,11 @@
       const bridgeDamarMat = new THREE.MeshBasicMaterial({ color: 0x263244 });
       const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xb8b2a6 });
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      const railWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
       const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xe7c88a });
       const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xd8b467 });
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
-      const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.78, roughness: 0.22 });
+      const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
@@ -779,7 +778,43 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi with both Top View Lattice & Underpass Ceiling Steel Lattice[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span)
+      // Helper to build a single branched metallic sculpture column matching 116083.png[span_2](start_span)[span_2](end_span)
+      function buildBranchedSculptureColumn(x, yBase, z, height) {
+        const grp = new THREE.Group();
+        grp.position.set(x, yBase, z);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, height, 8), steelRodMat);
+        trunk.position.y = height / 2;
+        grp.add(trunk);
+
+        // Two tiers of upward-curving branches along the upper half
+        const tiers = [
+          { yStart: height * 0.42, reach: 1.15, tipH: 1.65 },
+          { yStart: height * 0.64, reach: 0.95, tipH: 1.45 }
+        ];
+
+        tiers.forEach((tr, idx) => {
+          [-1, 1].forEach(dir => {
+            const outArm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, tr.reach, 6), steelRodMat);
+            outArm.rotation.z = -dir * (Math.PI / 3.2);
+            outArm.position.set(dir * (tr.reach * 0.42), tr.yStart + 0.35, 0);
+
+            const upTip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, tr.tipH, 6), steelRodMat);
+            upTip.rotation.z = -dir * 0.14;
+            upTip.position.set(dir * (tr.reach * 0.86), tr.yStart + 0.65 + tr.tipH * 0.45, (idx === 0 ? 0.12 : -0.12));
+
+            grp.add(outArm, upTip);
+          });
+        });
+
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 1.3, 6), steelRodMat);
+        crown.position.y = height + 0.55;
+        grp.add(crown);
+
+        return grp;
+      }
+
+      // Gobariya Bawdi with branched metallic sculptures + top & underpass lattice[span_3](start_span)[span_3](end_span)
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -834,9 +869,7 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // 1. Top View Circle Rings & Open Diagonal Lattice (matching 3rd image)[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)
         const outerR = 10.6;
-        const midGreenInnerR = 7.6;
         const gridR = 6.6;
 
         const outerBorder = new THREE.Mesh(
@@ -845,25 +878,8 @@
         );
         outerBorder.rotation.x = -Math.PI / 2;
         outerBorder.position.set(0, 0.45, midZ);
+        cityGroup.add(outerBorder);
 
-        const outerGreenRing = new THREE.Mesh(
-          new THREE.RingGeometry(midGreenInnerR + 0.5, outerR - 0.35, 40),
-          new THREE.MeshBasicMaterial({ color: 0x4d7c0f, side: THREE.DoubleSide })
-        );
-        outerGreenRing.rotation.x = -Math.PI / 2;
-        outerGreenRing.position.set(0, 0.48, midZ);
-
-        const innerSteelRim = new THREE.Mesh(
-          new THREE.RingGeometry(gridR, midGreenInnerR + 0.5, 40),
-          new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
-        );
-        innerSteelRim.rotation.x = -Math.PI / 2;
-        innerSteelRim.position.set(0, 0.50, midZ);
-
-        cityGroup.add(outerBorder, outerGreenRing, innerSteelRim);
-
-        // 2. 3D Steel Lattice Grid spanning from top (y=0.45) down into underpass ceiling (y=-0.35)
-        // so both FULL VIEW from top AND HOOD/CHASE view inside underpass show the circular lattice[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)!
         const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
         [0.45, -0.35].forEach(ly => {
           const underRing = new THREE.Mesh(
@@ -890,7 +906,21 @@
           });
         });
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (ऊपर व अंडरपास स्टील जाली)", "rgba(153,27,27,0.92)", "#ffffff");
+        // Branched metallic sculpture cluster at the center of Gobariya circle matching 116083.png[span_4](start_span)[span_4](end_span)
+        const clusterSpecs = [
+          { dx: 0, dz: 0, h: 9.5 },
+          { dx: -2.2, dz: -1.4, h: 7.8 },
+          { dx: 2.3, dz: -1.1, h: 8.2 },
+          { dx: -1.9, dz: 1.8, h: 6.8 },
+          { dx: 2.1, dz: 1.7, h: 7.4 },
+          { dx: 0, dz: -2.9, h: 6.4 },
+          { dx: 0, dz: 2.8, h: 6.6 }
+        ];
+        clusterSpecs.forEach(cs => {
+          cityGroup.add(buildBranchedSculptureColumn(cs.dx, 0.55, midZ + cs.dz, cs.h));
+        });
+
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (स्कल्पचर व जाली)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
