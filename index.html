@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Grass Around Gobariya Circle</title>
+  <title>Kota Turbo 3D - White Circle Bands With Dark Green Between</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GRASS AROUND GOBARIYA CIRCLE • UNDERPASS LATTICE</p>
+      <p>WHITE CIRCLE BANDS • DARK GREEN BETWEEN</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v54.0 (Grass Grown Around Marked Sides of Gobariya Circle)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v57.0 (Both Circle Bands White With Dark Green Between Them)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Grass Around Circle • Blue Line Grass Box • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">White Bands & Dark Green Between • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Grass Around Gobariya Circle</b>
-          <span style="color:#94a3b8;">Green mark ki gayi jagah par ghas ugayi gayi hai!</span>
+          <b>1. White Circle Bands With Dark Green Between</b>
+          <span style="color:#94a3b8;">Dono white pattiyon ke beech dark green colour aur blue line par grass box!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GRASS GROWN AROUND GREEN-MARKED SIDES OF GOBARIYA CIRCLE (116106.jpg)[span_4](start_span)[span_4](end_span)
+      // TWO WHITE CIRCLE BANDS WITH DARK GREEN COLOUR BETWEEN THEM
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -599,6 +599,7 @@
       const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xd8b467 });
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
+      const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x14532d, side: THREE.DoubleSide });
       const darkGrassBladeA = new THREE.MeshBasicMaterial({ color: 0x166534 });
       const darkGrassBladeB = new THREE.MeshBasicMaterial({ color: 0x14532d });
       const lowPinkFlowerMat = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
@@ -862,44 +863,6 @@
         return boxGrp;
       }
 
-      // Grass patches grown around the green-marked sides of Gobariya Circle (116106.jpg)[span_5](start_span)[span_5](end_span)
-      function buildCircleSurroundingGrass(midZ) {
-        const surGrp = new THREE.Group();
-        surGrp.position.set(0, 0.25, midZ);
-
-        const patches = [
-          { x: -12.5, z: 0, w: 6.5, d: 14.0 },
-          { x: 12.5, z: 0, w: 6.5, d: 14.0 },
-          { x: 0, z: -12.5, w: 14.0, d: 6.5 },
-          { x: 0, z: 12.5, w: 14.0, d: 6.5 }
-        ];
-
-        patches.forEach((p, pIdx) => {
-          const cols = 7, rows = 7;
-          for (let ix = 0; ix < cols; ix++) {
-            for (let iz = 0; iz < rows; iz++) {
-              const lx = p.x + ((ix + 0.5) / cols - 0.5) * p.w;
-              const lz = p.z + ((iz + 0.5) / rows - 0.5) * p.d;
-              const bh = 0.85 + ((ix * 5 + iz * 9 + pIdx) % 4) * 0.12;
-              const blade = new THREE.Mesh(
-                new THREE.ConeGeometry(0.15, bh, 5),
-                (ix + iz + pIdx) % 2 === 0 ? darkGrassBladeA : darkGrassBladeB
-              );
-              blade.position.set(lx, bh / 2, lz);
-              blade.rotation.z = Math.sin(ix + iz) * 0.16;
-              blade.rotation.x = Math.cos(ix - iz) * 0.15;
-              surGrp.add(blade);
-
-              if ((ix + iz) % 5 === 0) {
-                surGrp.add(buildSubtleLowPinkFlower(lx + 0.2, 0.04, lz - 0.2));
-              }
-            }
-          }
-        });
-
-        return surGrp;
-      }
-
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -955,8 +918,8 @@
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
         cityGroup.add(buildBlueLineGrassBox(0, zEntry - 2, 22.5, 4.4));
-        cityGroup.add(buildCircleSurroundingGrass(midZ));
 
+        // Two white bands with dark green colour between them
         const cScale = 0.72;
         const circleGrp = new THREE.Group();
         circleGrp.position.set(0, 0, midZ);
@@ -966,21 +929,28 @@
         const innerWhiteR = 7.2;
         const gridR = 6.5;
 
-        const outerWhiteBorder = new THREE.Mesh(
-          new THREE.RingGeometry(outerWhiteR - 0.4, outerWhiteR + 0.4, 44),
+        const outerWhiteBand = new THREE.Mesh(
+          new THREE.RingGeometry(outerWhiteR - 0.35, outerWhiteR + 0.4, 44),
           new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
         );
-        outerWhiteBorder.rotation.x = -Math.PI / 2;
-        outerWhiteBorder.position.set(0, 0.48, 0);
+        outerWhiteBand.rotation.x = -Math.PI / 2;
+        outerWhiteBand.position.set(0, 0.48, 0);
 
-        const innerWhiteBorder = new THREE.Mesh(
+        const darkGreenBetweenBand = new THREE.Mesh(
+          new THREE.RingGeometry(innerWhiteR + 0.35, outerWhiteR - 0.35, 44),
+          darkGreenBetweenMat
+        );
+        darkGreenBetweenBand.rotation.x = -Math.PI / 2;
+        darkGreenBetweenBand.position.set(0, 0.50, 0);
+
+        const innerWhiteBand = new THREE.Mesh(
           new THREE.RingGeometry(innerWhiteR - 0.35, innerWhiteR + 0.35, 44),
           new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
         );
-        innerWhiteBorder.rotation.x = -Math.PI / 2;
-        innerWhiteBorder.position.set(0, 0.50, 0);
+        innerWhiteBand.rotation.x = -Math.PI / 2;
+        innerWhiteBand.position.set(0, 0.52, 0);
 
-        circleGrp.add(outerWhiteBorder, innerWhiteBorder);
+        circleGrp.add(outerWhiteBand, darkGreenBetweenBand, innerWhiteBand);
 
         const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
         [0.45, -0.45].forEach(ly => {
@@ -1023,7 +993,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (सर्कल के आसपास घास व जाली)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (सफ़ेद पट्टियों के बीच डार्क ग्रीन)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
