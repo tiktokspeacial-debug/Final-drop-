@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Forward Ramp Bridges & Small Circles</title>
+  <title>Kota Turbo 3D - Gobariya Bawdi Grid Circle Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>FORWARD RAMPS • SMALL CIRCLES • GOPIYA CUT & UNDERPASS</p>
+      <p>GOBARIYA BAWDI GRID CIRCLE • SMOOTH RAMPS • UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v17.0 (Forward Climbing Ramps + Small Circles)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v19.0 (Gobariya Bawdi Grid-Lattice Circle + Green Ring + Underpass)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Forward Bridge Ramps • Small Circles • Gopiya Cut • Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Bawdi Grid Circle • Green Ring • Smooth Ramps • Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -276,12 +276,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Forward Climbing Bridges & Small Circles</b>
-          <span style="color:#94a3b8;">Aage badhte hue bridge ke ramp par chadhein, upar chalein, aage se utarein aur chhote circles se niklein!</span>
+          <b>1. Gobariya Bawdi Grid Circle</b>
+          <span style="color:#94a3b8;">Beech mein grid lattice opening, hari ring aur chaudi asphalt road ke saath drive karein!</span>
         </div>
         <div class="car-card">
-          <b>2. Gopiya Circuit Cut & Decorated Underpass</b>
-          <span style="color:#94a3b8;">Gopiya route cut aur 10s decorated underpass cross karke +500 Coins kamayein!</span>
+          <b>2. Smooth Ramps & Decorated Underpass</b>
+          <span style="color:#94a3b8;">Bina jhatke bridges aur decorated underpass cross karke +500 Coins kamayein!</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -532,7 +532,7 @@
       }
 
       // =========================================================================
-      // FORWARD-CLIMBING RAMPS + SMALL CIRCLES + GOPIYA CUT + UNDERPASS
+      // GOBARIYA BAWDI GRID-LATTICE CIRCLE (PHOTO MATCH) + KOTA CORRIDOR
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -552,7 +552,9 @@
       const tunnelWallMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
       const wallDecorA = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
       const wallDecorB = new THREE.MeshBasicMaterial({ color: 0xf97316 });
-      const wallDecorC = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+      const greenGrassMat = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
+      const gridPitMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const gridBarMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -663,8 +665,7 @@
         AREA_LIST.push({ name: "Grand Kota Gate", x: 0, z: Z_GATE });
       })();
 
-      // Forward-climbing Bridge: zEntry (larger Z, where car enters going -Z) climbs UP to peakH,
-      // then flat top deck, then zExit (smaller Z, ahead) slopes DOWN to ground y=0.
+      // Forward-climbing Bridge
       function buildForwardBridge(zEntry, zExit, width = 28, peakH = 6.5, label = "Bridge") {
         const totalLen = Math.abs(zEntry - zExit);
         const rampLen = totalLen * 0.28;
@@ -672,12 +673,11 @@
         const slopeAngle = Math.atan2(peakH, rampLen);
         const rampHyp = Math.hypot(rampLen, peakH);
 
-        // 1. Entry climb ramp (car enters at zEntry going toward zExit, climbing from y=0 to y=peakH)
         const zClimbMid = zEntry - rampLen / 2;
         const climbDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
         climbDeck.scale.set(width, 0.7, rampHyp);
         climbDeck.position.set(0, peakH / 2, zClimbMid);
-        climbDeck.rotation.x = slopeAngle; // positive rotation around +X tilts front (-Z) upward
+        climbDeck.rotation.x = slopeAngle;
         cityGroup.add(climbDeck);
 
         [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
@@ -688,7 +688,6 @@
           cityGroup.add(r1);
         });
 
-        // 2. Flat top road at y=peakH
         const zFlatMid = (zEntry + zExit) / 2;
         const flatDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
         flatDeck.scale.set(width, 0.75, flatLen + 1.5);
@@ -712,12 +711,11 @@
           });
         }
 
-        // 3. Forward exit descent ramp (from y=peakH at zExit+rampLen down to y=0 at zExit)
         const zDescMid = zExit + rampLen / 2;
         const descDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
         descDeck.scale.set(width, 0.7, rampHyp);
         descDeck.position.set(0, peakH / 2, zDescMid);
-        descDeck.rotation.x = -slopeAngle; // tilts front (-Z) downward toward zExit
+        descDeck.rotation.x = -slopeAngle;
         cityGroup.add(descDeck);
 
         [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
@@ -734,14 +732,10 @@
           zMax: zEntry,
           halfW: width * 0.65,
           getY: (z) => {
-            const dEntry = zEntry - z; // 0 at entry, rampLen at top of climb
-            if (dEntry >= 0 && dEntry <= rampLen) {
-              return (dEntry / rampLen) * peakH + 0.25;
-            }
-            const dExit = z - zExit; // 0 at exit, rampLen at start of descent
-            if (dExit >= 0 && dExit <= rampLen) {
-              return (dExit / rampLen) * peakH + 0.25;
-            }
+            const dEntry = zEntry - z;
+            if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * peakH + 0.25;
+            const dExit = z - zExit;
+            if (dExit >= 0 && dExit <= rampLen) return (dExit / rampLen) * peakH + 0.25;
             return peakH + 0.25;
           },
           tag: ` (${label})`
@@ -750,6 +744,53 @@
         const lbl = makeSpriteLabel(`▲ ${label}`, "rgba(30,58,138,0.92)", "#ffffff");
         lbl.position.set(width / 2 + 32, peakH + 8, zFlatMid);
         cityGroup.add(lbl);
+      }
+
+      // =========================================================================
+      // PHOTO-ACCURATE GOBARIYA BAWDI GRID CIRCLE (TOP-DOWN LATTICE + GREEN RING)
+      // =========================================================================
+      function buildGobariyaGridCircle(cx, cz, outerR = 22, gridR = 12, label = "गोबरिया बावड़ी सर्कल") {
+        // Wide asphalt roundabout apron around the circle
+        const apron = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 28, outerR + 28, 0.25, 36), damarMat);
+        apron.position.set(cx, 0.12, cz);
+        cityGroup.add(apron);
+
+        // Outer concrete curb & green grass ring (matching aerial photo)
+        const outerCurb = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 0.8, outerR + 1.0, 0.7, 36), railWhiteMat);
+        outerCurb.position.set(cx, 0.35, cz);
+        const greenRing = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 0.85, 36), greenGrassMat);
+        greenRing.position.set(cx, 0.42, cz);
+        const innerCurb = new THREE.Mesh(new THREE.CylinderGeometry(gridR + 1.0, gridR + 1.2, 0.95, 36), railWhiteMat);
+        innerCurb.position.set(cx, 0.48, cz);
+        cityGroup.add(outerCurb, greenRing, innerCurb);
+
+        // Dark recessed pit at center with lattice grid bars (jaali pattern)
+        const pitBase = new THREE.Mesh(new THREE.CylinderGeometry(gridR, gridR, 0.3, 32), gridPitMat);
+        pitBase.position.set(cx, 0.16, cz);
+        cityGroup.add(pitBase);
+
+        const barCount = 5;
+        for (let i = -barCount; i <= barCount; i++) {
+          const offset = (i / (barCount + 1)) * (gridR * 1.65);
+          const span = Math.sqrt(Math.max(0, gridR * gridR - offset * offset)) * 2;
+          if (span > 1) {
+            const barX = new THREE.Mesh(unitBoxGeo, gridBarMat);
+            barX.scale.set(span, 0.55, 0.65);
+            barX.position.set(cx, 0.55, cz + offset);
+
+            const barZ = new THREE.Mesh(unitBoxGeo, gridBarMat);
+            barZ.scale.set(0.65, 0.55, span);
+            barZ.position.set(cx + offset, 0.55, cz);
+            cityGroup.add(barX, barZ);
+          }
+        }
+
+        solidBoxes.push({ minX: cx - outerR, maxX: cx + outerR, minZ: cz - outerR, maxZ: cz + outerR });
+
+        const lbl = makeSpriteLabel(label, "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.position.set(cx, 12, cz);
+        cityGroup.add(lbl);
+        AREA_LIST.push({ name: label, x: cx, z: cz });
       }
 
       // Smooth Underpass along Z
@@ -782,7 +823,7 @@
           const pCount = Math.max(2, Math.floor(flatLen / 45));
           for (let i = 0; i < pCount; i++) {
             const pz = midZ - flatLen / 2 + ((i + 0.5) / pCount) * flatLen;
-            const decMat = i % 3 === 0 ? wallDecorA : (i % 3 === 1 ? wallDecorB : wallDecorC);
+            const decMat = i % 2 === 0 ? wallDecorA : wallDecorB;
             const panel = new THREE.Mesh(unitBoxGeo, decMat);
             panel.scale.set(0.4, 1.5, 20);
             panel.position.set(wx - Math.sign(wx) * 0.8, depthY + 2.8, pz);
@@ -824,7 +865,7 @@
         cityGroup.add(lbl);
       }
 
-      // Small Circle helper: keeps name "सर्कल/चौराहा", small island radius (5)
+      // Small Circle helper for other circles
       function addSmallCircleAt(cx, cz, islandR = 5, apronR = 36, label = "सर्कल") {
         const apron = new THREE.Mesh(new THREE.CylinderGeometry(apronR, apronR, 0.25, 24), damarMat);
         apron.position.set(cx, 0.12, cz);
@@ -848,25 +889,25 @@
       // 2. Anantpura Circle (small)
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
-      // 3. Gopiya / Gobariya Bawdi Circle + Cut + 10s Underpass
-      (function buildGopiyaCutAndUnderpass() {
+      // 3. Gobariya Bawdi Grid Circle (Photo Style) + Dakaniya Talab Cut + 10s Underpass
+      (function buildGobariyaGridAndUnderpass() {
         const gz = Z_GOBARIYA_BAWDI;
-        addSmallCircleAt(0, gz, 5, 38, "गोपीया सर्कल / गोबरिया बावड़ी (70s)");
-        addRoadCut(18, gz, 480, gz - 140, 34, "गोपीया कट → डकनिया तालाब / विश्वकर्मा चौराहा");
+        buildGobariyaGridCircle(0, gz, 22, 12, "गोबरिया बावड़ी सर्कल (70s)");
+        addRoadCut(24, gz, 480, gz - 140, 34, "डकनिया तालाब → विश्वकर्मा चौराहा रोड");
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: gz - 100 });
         buildSmoothUnderpassZ(Z_GOBARIYA_BAWDI, Z_GOBARIYA_UNDER_END, 28, -4.2, "गोबरिया बावड़ी 10s अंडरपास");
       })();
 
-      // 4. City Mall Bridge (10s) & 5s Bridge (forward-climbing)
+      // 4. City Mall Bridge (10s) & 5s Bridge
       buildForwardBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 28, 6.5, "सिटी मॉल ब्रिज (10s)");
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
       buildForwardBridge(Z_CITY_MALL_END, Z_BRIDGE_5S_END, 26, 5.5, "5s ब्रिज");
 
-      // 5. Vigyan Nagar Large Bridge (15s forward-climbing)
+      // 5. Vigyan Nagar Large Bridge (15s)
       buildForwardBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 30, 7.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      // 6. Aerodrome Bridge (5s forward-climbing) + Tunnel to Sanjay Nagar & Dussehra Maidan
+      // 6. Aerodrome Bridge (5s) + Tunnel to Sanjay Nagar & Dussehra Maidan
       (function buildAerodromeAndTunnel() {
         buildForwardBridge(Z_AERODROME_OVAL, Z_AERODROME_OVAL_END, 32, 6.5, "एरोड्रम ब्रिज (5s)");
         const az = (Z_AERODROME_OVAL + Z_AERODROME_OVAL_END) / 2;
@@ -904,7 +945,7 @@
         AREA_LIST.push({ name: "दशहरा मैदान", x: 580, z: az });
       })();
 
-      // 7. Chhawani Pulia (10s forward-climbing)
+      // 7. Chhawani Pulia (10s)
       buildForwardBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 28, 6.5, "छावनी पुलिया (10s)");
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
 
@@ -1211,7 +1252,7 @@
 
         if (playerMesh) cityGroup.remove(playerMesh);
         playerMesh = buildCarMesh(CARS[selectedCarId]);
-        playerMesh.position.set(0, 0.25, Z_GATE + 45);
+        playerMesh.position.set(7, 0.25, Z_GATE + 45);
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
 
