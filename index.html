@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Underpass Pass-Through & Upper Circle Lock</title>
+  <title>Kota Turbo 3D - Per-Car Upper Path Lock</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS PASS-THROUGH • UPPER CIRCLE LOCK</p>
+      <p>PER-CAR UPPER PATH LOCK • GOBARIYA UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v40.0 (Smooth Underpass Pass-Through + Upper Circle Lock)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v41.0 (Per-Car Upper Lock Along Marked Red Path Only)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Smooth Underpass Pass-Through • Upper Circle Lock • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Per-Car Upper Lock • Open Underpass • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Underpass & Upper Circle</b>
-          <span style="color:#94a3b8;">Niche underpass se gadi aaram se aaye-jaye aur upr circle ke upar se upr hi chale!</span>
+          <b>1. Per-Car Upper Path Lock & Open Underpass</b>
+          <span style="color:#94a3b8;">Jo gadi red marked upper path se jayegi usi ke liye upr ka hissa lock hoga; baaki underpass se neeche ja sakti hain!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GOBARIYA UNDERPASS PASS-THROUGH + UPPER CIRCLE LOCK
+      // PER-CAR UPPER LOCK ALONG RED-MARKED PATH ONLY
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -879,7 +879,6 @@
         AREA_LIST.push({ name: "गोबरिया बावड़ी चौराहा (सेंटर)", x: 0, z: midZ });
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ });
 
-        // Underpass ramp smoothly guides cars down and back up along the underpass
         continuousRamps.push({
           cx: 0,
           zMin: zExit,
@@ -1227,9 +1226,26 @@
         });
       }
 
-      // Cars coming along the underpass ramp pass cleanly beneath the circle;
-      // cars already driving on the upper level stay locked above the underpass.
-      function getCarElevation(x, z, prevY) {
+      // Per-car upper lock state: only locked for a car that drives on the red-marked upper side path
+      let playerUpperLocked = false;
+
+      function getCarElevationForEntity(x, z, prevY, stateObj) {
+        const inGobZone = z <= Z_GOBARIYA_UNDER_START + 25 && z >= Z_GOBARIYA_UNDER_END - 25;
+
+        // If car enters the red-marked side road (|x| > 12.5) near Gobariya, lock upper level for THIS car only
+        if (inGobZone && Math.abs(x) > 12.5 && prevY > -0.5) {
+          stateObj.upperLocked = true;
+        }
+        // Unlock once car exits the Gobariya zone
+        if (!inGobZone) {
+          stateObj.upperLocked = false;
+        }
+
+        // If locked to upper path for this car, stay on upper level above underpass
+        if (inGobZone && stateObj.upperLocked) {
+          return { y: 0.45, tag: " (गोबरिया बावड़ी - ऊपर लॉक)" };
+        }
+
         for (let i = 0; i < crossRamps.length; i++) {
           const cr = crossRamps[i];
           if (Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax && prevY < 2.0) {
@@ -1239,14 +1255,10 @@
         for (let i = 0; i < continuousRamps.length; i++) {
           const r = continuousRamps[i];
           if (Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
-            // If car is already on upper cross-road near Gobariya circle, stay locked above
-            if (r.level === "underpass" && Math.abs(z - Z_GOBARIYA_CENTER) < 16 && prevY > 0.15) {
-              return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
-            }
             return { y: r.getY(z, x), tag: r.tag };
           }
         }
-        return { y: prevY < -1.0 ? -8.0 : 0.3, tag: prevY < -1.0 ? " (गोबरिया बावड़ी अंडरपास)" : "" };
+        return { y: 0.3, tag: "" };
       }
 
       const KOTA_TASKS = AREA_LIST.map(a => ({
@@ -1281,7 +1293,8 @@
             z: startZ,
             laneX: i % 2 === 0 ? 7 : -7,
             dir: i % 2 === 0 ? -1 : 1,
-            speed: 52 + Math.random() * 16
+            speed: 52 + Math.random() * 16,
+            upperLocked: false
           });
         }
       }
@@ -1488,6 +1501,7 @@
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+        playerUpperLocked = false;
         camMode = 0;
         document.getElementById("camBtn").textContent = "📷 CAM: CHASE";
 
@@ -1597,7 +1611,8 @@
 
           resolveCollisions();
 
-          const elev = getCarElevation(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y);
+          const pState = { get upperLocked() { return playerUpperLocked; }, set upperLocked(v) { playerUpperLocked = v; } };
+          const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
           playerMesh.position.y = elev.y;
           playerMesh.rotation.y = carYaw;
 
@@ -1647,7 +1662,7 @@
             r.z += r.speed * r.dir * dt;
             if (r.z < Z_JUNCTION) { r.z = Z_JUNCTION; r.dir = 1; }
             if (r.z > Z_GATE) { r.z = Z_GATE; r.dir = -1; }
-            const rElev = getCarElevation(r.laneX, r.z, r.mesh.position.y);
+            const rElev = getCarElevationForEntity(r.laneX, r.z, r.mesh.position.y, r);
             r.mesh.position.set(r.laneX, rElev.y, r.z);
             r.mesh.rotation.y = r.dir < 0 ? 0 : Math.PI;
           });
