@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Bawdi Grid Circle Edition</title>
+  <title>Kota Turbo 3D - Gobariya Bawdi Circle Over Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA BAWDI GRID CIRCLE • SMOOTH RAMPS • UNDERPASS</p>
+      <p>GOBARIYA BAWDI CIRCLE OVER UNDERPASS • SMOOTH RAMPS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v19.0 (Gobariya Bawdi Grid-Lattice Circle + Green Ring + Underpass)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v20.0 (Compact Grid Circle Over Gobariya Bawdi Underpass)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Bawdi Grid Circle • Green Ring • Smooth Ramps • Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Underpass Beneath • Compact Grid Circle Above • Heritage Lamps</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -276,12 +276,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Bawdi Grid Circle</b>
-          <span style="color:#94a3b8;">Beech mein grid lattice opening, hari ring aur chaudi asphalt road ke saath drive karein!</span>
+          <b>1. Gobariya Bawdi Circle Over Underpass</b>
+          <span style="color:#94a3b8;">Main road niche underpass se nikalti hai aur uske theek upar chhota grid circle bana hai!</span>
         </div>
         <div class="car-card">
-          <b>2. Smooth Ramps & Decorated Underpass</b>
-          <span style="color:#94a3b8;">Bina jhatke bridges aur decorated underpass cross karke +500 Coins kamayein!</span>
+          <b>2. Smooth Ramps & KST Full Area</b>
+          <span style="color:#94a3b8;">Bina jhatke bridges aur KST area cross karke +500 Coins kamayein!</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -532,7 +532,7 @@
       }
 
       // =========================================================================
-      // GOBARIYA BAWDI GRID-LATTICE CIRCLE (PHOTO MATCH) + KOTA CORRIDOR
+      // GOBARIYA BAWDI: COMPACT GRID CIRCLE DIRECTLY OVER THE UNDERPASS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -545,23 +545,29 @@
 
       const damarMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
       const bridgeDamarMat = new THREE.MeshBasicMaterial({ color: 0x263244 });
-      const underpassFloorMat = new THREE.MeshBasicMaterial({ color: 0x141c2b });
+      const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xb8b2a6 });
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
       const railWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
       const tunnelWallMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+      const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xe7c88a });
+      const terracottaMat = new THREE.MeshBasicMaterial({ color: 0xc25949 });
+      const bushGreenMat = new THREE.MeshBasicMaterial({ color: 0x2e5a27 });
+      const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+      const darkPoleMat = new THREE.MeshBasicMaterial({ color: 0x1f2937 });
       const wallDecorA = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
       const wallDecorB = new THREE.MeshBasicMaterial({ color: 0xf97316 });
       const greenGrassMat = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
-      const gridPitMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const gridPitMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       const gridBarMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
       const Z_ANANTPURA_PULIA_END   = Z_ANANTPURA_PULIA_START - 10 * BASE_RATE;
       const Z_ANANTPURA_CHOURAHA    = Z_ANANTPURA_PULIA_END - 5 * BASE_RATE;
-      const Z_GOBARIYA_BAWDI        = Z_ANANTPURA_CHOURAHA - 15 * BASE_RATE;
-      const Z_GOBARIYA_UNDER_END    = Z_GOBARIYA_BAWDI - 10 * BASE_RATE;
+      const Z_GOBARIYA_UNDER_START  = Z_ANANTPURA_CHOURAHA - 15 * BASE_RATE; // 220 (70s)
+      const Z_GOBARIYA_UNDER_END    = Z_GOBARIYA_UNDER_START - 10 * BASE_RATE; // -120 (80s)
+      const Z_GOBARIYA_CENTER       = (Z_GOBARIYA_UNDER_START + Z_GOBARIYA_UNDER_END) / 2; // 50 (circle sits RIGHT ABOVE middle of underpass)
       const Z_CITY_MALL_START       = Z_GOBARIYA_UNDER_END - 5 * BASE_RATE;
       const Z_CITY_MALL_END         = Z_CITY_MALL_START - 10 * BASE_RATE;
       const Z_BRIDGE_5S_END         = Z_CITY_MALL_END - 5 * BASE_RATE;
@@ -640,7 +646,9 @@
         }
       }
 
-      addRoadCut(0, Z_GATE + 160, 0, Z_JUNCTION - 180, 38, "Main Kota Corridor");
+      // Main Corridor North & South of Gobariya Bawdi Underpass (with clean opening for the underpass!)
+      addRoadCut(0, Z_GATE + 160, 0, Z_GOBARIYA_UNDER_START + 2, 38, "Main Kota Corridor (South)");
+      addRoadCut(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_JUNCTION - 180, 38, "Main Kota Corridor (North)");
 
       // Grand 3D Gate
       (function buildGrandGate() {
@@ -731,6 +739,7 @@
           zMin: zExit,
           zMax: zEntry,
           halfW: width * 0.65,
+          level: "bridge",
           getY: (z) => {
             const dEntry = zEntry - z;
             if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * peakH + 0.25;
@@ -747,122 +756,150 @@
       }
 
       // =========================================================================
-      // PHOTO-ACCURATE GOBARIYA BAWDI GRID CIRCLE (TOP-DOWN LATTICE + GREEN RING)
+      // GOBARIYA BAWDI: UNDERPASS BENEATH + SMALL GRID CIRCLE DIRECTLY ABOVE IT
       // =========================================================================
-      function buildGobariyaGridCircle(cx, cz, outerR = 22, gridR = 12, label = "गोबरिया बावड़ी सर्कल") {
-        // Wide asphalt roundabout apron around the circle
-        const apron = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 28, outerR + 28, 0.25, 36), damarMat);
-        apron.position.set(cx, 0.12, cz);
-        cityGroup.add(apron);
+      function buildGobariyaUnderpassWithUpperCircle(zEntry, zExit, width = 34, depthY = -4.5) {
+        const totalLen = Math.abs(zEntry - zExit);
+        const midZ = (zEntry + zExit) / 2;
+        const rampLen = totalLen * 0.28;
+        const flatLen = totalLen - rampLen * 2;
+        const slopeAngle = Math.atan2(Math.abs(depthY), rampLen);
+        const rampHyp = Math.hypot(rampLen, Math.abs(depthY));
 
-        // Outer concrete curb & green grass ring (matching aerial photo)
-        const outerCurb = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 0.8, outerR + 1.0, 0.7, 36), railWhiteMat);
-        outerCurb.position.set(cx, 0.35, cz);
-        const greenRing = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 0.85, 36), greenGrassMat);
-        greenRing.position.set(cx, 0.42, cz);
-        const innerCurb = new THREE.Mesh(new THREE.CylinderGeometry(gridR + 1.0, gridR + 1.2, 0.95, 36), railWhiteMat);
-        innerCurb.position.set(cx, 0.48, cz);
+        // 1. Concrete Underpass Sloped Ramps & Bottom Floor (y = 0 -> -4.5 -> 0)
+        const entrySlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        entrySlab.scale.set(width, 0.5, rampHyp);
+        entrySlab.position.set(0, depthY / 2, zEntry - rampLen / 2);
+        entrySlab.rotation.x = -slopeAngle;
+        cityGroup.add(entrySlab);
+
+        const flatSlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        flatSlab.scale.set(width, 0.5, flatLen + 2);
+        flatSlab.position.set(0, depthY, midZ);
+        cityGroup.add(flatSlab);
+
+        const exitSlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        exitSlab.scale.set(width, 0.5, rampHyp);
+        exitSlab.position.set(0, depthY / 2, zExit + rampLen / 2);
+        exitSlab.rotation.x = slopeAngle;
+        cityGroup.add(exitSlab);
+
+        const getUnderY = (z) => {
+          const dEntry = zEntry - z;
+          if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * depthY;
+          const dExit = z - zExit;
+          if (dExit >= 0 && dExit <= rampLen) return (dExit / rampLen) * depthY;
+          return depthY;
+        };
+
+        // 2. Center Divider (Yellow Curbs + Green Bushes + Heritage 4-Bulb Lamps) & Cream-Yellow Retaining Walls
+        const steps = 28;
+        const stepLen = totalLen / steps;
+        for (let i = 0; i <= steps; i++) {
+          const z = zEntry - i * stepLen;
+          const y = getUnderY(z);
+
+          [-1.5, 1.5].forEach(yx => {
+            const yCurb = new THREE.Mesh(unitBoxGeo, railYellowMat);
+            yCurb.scale.set(0.35, 0.45, stepLen + 0.5);
+            yCurb.position.set(yx, y + 0.35, z);
+            cityGroup.add(yCurb);
+          });
+
+          const hedge = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), bushGreenMat);
+          hedge.scale.set(1.1, 0.85, stepLen * 0.55);
+          hedge.position.set(0, y + 0.85, z);
+          cityGroup.add(hedge);
+
+          [-width / 2 + 1.4, width / 2 - 1.4].forEach(fx => {
+            const foot = new THREE.Mesh(unitBoxGeo, terracottaMat);
+            foot.scale.set(2.4, 0.55, stepLen + 0.5);
+            foot.position.set(fx, y + 0.38, z);
+            cityGroup.add(foot);
+          });
+
+          [-width / 2 - 0.5, width / 2 + 0.5].forEach(wx => {
+            const wallTopY = 0.2;
+            const wallH = Math.max(0.8, wallTopY - y);
+            const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
+            wall.scale.set(1.1, wallH, stepLen + 0.6);
+            wall.position.set(wx, y + wallH / 2, z);
+            cityGroup.add(wall);
+          });
+
+          // Heritage poles placed on ramps (clear of the upper roundabout deck in the middle)
+          if (i % 4 === 0 && Math.abs(z - midZ) > 38) {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 7.5, 8), darkPoleMat);
+            pole.position.set(0, y + 4.1, z);
+            cityGroup.add(pole);
+
+            [[-0.7, 0], [0.7, 0], [0, -0.6], [0, 0.6]].forEach(([bx, bz]) => {
+              const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), warmLampMat);
+              bulb.position.set(bx, y + 7.7, z + bz);
+              cityGroup.add(bulb);
+            });
+          }
+        }
+
+        // 3. UPPER DECK + SMALL GRID CIRCLE DIRECTLY OVER THE UNDERPASS (y = 0.25)
+        const upperApronR = 30;
+        const outerR = 10.5; // Compact small circle as requested
+        const gridR = 6.0;
+
+        // Ring-shaped upper deck with an open center hole so the grid looks open above the underpass
+        const upperDeckRing = new THREE.Mesh(
+          new THREE.RingGeometry(gridR, upperApronR, 36),
+          new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
+        );
+        upperDeckRing.rotation.x = -Math.PI / 2;
+        upperDeckRing.position.set(0, 0.25, midZ);
+        cityGroup.add(upperDeckRing);
+
+        // Green grass ring & white curbs of the small circle on top
+        const outerCurb = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 0.5, outerR + 0.7, 0.55, 32), railWhiteMat);
+        outerCurb.position.set(0, 0.45, midZ);
+        const greenRing = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 0.7, 32), greenGrassMat);
+        greenRing.position.set(0, 0.52, midZ);
+        const innerCurb = new THREE.Mesh(new THREE.CylinderGeometry(gridR + 0.6, gridR + 0.8, 0.8, 32), railWhiteMat);
+        innerCurb.position.set(0, 0.58, midZ);
         cityGroup.add(outerCurb, greenRing, innerCurb);
 
-        // Dark recessed pit at center with lattice grid bars (jaali pattern)
-        const pitBase = new THREE.Mesh(new THREE.CylinderGeometry(gridR, gridR, 0.3, 32), gridPitMat);
-        pitBase.position.set(cx, 0.16, cz);
-        cityGroup.add(pitBase);
-
-        const barCount = 5;
+        // Open Lattice Grid (Jaali) right over the underpass roof
+        const barCount = 4;
         for (let i = -barCount; i <= barCount; i++) {
           const offset = (i / (barCount + 1)) * (gridR * 1.65);
           const span = Math.sqrt(Math.max(0, gridR * gridR - offset * offset)) * 2;
-          if (span > 1) {
+          if (span > 0.8) {
             const barX = new THREE.Mesh(unitBoxGeo, gridBarMat);
-            barX.scale.set(span, 0.55, 0.65);
-            barX.position.set(cx, 0.55, cz + offset);
+            barX.scale.set(span, 0.45, 0.45);
+            barX.position.set(0, 0.42, midZ + offset);
 
             const barZ = new THREE.Mesh(unitBoxGeo, gridBarMat);
-            barZ.scale.set(0.65, 0.55, span);
-            barZ.position.set(cx + offset, 0.55, cz);
+            barZ.scale.set(0.45, 0.45, span);
+            barZ.position.set(offset, 0.42, midZ);
             cityGroup.add(barX, barZ);
           }
         }
 
-        solidBoxes.push({ minX: cx - outerR, maxX: cx + outerR, minZ: cz - outerR, maxZ: cz + outerR });
+        // Cross road connecting on the upper level (Dakaniya Talab / Vishwakarma Chauraha & Service Road)
+        addRoadCut(-260, midZ, 480, midZ - 110, 30, "गोबरिया बावड़ी ऊपरी रोड → डकनिया तालाब / विश्वकर्मा चौराहा");
+        AREA_LIST.push({ name: "गोबरिया बावड़ी सर्कल (ऊपर)", x: 0, z: midZ });
+        AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ - 80 });
 
-        const lbl = makeSpriteLabel(label, "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.position.set(cx, 12, cz);
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सर्कल (ऊपर) & अंडरपास (नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.position.set(0, 12, midZ);
         cityGroup.add(lbl);
-        AREA_LIST.push({ name: label, x: cx, z: cz });
-      }
 
-      // Smooth Underpass along Z
-      function buildSmoothUnderpassZ(zEntry, zExit, width = 28, depthY = -4.2, label = "Underpass") {
-        const totalLen = Math.abs(zEntry - zExit);
-        const midZ = (zEntry + zExit) / 2;
-        const rampLen = totalLen * 0.24;
-        const flatLen = totalLen - rampLen * 2;
-
-        [zEntry, zExit].forEach(cutZ => {
-          [-width / 2 - 1.2, width / 2 + 1.2].forEach(px => {
-            const post = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            post.scale.set(1.6, 4.5, 2.2);
-            post.position.set(px, 2.0, cutZ);
-            cityGroup.add(post);
-          });
-        });
-
-        const floor = new THREE.Mesh(unitBoxGeo, underpassFloorMat);
-        floor.scale.set(width, 0.5, flatLen + 4);
-        floor.position.set(0, depthY, midZ);
-        cityGroup.add(floor);
-
-        [-width / 2, width / 2].forEach(wx => {
-          const wall = new THREE.Mesh(unitBoxGeo, tunnelWallMat);
-          wall.scale.set(1.5, 7.6, flatLen);
-          wall.position.set(wx, depthY + 3.7, midZ);
-          cityGroup.add(wall);
-
-          const pCount = Math.max(2, Math.floor(flatLen / 45));
-          for (let i = 0; i < pCount; i++) {
-            const pz = midZ - flatLen / 2 + ((i + 0.5) / pCount) * flatLen;
-            const decMat = i % 2 === 0 ? wallDecorA : wallDecorB;
-            const panel = new THREE.Mesh(unitBoxGeo, decMat);
-            panel.scale.set(0.4, 1.5, 20);
-            panel.position.set(wx - Math.sign(wx) * 0.8, depthY + 2.8, pz);
-            cityGroup.add(panel);
-          }
-        });
-
-        const archCount = Math.max(2, Math.floor(flatLen / 55));
-        for (let i = 0; i < archCount; i++) {
-          const az = midZ - flatLen / 2 + ((i + 0.5) / archCount) * flatLen;
-          const arch = new THREE.Mesh(unitBoxGeo, tunnelWallMat);
-          arch.scale.set(width + 1.6, 1.2, 4);
-          arch.position.set(0, depthY + 7.2, az);
-          cityGroup.add(arch);
-
-          const light = new THREE.Mesh(unitBoxGeo, wallDecorA);
-          light.scale.set(10, 0.4, 2.2);
-          light.position.set(0, depthY + 6.4, az);
-          cityGroup.add(light);
-        }
-
+        // Register underpass elevation (when player drives in on main corridor below y = -0.3)
         continuousRamps.push({
           cx: 0,
           zMin: zExit,
           zMax: zEntry,
-          halfW: width * 0.65,
-          getY: (z) => {
-            const dEntry = zEntry - z;
-            if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * depthY + 0.25;
-            const dExit = z - zExit;
-            if (dExit >= 0 && dExit <= rampLen) return (dExit / rampLen) * depthY + 0.25;
-            return depthY + 0.25;
-          },
-          tag: ` (${label})`
+          halfW: width * 0.55,
+          level: "underpass",
+          getY: (z) => getUnderY(z) + 0.28,
+          tag: " (गोबरिया बावड़ी अंडरपास - नीचे)"
         });
-
-        const lbl = makeSpriteLabel(`▼ ${label} (Clean Cut)`, "rgba(180,83,9,0.92)", "#ffffff");
-        lbl.position.set(width / 2 + 34, 9, midZ);
-        cityGroup.add(lbl);
       }
 
       // Small Circle helper for other circles
@@ -889,14 +926,8 @@
       // 2. Anantpura Circle (small)
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
-      // 3. Gobariya Bawdi Grid Circle (Photo Style) + Dakaniya Talab Cut + 10s Underpass
-      (function buildGobariyaGridAndUnderpass() {
-        const gz = Z_GOBARIYA_BAWDI;
-        buildGobariyaGridCircle(0, gz, 22, 12, "गोबरिया बावड़ी सर्कल (70s)");
-        addRoadCut(24, gz, 480, gz - 140, 34, "डकनिया तालाब → विश्वकर्मा चौराहा रोड");
-        AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: gz - 100 });
-        buildSmoothUnderpassZ(Z_GOBARIYA_BAWDI, Z_GOBARIYA_UNDER_END, 28, -4.2, "गोबरिया बावड़ी 10s अंडरपास");
-      })();
+      // 3. Gobariya Bawdi Underpass (Beneath) + Compact Grid Circle (Directly Above)
+      buildGobariyaUnderpassWithUpperCircle(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 34, -4.5);
 
       // 4. City Mall Bridge (10s) & 5s Bridge
       buildForwardBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 28, 6.5, "सिटी मॉल ब्रिज (10s)");
@@ -913,7 +944,7 @@
         const az = (Z_AERODROME_OVAL + Z_AERODROME_OVAL_END) / 2;
 
         const tLen = 640, tW = 24, tDepth = -4.2;
-        const floor = new THREE.Mesh(unitBoxGeo, underpassFloorMat);
+        const floor = new THREE.Mesh(unitBoxGeo, tunnelWallMat);
         floor.scale.set(tLen, 0.5, tW);
         floor.position.set(0, tDepth, az);
         cityGroup.add(floor);
@@ -935,6 +966,7 @@
           zMin: az - 18,
           zMax: az + 18,
           halfW: 320,
+          level: "underpass",
           getY: () => tDepth + 0.25,
           tag: " (Aerodrome Tunnel: Sanjay Nagar / Dussehra Maidan)"
         });
@@ -954,7 +986,7 @@
       buildForwardBridge(Z_KOTRI_START, Z_KOTRI_END, 26, 6.5, "कोटड़ी ब्रिज (5s)");
       (function buildKotriCrossingUnderpass() {
         const kz = (Z_KOTRI_START + Z_KOTRI_END) / 2;
-        const under = new THREE.Mesh(unitBoxGeo, underpassFloorMat);
+        const under = new THREE.Mesh(unitBoxGeo, tunnelWallMat);
         under.scale.set(340, 0.45, 22);
         under.position.set(0, -3.8, kz);
         cityGroup.add(under);
@@ -969,6 +1001,7 @@
           zMin: kz - 14,
           zMax: kz + 14,
           halfW: 170,
+          level: "underpass",
           getY: () => -3.55,
           tag: " (कोटड़ी क्रॉसिंग अंडरपास)"
         });
@@ -1029,7 +1062,13 @@
         });
       }
 
-      function getCarElevation(x, z) {
+      // Dual-level elevation: if car is on upper cross-road near Gobariya center, stay at y=0.25;
+      // if car enters underpass from North/South ramp, go smoothly down under the circle!
+      function getCarElevation(x, z, prevY) {
+        // Check if on upper cross-road above Gobariya Bawdi underpass
+        if (prevY > -0.6 && Math.abs(z - Z_GOBARIYA_CENTER) < 28 && Math.abs(x) > 16) {
+          return { y: 0.25, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
+        }
         for (let i = 0; i < continuousRamps.length; i++) {
           const r = continuousRamps[i];
           if (Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
@@ -1078,6 +1117,19 @@
 
       function resolveCollisions() {
         if (playerMesh.position.y > 2.5) return;
+        // Solid circle obstacle at Gobariya upper level only applies when car is above ground (y > -0.5)
+        if (playerMesh.position.y > -0.5) {
+          const dxG = playerMesh.position.x - 0;
+          const dzG = playerMesh.position.z - Z_GOBARIYA_CENTER;
+          const distG = Math.hypot(dxG, dzG);
+          if (distG < 12.2 && distG > 0.01) {
+            const push = 12.2 - distG;
+            playerMesh.position.x += (dxG / distG) * push;
+            playerMesh.position.z += (dzG / distG) * push;
+            carSpeed *= 0.45;
+          }
+        }
+
         const carR = 1.8;
         for (const b of solidBoxes) {
           const cx = Math.max(b.minX, Math.min(playerMesh.position.x, b.maxX));
@@ -1362,7 +1414,7 @@
 
           resolveCollisions();
 
-          const elev = getCarElevation(playerMesh.position.x, playerMesh.position.z);
+          const elev = getCarElevation(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y);
           playerMesh.position.y = elev.y;
           playerMesh.rotation.y = carYaw;
 
@@ -1388,7 +1440,8 @@
             r.z += r.speed * r.dir * dt;
             if (r.z < Z_JUNCTION) { r.z = Z_JUNCTION; r.dir = 1; }
             if (r.z > Z_GATE) { r.z = Z_GATE; r.dir = -1; }
-            r.mesh.position.set(r.laneX, 0.25, r.z);
+            const rElev = getCarElevation(r.laneX, r.z, r.mesh.position.y);
+            r.mesh.position.set(r.laneX, rElev.y, r.z);
             r.mesh.rotation.y = r.dir < 0 ? 0 : Math.PI;
           });
 
