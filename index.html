@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Transparent Steel Square Grid Circle</title>
+  <title>Kota Turbo 3D - Gobariya Top & Underpass Ceiling Lattice</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>TRANSPARENT STEEL SQUARE GRID • GOBARIYA UNDERPASS</p>
+      <p>GOBARIYA TOP & UNDERPASS CEILING LATTICE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v44.0 (Transparent Steel Square Rods With Zero Black Fill)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v45.0 (Top View Lattice + Underpass Ceiling Steel Lattice Matching Reference Images)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Transparent Steel Square Grid • Visible Underpass • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Lattice Top & Underpass View • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Transparent Steel Square Grid Circle</b>
-          <span style="color:#94a3b8;">Circle ke beech bina kisi black background ke steel ki square jali jisme se neeche underpass saaf dikhta hai!</span>
+          <b>1. Gobariya Circle Top & Underpass Ceiling Lattice</b>
+          <span style="color:#94a3b8;">Upar se bhi aur neeche underpass ke andar se bhi steel lattice jali dikhegi!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // TRANSPARENT STEEL SQUARE GRID (NO BLACK FILL) OVER UNDERPASS
+      // GOBARIYA TOP & UNDERPASS CEILING LATTICE (MATCHING REFERENCE IMAGES)[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -599,10 +599,7 @@
       const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xe7c88a });
       const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xd8b467 });
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
-      const darkPoleMat = new THREE.MeshBasicMaterial({ color: 0x1f2937 });
-      const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
-      const greenGrassMat = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
-      const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.75, roughness: 0.25 });
+      const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.78, roughness: 0.22 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
@@ -782,7 +779,7 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi with transparent steel square grid (no black background inside squares!)
+      // Gobariya Bawdi with both Top View Lattice & Underpass Ceiling Steel Lattice[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span)
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -837,7 +834,7 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // Double-ring planter border + completely transparent steel square grid inside (zero black color!)
+        // 1. Top View Circle Rings & Open Diagonal Lattice (matching 3rd image)[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)
         const outerR = 10.6;
         const midGreenInnerR = 7.6;
         const gridR = 6.6;
@@ -865,24 +862,35 @@
 
         cityGroup.add(outerBorder, outerGreenRing, innerSteelRim);
 
-        // 5x5 Steel Square Grid (6 diagonal rods each direction forming clear transparent squares)
+        // 2. 3D Steel Lattice Grid spanning from top (y=0.45) down into underpass ceiling (y=-0.35)
+        // so both FULL VIEW from top AND HOOD/CHASE view inside underpass show the circular lattice[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)!
         const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
-        [Math.PI / 4, -Math.PI / 4].forEach(diagAngle => {
-          rodOffsets.forEach(off => {
-            const maxHalf = Math.sqrt(Math.max(0, gridR * gridR - off * off));
-            const span = maxHalf * 1.98;
-            if (span > 1.0) {
-              const rod = new THREE.Mesh(unitBoxGeo, steelRodMat);
-              rod.scale.set(0.24, 0.22, span);
-              const cosA = Math.cos(diagAngle), sinA = Math.sin(diagAngle);
-              rod.position.set(cosA * off, 0.48, midZ + sinA * off);
-              rod.rotation.y = diagAngle;
-              cityGroup.add(rod);
-            }
+        [0.45, -0.35].forEach(ly => {
+          const underRing = new THREE.Mesh(
+            new THREE.RingGeometry(gridR - 0.4, gridR + 0.6, 36),
+            new THREE.MeshBasicMaterial({ color: 0x9ca3af, side: THREE.DoubleSide })
+          );
+          underRing.rotation.x = -Math.PI / 2;
+          underRing.position.set(0, ly, midZ);
+          cityGroup.add(underRing);
+
+          [Math.PI / 4, -Math.PI / 4].forEach(diagAngle => {
+            rodOffsets.forEach(off => {
+              const maxHalf = Math.sqrt(Math.max(0, gridR * gridR - off * off));
+              const span = maxHalf * 1.98;
+              if (span > 1.0) {
+                const rod = new THREE.Mesh(unitBoxGeo, steelRodMat);
+                rod.scale.set(0.28, 0.24, span);
+                const cosA = Math.cos(diagAngle), sinA = Math.sin(diagAngle);
+                rod.position.set(cosA * off, ly, midZ + sinA * off);
+                rod.rotation.y = diagAngle;
+                cityGroup.add(rod);
+              }
+            });
           });
         });
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (स्टील स्क्वायर जाली)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (ऊपर व अंडरपास स्टील जाली)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
