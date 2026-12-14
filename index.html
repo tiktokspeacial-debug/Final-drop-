@@ -313,7 +313,15 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    window.onerror = function(msg, url, line) {
+      alert("ERROR: " + msg + " (Line: " + line + ")");
+    };
+    if (typeof THREE === "undefined") {
+      alert("ERROR: 3D Engine (Three.js) load nahi hua!");
+    }
+  </script>
   <script>
     const CARS = [
       { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 34, accel: 9, cyber: true },
@@ -362,4 +370,109 @@
     }
 
     function goFullScreen() {
-      const el =
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    }
+    document.addEventListener("pointerdown", goFullScreen, { once: true });
+
+    function getViewportSize() {
+      const w = window.innerWidth, h = window.innerHeight;
+      return h > w ? { w: h, h: w } : { w, h };
+    }
+
+    function makeTex(w, h, drawFn, rx = 1, ry = 1) {
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      drawFn(c.getContext("2d"), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(rx, ry);
+      return tex;
+    }
+
+    const asphaltTex = makeTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#26282e"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 9000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.22)";
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(10, 0, 8, h);
+      ctx.fillRect(w - 18, 0, 8, h);
+      ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
+      for (let y = 0; y < h; y += 64) {
+        ctx.fillRect(w * 0.25 - 3, y, 6, 32);
+        ctx.fillRect(w * 0.75 - 3, y, 6, 32);
+      }
+    }, 1, 1);
+
+    const grassTex = makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#34462c"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4500; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(75,105,52,0.45)" : "rgba(25,38,18,0.4)";
+        ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+      }
+    }, 80, 80);
+
+    const waterTex = makeTex(256, 256, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#5a6270");
+      g.addColorStop(1, "#262f3b");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 800; i++) {
+        ctx.fillStyle = "rgba(255, 195, 110, 0.22)";
+        ctx.fillRect(Math.random() * w, Math.random() * h, 26, 2);
+      }
+    }, 8, 8);
+
+    const vp = getViewportSize();
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe87a48);
+    scene.fog = new THREE.FogExp2(0xe87a48, 0.0018);
+
+    const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 800);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(vp.w, vp.h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    document.body.appendChild(renderer.domElement);
+
+    const skyGeo = new THREE.SphereGeometry(680, 24, 16);
+    const skyCanvas = document.createElement("canvas");
+    skyCanvas.width = 16; skyCanvas.height = 256;
+    const sCtx = skyCanvas.getContext("2d");
+    const skyGrad = sCtx.createLinearGradient(0, 0, 0, 256);
+    skyGrad.addColorStop(0, "#3a4a6b");
+    skyGrad.addColorStop(0.55, "#e87a48");
+    skyGrad.addColorStop(1, "#ffc978");
+    sCtx.fillStyle = skyGrad; sCtx.fillRect(0, 0, 16, 256);
+    scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas), side: THREE.BackSide })));
+
+    scene.add(new THREE.HemisphereLight(0xffb480, 0x2b3340, 1.45));
+    const sun = new THREE.DirectionalLight(0xffc978, 1.6);
+    sun.position.set(60, 75, -240);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    const sd = 260;
+    sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+    sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+    scene.add(sun);
+
+    function buildCarMesh(spec, withLights = false) {
+      const g = new THREE.Group();
+      const paint = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.88, roughness: 0.14 });
+      const darkTrim = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.65 });
+      const glass = new THREE.MeshStandardMaterial({ color: 0x060911, metalness: 0.95, roughness: 0.04 });
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12 });
+      const caliperMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.5, roughness: 0.4 });
+
+      if (spec.cyber) {
+        const lower = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.62, 5.05), paint);
+        lower.position.y =
