@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Fixed & Smooth Edition</title>
+  <title>Kota Turbo 3D - Flyover & Underpass Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #0f172a; font-family: system-ui, -apple-system, sans-serif;
+      background: #050814; font-family: system-ui, -apple-system, sans-serif;
       color: #fff; touch-action: none;
     }
     canvas { display: block; position: fixed; inset: 0; z-index: 1; }
@@ -128,7 +128,7 @@
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.88); border: 1px solid #22c55e;
       padding: 6px 16px; border-radius: 10px; font-size: 13px; font-weight: 800; color: #86efac;
-      text-align: center; max-width: 48%;
+      text-align: center; max-width: 44%;
     }
     #areaBox {
       position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>REAL KM SCALE • 6-LANE NH-52 • EXACT AREA DISTANCES</p>
+      <p>FLYOVER • UNDERPASS • 13 ZONES</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
-    <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v9.0 (Optimized 3D Rendering + Fixed Visibility)</div>
+    <div class="load-txt" id="splashTxt">Loading Kota Map 3D... 0%</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v3.2 (Roads + Bridges + Flyover + Underpass)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CITY MAP...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Anantpura → Vigyan Nagar → Aerodrome → Kishore Sagar → Junction</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Vigyan Nagar Flyover • Goriya Bawdi-Anantpura Underpass • Chambal Bridges</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -251,7 +251,7 @@
         <option value="roam">🏙️ High Graphics Free Roam</option>
       </select>
       <select class="mode-select" id="gfxSelect">
-        <option value="high">✨ Graphics: HIGH 3D</option>
+        <option value="high">✨ Graphics: REALISTIC 3D ULTRA</option>
         <option value="med">⚡ Graphics: SMOOTH</option>
       </select>
       <button class="play-btn" onclick="startMatchLoading()">PLAY</button>
@@ -276,12 +276,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Anantpura to Kota Junction (~14 KM Corridor)</b>
-          <span style="color:#94a3b8;">6-lane NH-52, Aerodrome Flyover, Chhawani, Kishore Sagar aur Station Overbridge par race karein!</span>
+          <b>1. Vigyan Nagar Flyover & Entry</b>
+          <span style="color:#94a3b8;">Main road flyover se upar cross karein ya niche se Vigyan Nagar jayein!</span>
         </div>
         <div class="car-card">
-          <b>2. Live Distance Navigation Tasks</b>
-          <span style="color:#94a3b8;">HUD par live KM distance dekhte hue target area tak pahunchein (+500 Coins)</span>
+          <b>2. Goriya Bawdi - Anantpura Underpass</b>
+          <span style="color:#94a3b8;">NH-52 Jhalawar Road par underpass tunnel cross karein (+500 Coins)</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -309,7 +309,7 @@
   <div id="gameHud">
     <button id="exitBtn" onclick="exitToLobby()">◀ LOBBY</button>
     <div id="taskBox">TASK: Loading...</div>
-    <div id="areaBox">Area: <b id="areaTxt">Aerodrome Circle</b></div>
+    <div id="areaBox">Area: <b id="areaTxt">Vigyan Nagar</b></div>
     <div id="speedBox"><span id="speedNum">0</span> KM/H | 🪙 <span id="hudCoins">0</span></div>
     <div id="nitroBarWrap"><div id="nitroBarFill"></div></div>
     <canvas id="minimap" width="156" height="156"></canvas>
@@ -344,25 +344,25 @@
   <script>
     try {
       if (typeof THREE === "undefined") {
-        throw new Error("Three.js CDN load nahi hua. Internet check karein.");
+        throw new Error("Three.js CDN load nahi hua. Internet ya CDN check karein.");
       }
 
       const CARS = [
-        { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 48, accel: 13, cyber: true },
-        { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 50, accel: 13.5 },
-        { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 52, accel: 14 },
-        { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 54, accel: 14.5 },
-        { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 56, accel: 15 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x334155, top: 58, accel: 15.5 },
-        { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 60, accel: 16 },
-        { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 62, accel: 16.5 },
-        { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 64, accel: 17 },
-        { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 66, accel: 17.5 },
-        { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 68, accel: 18 },
-        { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 70, accel: 18.5 },
-        { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 72, accel: 19 },
-        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 75, accel: 19.5 },
-        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x047857, top: 80, accel: 21, rare: true }
+        { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 36, accel: 10, cyber: true },
+        { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 38, accel: 10.5 },
+        { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 39, accel: 11 },
+        { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 41, accel: 11.5 },
+        { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 43, accel: 12 },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x334155, top: 44, accel: 12.2 },
+        { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 46, accel: 13 },
+        { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 48, accel: 13.5 },
+        { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 50, accel: 14 },
+        { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 52, accel: 14.5 },
+        { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 54, accel: 15 },
+        { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 56, accel: 15.5 },
+        { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 58, accel: 16 },
+        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 60, accel: 16.5 },
+        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x047857, top: 64, accel: 17.5, rare: true }
       ];
 
       let coins = Number(localStorage.getItem("kota_coins") || 0);
@@ -413,53 +413,202 @@
           updateRotatePrompt();
         }, 180);
       };
+      document.addEventListener("pointerdown", () => {
+        if (!document.fullscreenElement) window.goFullScreen();
+      }, { passive: true });
       updateRotatePrompt();
 
       function getViewportSize() {
-        return { w: Math.max(300, window.innerWidth), h: Math.max(200, window.innerHeight) };
+        return { w: window.innerWidth, h: window.innerHeight };
       }
 
-      // 1. Scene, Camera & Clean Fast Renderer
+      function makeTex(w, h, drawFn, rx = 1, ry = 1) {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        drawFn(c.getContext("2d"), w, h);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(rx, ry);
+        return tex;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function makeZoneGroundTex(z) {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = z.color;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 502, 502);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.font = "900 44px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(z.name.toUpperCase(), 256, 256);
+
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+        ctx.fillText(z.name, 22, 34);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeLabelSprite(text, bg = "rgba(15, 23, 42, 0.86)", border = "#facc15", fg = "#fde047", scaleX = 52, scaleY = 13) {
+        const c = document.createElement("canvas");
+        c.width = 640; c.height = 128;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 6;
+        drawRoundedRect(ctx, 12, 16, 616, 96, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.font = "900 34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 320, 65);
+
+        const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(scaleX, scaleY, 1);
+        return sprite;
+      }
+
+      function makeRoadSurfaceLabel(text) {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 128;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        drawRoundedRect(ctx, 20, 20, 472, 88, 16);
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 256, 64);
+
+        const tex = new THREE.CanvasTexture(c);
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(18, 4.5),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+        );
+        plane.rotation.x = -Math.PI / 2;
+        return plane;
+      }
+
+      const asphaltTex = makeTex(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = "#374151"; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 8000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.18)";
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(8, 0, 6, h);
+        ctx.fillRect(w - 14, 0, 6, h);
+        ctx.fillStyle = "#fbbf24";
+        for (let y = 0; y < h; y += 64) {
+          ctx.fillRect(w * 0.5 - 4, y, 8, 36);
+        }
+      }, 1, 1);
+
+      const groundTex = makeTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = "#cfc7b8"; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 3000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.06)";
+          ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+        }
+      }, 80, 80);
+
+      const waterTex = makeTex(256, 256, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#38bdf8");
+        g.addColorStop(0.5, "#0284c7");
+        g.addColorStop(1, "#0369a1");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+          ctx.fillRect(Math.random() * w, Math.random() * h, 22, 2);
+        }
+      }, 6, 12);
+
       const vp = getViewportSize();
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x7ec8e3);
-      scene.fog = new THREE.FogExp2(0x7ec8e3, 0.00035);
+      scene.background = new THREE.Color(0xe87a48);
+      scene.fog = new THREE.FogExp2(0xe87a48, 0.0011);
 
-      const camera = new THREE.PerspectiveCamera(58, vp.w / vp.h, 0.3, 4500);
-      camera.position.set(0, 3, 8);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 950);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(vp.w, vp.h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.setClearColor(0x7ec8e3, 1);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
       document.body.appendChild(renderer.domElement);
 
-      // Bright Daylight Lighting (Zero dark/black screen risk)
-      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const hemi = new THREE.HemisphereLight(0xffffff, 0x3b5238, 0.9);
-      hemi.position.set(0, 300, 0);
-      scene.add(hemi);
+      const skyGeo = new THREE.SphereGeometry(850, 24, 16);
+      const skyCanvas = document.createElement("canvas");
+      skyCanvas.width = 16; skyCanvas.height = 256;
+      const sCtx = skyCanvas.getContext("2d");
+      const skyGrad = sCtx.createLinearGradient(0, 0, 0, 256);
+      skyGrad.addColorStop(0, "#3a4a6b");
+      skyGrad.addColorStop(0.55, "#e87a48");
+      skyGrad.addColorStop(1, "#ffc978");
+      sCtx.fillStyle = skyGrad; sCtx.fillRect(0, 0, 16, 256);
+      scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas), side: THREE.BackSide })));
 
-      const sun = new THREE.DirectionalLight(0xfff5d6, 1.1);
-      sun.position.set(300, 500, 250);
-      scene.add(sun);
+      scene.add(new THREE.HemisphereLight(0xffb480, 0x2b3340, 1.45));
+      const sun = new THREE.DirectionalLight(0xffc978, 1.6);
+      sun.position.set(700, 140, 200);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      const sd = 400;
+      sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+      sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+      sun.target.position.set(580, 0, 600);
+      scene.add(sun, sun.target);
 
-      // 2. Car Builder
-      function buildCarMesh(spec) {
+      function buildCarMesh(spec, withLights = false) {
         const g = new THREE.Group();
-        const paint = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.55, roughness: 0.25 });
-        const darkTrim = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
-        const glass = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.1 });
-        const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-        const rimMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+        const paint = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.88, roughness: 0.14 });
+        const darkTrim = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.65 });
+        const glass = new THREE.MeshStandardMaterial({ color: 0x060911, metalness: 0.95, roughness: 0.04 });
+        const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12 });
+        const caliperMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.5, roughness: 0.4 });
 
         if (spec.cyber) {
           const lower = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.62, 5.05), paint);
-          lower.position.y = 0.72;
+          lower.position.y = 0.72; lower.castShadow = true;
           const wedgeFront = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 1.56, 1.12, 4), glass);
           wedgeFront.rotation.y = Math.PI / 4;
           wedgeFront.scale.set(1.0, 0.9, 1.75);
           wedgeFront.position.set(0, 1.52, -0.15);
+          wedgeFront.castShadow = true;
           const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.25, 5.2), darkTrim);
           bumper.position.y = 0.42;
           const frontBar = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -468,36 +617,71 @@
           rearBar.position.set(0, 0.98, 2.54);
           g.add(lower, wedgeFront, bumper, frontBar, rearBar);
         } else {
-          const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.52, 4.7), paint);
-          lowerBody.position.y = 0.62;
-          const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.54, 2.2), glass);
-          cabin.position.set(0, 1.12, 0.15);
-          const roof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.1, 1.4), paint);
-          roof.position.set(0, 1.41, 0.2);
-          const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.08, 0.34), spec.rare ? darkTrim : paint);
-          spoiler.position.set(0, 1.08, 2.2);
-          const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.28, 0.25), darkTrim);
+          const underbody = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 4.75), darkTrim);
+          underbody.position.y = 0.36;
+          const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.46, 4.7), paint);
+          lowerBody.position.y = 0.65; lowerBody.castShadow = true;
+          const hood = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 1.6), paint);
+          hood.position.set(0, 0.88, -1.45); hood.rotation.x = 0.09; hood.castShadow = true;
+          const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 1.05), paint);
+          trunk.position.set(0, 0.92, 1.78); trunk.rotation.x = -0.06;
+
+          const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.56, 0.95), glass);
+          windshield.position.set(0, 1.15, -0.55); windshield.rotation.x = -0.78;
+          const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.55, 0.95), glass);
+          rearGlass.position.set(0, 1.16, 1.05); rearGlass.rotation.x = 0.85;
+          const cabinCore = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.44, 1.25), glass);
+          cabinCore.position.set(0, 1.17, 0.25);
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.09, 1.2), paint);
+          roof.position.set(0, 1.41, 0.24); roof.castShadow = true;
+
+          const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.26, 0.25), darkTrim);
           frontBumper.position.set(0, 0.48, -2.35);
+          const grille = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.22, 0.08), darkTrim);
+          grille.position.set(0, 0.62, -2.37);
+          const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.07, 0.34), spec.rare ? darkTrim : paint);
+          spoiler.position.set(0, 1.09, 2.2);
+
+          [-1.08, 1.08].forEach(mx => {
+            const mir = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.16), paint);
+            mir.position.set(mx, 1.02, -0.52);
+            const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 2.6), darkTrim);
+            skirt.position.set(mx * 0.96, 0.36, 0);
+            g.add(mir, skirt);
+          });
 
           [-0.74, 0.74].forEach(x => {
             const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.08), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
             hl.position.set(x, 0.72, -2.37);
             const tl = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.08), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
             tl.position.set(x, 0.78, 2.36);
-            g.add(hl, tl);
+            const exh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 10), rimMat);
+            exh.rotation.x = Math.PI / 2; exh.position.set(x * 0.65, 0.34, 2.38);
+            g.add(hl, tl, exh);
           });
-          g.add(lowerBody, cabin, roof, spoiler, frontBumper);
+
+          g.add(underbody, lowerBody, hood, trunk, windshield, rearGlass, cabinCore, roof, frontBumper, grille, spoiler);
         }
 
-        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        if (withLights) {
+          const beam = new THREE.SpotLight(0xfef9c3, 1.5, 45, 0.5, 0.5);
+          beam.position.set(0, 0.8, -2.2);
+          const target = new THREE.Object3D();
+          target.position.set(0, 0.1, -18);
+          g.add(beam, target);
+          beam.target = target;
+        }
+
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
         const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
         flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.48, 0.36, 2.8); flameL.visible = false;
         const flameR = flameL.clone(); flameR.position.x = 0.48;
         g.add(flameL, flameR);
         g.userData.flames = [flameL, flameR];
 
-        const wGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 16); wGeo.rotateZ(Math.PI / 2);
-        const rGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.34, 10); rGeo.rotateZ(Math.PI / 2);
+        const wGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 20); wGeo.rotateZ(Math.PI / 2);
+        const rGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.34, 12); rGeo.rotateZ(Math.PI / 2);
+        const calGeo = new THREE.BoxGeometry(0.36, 0.16, 0.16);
         const frontWheels = [];
         const allWheels = [];
         [[-1.06, 0.42, -1.45, true], [1.06, 0.42, -1.45, true], [-1.06, 0.42, 1.45, false], [1.06, 0.42, 1.45, false]].forEach(([wx, wy, wz, isFront]) => {
@@ -505,7 +689,10 @@
           pivot.position.set(wx, wy, wz);
           const wheel = new THREE.Group();
           wheel.add(new THREE.Mesh(wGeo, tireMat), new THREE.Mesh(rGeo, rimMat));
-          pivot.add(wheel);
+          const cal = new THREE.Mesh(calGeo, caliperMat);
+          cal.position.set(0, 0.08, 0.1);
+          pivot.add(wheel, cal);
+          pivot.castShadow = true;
           g.add(pivot);
           allWheels.push(wheel);
           if (isFront) frontWheels.push(pivot);
@@ -515,13 +702,12 @@
         return g;
       }
 
-      // 3. Lobby Showroom
       const showroomGroup = new THREE.Group();
       const turntable = new THREE.Mesh(
-        new THREE.CylinderGeometry(4.4, 4.9, 0.4, 32),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 })
+        new THREE.CylinderGeometry(4.4, 4.9, 0.4, 36),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.15 })
       );
-      turntable.position.y = -0.2;
+      turntable.position.y = -0.2; turntable.receiveShadow = true;
       const ring = new THREE.Mesh(new THREE.TorusGeometry(4.45, 0.09, 10, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       ring.rotation.x = Math.PI / 2;
       showroomGroup.add(turntable, ring);
@@ -530,475 +716,536 @@
       let lobbyCarMesh = null;
       function refreshLobbyCar() {
         if (lobbyCarMesh) showroomGroup.remove(lobbyCarMesh);
-        lobbyCarMesh = buildCarMesh(CARS[selectedCarId]);
+        lobbyCarMesh = buildCarMesh(CARS[selectedCarId], false);
         showroomGroup.add(lobbyCarMesh);
       }
 
-      // 4. Real-Scale Kota City 3D World (1 KM = 240 Units, Optimized Shared Geometries)
-      const KM = 240;
+      // ================= KOTA CITY MAP START =================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
       scene.add(cityGroup);
 
+      const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+      cityGround.rotation.x = -Math.PI / 2;
+      cityGround.position.set(580, 0, 620);
+      cityGround.receiveShadow = true;
+      cityGroup.add(cityGround);
+
       const solidBoxes = [];
-      const roadSamples = [];
-      const noBuildZones = [];
-
-      const NODES = {
-        aerodrome:     { x: 0.0 * KM,  z: 0.0 * KM },
-        chhawani:      { x: 1.1 * KM,  z: -0.4 * KM },
-        gumanpura:     { x: 0.8 * KM,  z: -1.7 * KM },
-        kishoreSagar:  { x: -0.6 * KM, z: -2.6 * KM },
-        nayapura:      { x: -0.9 * KM, z: -3.9 * KM },
-        bhimganjMandi: { x: 0.8 * KM,  z: -5.4 * KM },
-        kotaJunction:  { x: 1.9 * KM,  z: -6.8 * KM },
-        kunhari:       { x: -3.4 * KM, z: -4.8 * KM },
-        barrage:       { x: -2.4 * KM, z: -4.2 * KM },
-        dadabari:      { x: -2.2 * KM, z: -0.5 * KM },
-        keshavpura:    { x: -2.1 * KM, z: 1.1 * KM },
-        talwandi:      { x: -1.2 * KM, z: 2.1 * KM },
-        jawaharNagar:  { x: -0.9 * KM, z: 3.1 * KM },
-        vigyanNagar:   { x: 0.9 * KM,  z: 1.6 * KM },
-        indraVihar:    { x: 1.7 * KM,  z: 0.8 * KM },
-        gobariyaBawdi: { x: -0.2 * KM, z: 3.2 * KM },
-        mahaveerNagar: { x: -1.6 * KM, z: 4.1 * KM },
-        rkPuram:       { x: 1.1 * KM,  z: 4.6 * KM },
-        anantpura:     { x: -0.6 * KM, z: 5.7 * KM },
-        borkhera:      { x: 4.8 * KM,  z: -0.8 * KM },
-        raipura:       { x: 4.5 * KM,  z: 3.6 * KM },
-        kaithunLink:   { x: 2.2 * KM,  z: 6.4 * KM },
-        hangingBridge: { x: -5.8 * KM, z: 6.2 * KM }
-      };
-
-      // Ground
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(4800, 4800),
-        new THREE.MeshBasicMaterial({ color: 0x4b5e43 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      cityGroup.add(ground);
-
-      // Chambal River (Optimized Segments)
-      const waterMat = new THREE.MeshBasicMaterial({ color: 0x1d70b8 });
-      const riverPoints = [
-        new THREE.Vector3(-4.2 * KM, 0.12, -8.5 * KM),
-        new THREE.Vector3(-3.0 * KM, 0.12, -5.8 * KM),
-        new THREE.Vector3(-2.4 * KM, 0.12, -4.2 * KM),
-        new THREE.Vector3(-3.3 * KM, 0.12, -1.0 * KM),
-        new THREE.Vector3(-4.5 * KM, 0.12, 3.0 * KM),
-        new THREE.Vector3(-5.8 * KM, 0.12, 6.2 * KM),
-        new THREE.Vector3(-7.0 * KM, 0.12, 9.0 * KM)
-      ];
-      const riverCurve = new THREE.CatmullRomCurve3(riverPoints);
-      const riverSegGeo = new THREE.BoxGeometry(95, 0.3, 38);
-      for (let i = 0; i <= 110; i++) {
-        const t = i / 110;
-        const p = riverCurve.getPointAt(t);
-        const tan = riverCurve.getTangentAt(t);
-        const seg = new THREE.Mesh(riverSegGeo, waterMat);
-        seg.position.copy(p);
-        seg.rotation.y = Math.atan2(tan.x, tan.z);
-        cityGroup.add(seg);
-        noBuildZones.push({ x: p.x, z: p.z, r: 65 });
+      function addSolidBox(cx, cz, w, d) {
+        solidBoxes.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
       }
 
-      // Kota Barrage Bridge
-      (function buildBarrageBridge() {
-        const bx = NODES.barrage.x, bz = NODES.barrage.z, bAng = 1.05;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(20, 2.2, 130), new THREE.MeshBasicMaterial({ color: 0xcbd5e1 }));
-        deck.position.set(bx, 1.8, bz);
-        deck.rotation.y = bAng;
-        cityGroup.add(deck);
-        for (let s = -65; s <= 65; s += 5) {
-          const sx = bx + Math.sin(bAng) * s, sz = bz + Math.cos(bAng) * s;
-          roadSamples.push({ x: sx, y: 1.8, z: sz, r: 12 });
-          noBuildZones.push({ x: sx, z: sz, r: 24 });
+      // 1. ZONES (13 Kota Areas)
+      const ZONES = [
+        { name: "Kunhari", x: 180, y: 90, w: 220, h: 190, color: "#fde68a" },
+        { name: "Kota Junction", x: 560, y: 70, w: 230, h: 130, color: "#dbeafe" },
+        { name: "Bhimganj Mandi", x: 510, y: 205, w: 210, h: 130, color: "#fed7aa" },
+        { name: "Borkhera", x: 740, y: 180, w: 280, h: 190, color: "#e0e7ff" },
+        { name: "Nayapura", x: 390, y: 370, w: 180, h: 160, color: "#bae6fd" },
+        { name: "Gumanpura", x: 590, y: 480, w: 200, h: 150, color: "#fef08a" },
+        { name: "Raipura", x: 810, y: 430, w: 240, h: 200, color: "#ede9fe" },
+        { name: "Talwandi", x: 130, y: 580, w: 280, h: 220, color: "#fce7f3" },
+        { name: "Dadabari", x: 510, y: 590, w: 210, h: 180, color: "#ffedd5" },
+        { name: "DCM Area", x: 840, y: 670, w: 260, h: 260, color: "#e2e8f0" },
+        { name: "Jawahar Nagar", x: 300, y: 910, w: 270, h: 230, color: "#fef3c7" },
+        { name: "Vigyan Nagar", x: 580, y: 810, w: 180, h: 330, color: "#ccfbf1" },
+        { name: "Mahaveer Nagar", x: 770, y: 870, w: 190, h: 230, color: "#fae8ff" }
+      ];
+
+      // 2. ROADS (With Names & Full Coordinates)
+      const ROADS = [
+        { name: "NH-52", pts: [[580, 100], [580, 580], [580, 1180]] },
+        { name: "Bundi Road", pts: [[120, 160], [380, 220], [520, 340]] },
+        { name: "Baran Road", pts: [[580, 280], [880, 270], [1080, 250]] },
+        { name: "Station - Nayapura", pts: [[670, 130], [610, 270], [480, 440], [580, 560]] },
+        { name: "Talwandi - Dadabari", pts: [[250, 620], [510, 620], [740, 640]] },
+        { name: "Vigyan Nagar Road", pts: [[580, 580], [580, 1140]] },
+        { name: "Jhalawar Rd (NH-52)", pts: [[740, 350], [890, 760], [1020, 1210]] },
+        { name: "NH-27", pts: [[80, 1170], [580, 1140], [1020, 1120]] }
+      ];
+
+      // 3. CHAMBAL RIVER (Full Coordinates)
+      const RIVER = [[100, 520], [320, 420], [450, 340], [520, 220], [650, 120], [820, 40]];
+
+      // Render 3D Zone Ground Pads + Area Name Labels
+      ZONES.forEach(z => {
+        const zMat = new THREE.MeshStandardMaterial({ map: makeZoneGroundTex(z), roughness: 0.92 });
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(z.w, z.h), zMat);
+        pad.rotation.x = -Math.PI / 2;
+        pad.position.set(z.x + z.w / 2, 0.02, z.y + z.h / 2);
+        pad.receiveShadow = true;
+        cityGroup.add(pad);
+
+        const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(z.w, 0.2, z.h));
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+        line.position.set(z.x + z.w / 2, 0.04, z.y + z.h / 2);
+        cityGroup.add(line);
+
+        const label = makeLabelSprite(z.name, "rgba(15, 23, 42, 0.85)", "#facc15", "#fde047", 48, 11);
+        label.position.set(z.x + z.w / 2, 20, z.y + z.h / 2);
+        cityGroup.add(label);
+      });
+
+      // Render 3D Chambal River
+      const riverMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x38bdf8, roughness: 0.15, metalness: 0.65 });
+      const riverBankMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+      const riverSegments = [];
+
+      for (let i = 0; i < RIVER.length - 1; i++) {
+        const [x1, z1] = RIVER[i];
+        const [x2, z2] = RIVER[i + 1];
+        const dx = x2 - x1, dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const ang = Math.atan2(dx, dz);
+        const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+
+        const seg = new THREE.Mesh(new THREE.PlaneGeometry(44, len + 24), riverMat);
+        seg.rotation.x = -Math.PI / 2;
+        seg.rotation.z = ang;
+        seg.position.set(mx, 0.05, mz);
+        cityGroup.add(seg);
+
+        [-23, 23].forEach(off => {
+          const bank = new THREE.Mesh(new THREE.BoxGeometry(3, 0.45, len + 16), riverBankMat);
+          bank.rotation.y = ang;
+          bank.position.set(mx + Math.cos(ang) * off, 0.15, mz - Math.sin(ang) * off);
+          cityGroup.add(bank);
+        });
+
+        const cap = new THREE.Mesh(new THREE.CircleGeometry(22, 20), riverMat);
+        cap.rotation.x = -Math.PI / 2;
+        cap.position.set(x1, 0.05, z1);
+        cityGroup.add(cap);
+
+        riverSegments.push({ x1, z1, x2, z2, width: 44 });
+      }
+      const endCap = new THREE.Mesh(new THREE.CircleGeometry(22, 20), riverMat);
+      endCap.rotation.x = -Math.PI / 2;
+      endCap.position.set(RIVER[RIVER.length - 1][0], 0.05, RIVER[RIVER.length - 1][1]);
+      cityGroup.add(endCap);
+
+      function segIntersect(ax, az, bx, bz, cx, cz, dx, dz) {
+        const rX = bx - ax, rZ = bz - az;
+        const sX = dx - cx, sZ = dz - cz;
+        const denom = rX * sZ - rZ * sX;
+        if (Math.abs(denom) < 0.0001) return null;
+        const u = ((cx - ax) * rZ - (cz - az) * rX) / denom;
+        const t = ((cx - ax) * sZ - (cz - az) * sX) / denom;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+          return { x: ax + t * rX, z: az + t * rZ };
         }
-      })();
+        return null;
+      }
 
-      // Chambal Hanging Bridge
-      (function buildHangingBridge() {
-        const hx = NODES.hangingBridge.x, hz = NODES.hangingBridge.z, hAng = 1.15;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(26, 1.6, 180), new THREE.MeshBasicMaterial({ color: 0x334155 }));
-        deck.position.set(hx, 8.5, hz);
-        deck.rotation.y = hAng;
+      const bridges = [];
+      const roadSegments = [];
+      const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+      const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
+      const bridgeRailMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+      const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+
+      function buildElevatedBridge(cx, cz, ang, roadName) {
+        const topH = 3.2;
+        const dx = Math.sin(ang), dz = Math.cos(ang);
+        const rampLen = 20;
+        const spanLen = 52;
+        const rAng = Math.atan2(topH, rampLen);
+
+        const r1 = new THREE.Mesh(new THREE.BoxGeometry(25, 0.7, rampLen + 1), bridgeDeckMat);
+        r1.position.set(cx - dx * (spanLen / 2 + rampLen / 2), topH / 2, cz - dz * (spanLen / 2 + rampLen / 2));
+        r1.rotation.y = ang;
+        r1.rotation.x = rAng;
+        cityGroup.add(r1);
+
+        const r2 = new THREE.Mesh(new THREE.BoxGeometry(25, 0.7, rampLen + 1), bridgeDeckMat);
+        r2.position.set(cx + dx * (spanLen / 2 + rampLen / 2), topH / 2, cz + dz * (spanLen / 2 + rampLen / 2));
+        r2.rotation.y = ang;
+        r2.rotation.x = -rAng;
+        cityGroup.add(r2);
+
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(26, 0.9, spanLen), bridgeDeckMat);
+        deck.position.set(cx, topH, cz);
+        deck.rotation.y = ang;
+        deck.receiveShadow = true;
         cityGroup.add(deck);
 
-        const towerMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-        const pylonGeo = new THREE.BoxGeometry(2.4, 38, 2.4);
-        [-48, 48].forEach(zOff => {
-          [-11.5, 11.5].forEach(xOff => {
-            const tx = hx + Math.cos(hAng) * xOff + Math.sin(hAng) * zOff;
-            const tz = hz - Math.sin(hAng) * xOff + Math.cos(hAng) * zOff;
-            const pylon = new THREE.Mesh(pylonGeo, towerMat);
-            pylon.position.set(tx, 25, tz);
-            cityGroup.add(pylon);
+        [-12.6, 12.6].forEach(off => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.5, spanLen), bridgeRailMat);
+          rail.rotation.y = ang;
+          rail.position.set(cx + Math.cos(ang) * off, topH + 0.9, cz - Math.sin(ang) * off);
+          cityGroup.add(rail);
+        });
+        [-18, 0, 18].forEach(pOff => {
+          [-9, 9].forEach(side => {
+            const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, topH + 2, 10), pillarMat);
+            pier.position.set(cx + dx * pOff + Math.cos(ang) * side, topH / 2 - 0.5, cz + dz * pOff - Math.sin(ang) * side);
+            cityGroup.add(pier);
           });
         });
 
-        for (let s = -90; s <= 90; s += 5) {
-          const sx = hx + Math.sin(hAng) * s, sz = hz + Math.cos(hAng) * s;
-          roadSamples.push({ x: sx, y: 8.5, z: sz, r: 14 });
-          noBuildZones.push({ x: sx, z: sz, r: 30 });
-        }
-      })();
+        const bLbl = makeLabelSprite(`${roadName} Bridge`, "rgba(2, 132, 199, 0.88)", "#38bdf8", "#ffffff", 44, 10);
+        bLbl.position.set(cx, topH + 11, cz);
+        cityGroup.add(bLbl);
 
-      // Kishore Sagar Lake + Red/Yellow Wall
-      const lakeRadius = 72;
-      const lake = new THREE.Mesh(new THREE.CylinderGeometry(lakeRadius, lakeRadius, 0.35, 36), waterMat);
-      lake.position.set(NODES.kishoreSagar.x, 0.2, NODES.kishoreSagar.z);
-      cityGroup.add(lake);
-      noBuildZones.push({ x: NODES.kishoreSagar.x, z: NODES.kishoreSagar.z, r: lakeRadius + 28 });
-
-      const wallGeo = new THREE.BoxGeometry(1.5, 1.8, 12.2);
-      const redWallMat = new THREE.MeshBasicMaterial({ color: 0xb8432e });
-      const yelWallMat = new THREE.MeshBasicMaterial({ color: 0xd99b26 });
-      for (let k = 0; k < 36; k++) {
-        const ang = (k / 36) * Math.PI * 2;
-        const wall = new THREE.Mesh(wallGeo, k < 18 ? redWallMat : yelWallMat);
-        wall.position.set(
-          NODES.kishoreSagar.x + Math.cos(ang) * (lakeRadius + 1.5),
-          0.9,
-          NODES.kishoreSagar.z + Math.sin(ang) * (lakeRadius + 1.5)
-        );
-        wall.rotation.y = -ang;
-        cityGroup.add(wall);
+        bridges.push({ cx, cz, dx, dz, spanHalf: spanLen / 2, rampLen, topH, halfW: 13 });
       }
 
-      // Label Sprite Helper
-      function createLabel(text, x, y, z, bgColor = 'rgba(15,23,42,0.88)') {
-        const canvas = document.createElement('canvas');
-        canvas.width = 380; canvas.height = 68;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = bgColor;
-        ctx.fillRect(8, 8, 364, 52);
-        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.strokeRect(8, 8, 364, 52);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(text, 190, 34);
+      ROADS.forEach(roadObj => {
+        const poly = roadObj.pts;
+        for (let i = 0; i < poly.length - 1; i++) {
+          const [x1, z1] = poly[i];
+          const [x2, z2] = poly[i + 1];
+          const dx = x2 - x1, dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          const ang = Math.atan2(dx, dz);
+          const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
 
-        const tex = new THREE.CanvasTexture(canvas);
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
-        sprite.position.set(x, y, z);
-        sprite.scale.set(48, 9, 1);
-        cityGroup.add(sprite);
-      }
+          const tex = asphaltTex.clone();
+          tex.needsUpdate = true;
+          tex.repeat.set(1, Math.max(1, Math.round(len / 28)));
+          const rMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 });
 
-      // Fast Shared-Geometry Road Builder
-      const groundRoadMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      const flyoverRoadMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const underpassRoadMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
-      const stripeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-      const stripeOrangeMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-      const railMat = new THREE.MeshBasicMaterial({ color: 0xd97706 });
-      const tunnelWallMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      const pillarMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+          const road = new THREE.Mesh(new THREE.PlaneGeometry(24, len), rMat);
+          road.rotation.x = -Math.PI / 2;
+          road.rotation.z = ang;
+          road.position.set(mx, 0.09, mz);
+          road.receiveShadow = true;
+          cityGroup.add(road);
 
-      function buildRoad(points, width = 20, type = 'ground', kmTag = '') {
-        const curve = new THREE.CatmullRomCurve3(points);
-        const totalLen = curve.getLength();
-        const steps = Math.min(180, Math.max(12, Math.floor(totalLen / 9)));
-        const segLen = totalLen / steps + 1.2;
+          const rLbl = makeRoadSurfaceLabel(roadObj.name);
+          rLbl.position.set(mx, 0.14, mz);
+          rLbl.rotation.z = ang;
+          cityGroup.add(rLbl);
 
-        const rMat = type === 'flyover' ? flyoverRoadMat : type === 'underpass' ? underpassRoadMat : groundRoadMat;
-        const sMat = type === 'flyover' ? stripeOrangeMat : stripeWhiteMat;
-        const segGeo = new THREE.BoxGeometry(width, 0.4, segLen);
-        const stripeGeo = new THREE.BoxGeometry(0.6, 0.48, segLen * 0.55);
-        const railGeo = type === 'flyover' ? new THREE.BoxGeometry(width + 0.8, 1.1, segLen) : null;
-        const wallGeo = type === 'underpass' ? new THREE.BoxGeometry(width + 1.4, 2.4, segLen) : null;
+          const jCap = new THREE.Mesh(new THREE.CircleGeometry(12, 20), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.65 }));
+          jCap.rotation.x = -Math.PI / 2;
+          jCap.position.set(x1, 0.085, z1);
+          cityGroup.add(jCap);
 
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const p = curve.getPointAt(t);
-          const tan = curve.getTangentAt(t);
-          const angle = Math.atan2(tan.x, tan.z);
-
-          const seg = new THREE.Mesh(segGeo, rMat);
-          seg.position.copy(p);
-          seg.rotation.y = angle;
-          cityGroup.add(seg);
-
-          roadSamples.push({ x: p.x, y: p.y, z: p.z, r: width * 0.72 });
-          noBuildZones.push({ x: p.x, z: p.z, r: width * 0.95 + 16 });
-
-          if (i % 2 === 0) {
-            const line = new THREE.Mesh(stripeGeo, sMat);
-            line.position.copy(p);
-            line.rotation.y = angle;
-            cityGroup.add(line);
+          const lightCount = Math.floor(len / 75);
+          for (let k = 1; k < lightCount; k++) {
+            const t = k / lightCount;
+            const lx = x1 + dx * t, lz = z1 + dz * t;
+            const side = k % 2 === 0 ? 13 : -13;
+            const px = lx + Math.cos(ang) * side, pz = lz - Math.sin(ang) * side;
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 5.5, 6), poleMat);
+            pole.position.set(px, 2.75, pz);
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), lampGlowMat);
+            bulb.position.set(px, 5.6, pz);
+            cityGroup.add(pole, bulb);
           }
 
-          if (type === 'flyover' && p.y > 1.2) {
-            if (i % 6 === 0) {
-              const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, p.y, 8), pillarMat);
-              pillar.position.set(p.x, p.y / 2, p.z);
-              cityGroup.add(pillar);
+          riverSegments.forEach(rs => {
+            const hit = segIntersect(x1, z1, x2, z2, rs.x1, rs.z1, rs.x2, rs.z2);
+            if (hit) {
+              buildElevatedBridge(hit.x, hit.z, ang, roadObj.name);
             }
-            const rail = new THREE.Mesh(railGeo, railMat);
-            rail.position.set(p.x, p.y + 0.35, p.z);
-            rail.rotation.y = angle;
-            cityGroup.add(rail);
-          }
+          });
 
-          if (type === 'underpass') {
-            const tunnelWall = new THREE.Mesh(wallGeo, tunnelWallMat);
-            tunnelWall.position.set(p.x, 1.0, p.z);
-            tunnelWall.rotation.y = angle;
-            cityGroup.add(tunnelWall);
-          }
+          roadSegments.push({ x1, z1, x2, z2, width: 24 });
         }
-
-        if (kmTag) {
-          const mid = curve.getPointAt(0.5);
-          createLabel(kmTag, mid.x, mid.y + 12, mid.z, 'rgba(15,23,42,0.88)');
-        }
-      }
-
-      // Highways & Arterial Roads
-      buildRoad([
-        new THREE.Vector3(NODES.anantpura.x, 0.2, NODES.anantpura.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, 0.2, NODES.gobariyaBawdi.z),
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.kishoreSagar.x + 55, 0.2, NODES.kishoreSagar.z),
-        new THREE.Vector3(NODES.nayapura.x, 0.2, NODES.nayapura.z),
-        new THREE.Vector3(NODES.barrage.x, 0.2, NODES.barrage.z),
-        new THREE.Vector3(NODES.kunhari.x, 0.2, NODES.kunhari.z),
-        new THREE.Vector3(-4.5 * KM, 0.2, -6.2 * KM)
-      ], 26, 'ground', 'NH-52 (6-Lane Highway)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.chhawani.x, 0.2, NODES.chhawani.z),
-        new THREE.Vector3(NODES.gumanpura.x, 0.2, NODES.gumanpura.z),
-        new THREE.Vector3(NODES.kishoreSagar.x + 68, 0.2, NODES.kishoreSagar.z)
-      ], 20, 'ground', 'Chhawani - Gumanpura Rd (2.5 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.nayapura.x, 0.2, NODES.nayapura.z),
-        new THREE.Vector3(NODES.bhimganjMandi.x, 0.2, NODES.bhimganjMandi.z),
-        new THREE.Vector3(NODES.kotaJunction.x, 0.2, NODES.kotaJunction.z)
-      ], 20, 'ground', 'Station Road (4.2 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.vigyanNagar.x, 0.2, NODES.vigyanNagar.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, 0.2, NODES.gobariyaBawdi.z)
-      ], 20, 'ground', 'Vigyan Nagar Rd (3.2 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.chhawani.x, 0.2, NODES.chhawani.z),
-        new THREE.Vector3(NODES.borkhera.x, 0.2, NODES.borkhera.z),
-        new THREE.Vector3(6.2 * KM, 0.2, -1.1 * KM)
-      ], 22, 'ground', 'Baran Road (5.2 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.dadabari.x, 0.2, NODES.dadabari.z),
-        new THREE.Vector3(NODES.keshavpura.x, 0.2, NODES.keshavpura.z),
-        new THREE.Vector3(NODES.talwandi.x, 0.2, NODES.talwandi.z),
-        new THREE.Vector3(NODES.jawaharNagar.x, 0.2, NODES.jawaharNagar.z),
-        new THREE.Vector3(NODES.mahaveerNagar.x, 0.2, NODES.mahaveerNagar.z),
-        new THREE.Vector3(NODES.anantpura.x, 0.2, NODES.anantpura.z)
-      ], 19, 'ground');
-
-      buildRoad([
-        new THREE.Vector3(NODES.hangingBridge.x - 120, 0.2, NODES.hangingBridge.z + 55),
-        new THREE.Vector3(NODES.hangingBridge.x, 0.2, NODES.hangingBridge.z),
-        new THREE.Vector3(NODES.anantpura.x, 0.2, NODES.anantpura.z),
-        new THREE.Vector3(NODES.kaithunLink.x, 0.2, NODES.kaithunLink.z),
-        new THREE.Vector3(NODES.raipura.x, 0.2, NODES.raipura.z),
-        new THREE.Vector3(NODES.borkhera.x, 0.2, NODES.borkhera.z)
-      ], 24, 'ground', 'NH-27 Bypass (Hanging Bridge - Raipura)');
-
-      // Flyovers & Underpasses
-      buildRoad([
-        new THREE.Vector3(NODES.anantpura.x + 25, 0.3, NODES.anantpura.z - 120),
-        new THREE.Vector3(NODES.gobariyaBawdi.x + 15, 7.2, NODES.gobariyaBawdi.z + 60),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, 7.2, NODES.gobariyaBawdi.z - 80),
-        new THREE.Vector3(NODES.aerodrome.x - 10, 0.3, NODES.gobariyaBawdi.z - 220)
-      ], 16, 'flyover', 'गोबरिया बावड़ी & अनंतपुरा फ्लाईओवर');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x - 15, 0.3, NODES.aerodrome.z + 110),
-        new THREE.Vector3(NODES.aerodrome.x, 7.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.aerodrome.x - 20, 7.2, NODES.aerodrome.z - 110),
-        new THREE.Vector3(NODES.aerodrome.x - 45, 0.3, NODES.aerodrome.z - 220)
-      ], 16, 'flyover', 'एरोड्रम फ्लाईओवर (NH-52)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.kishoreSagar.x + 40, 0.3, NODES.kishoreSagar.z - 40),
-        new THREE.Vector3(NODES.nayapura.x + 10, 6.8, NODES.nayapura.z + 70),
-        new THREE.Vector3(NODES.nayapura.x, 6.8, NODES.nayapura.z - 40),
-        new THREE.Vector3(NODES.nayapura.x - 60, 0.3, NODES.nayapura.z - 130)
-      ], 15, 'flyover', 'नयापुरा ओवरब्रिज');
-
-      buildRoad([
-        new THREE.Vector3(NODES.barrage.x - 40, 0.3, NODES.barrage.z - 30),
-        new THREE.Vector3(NODES.kunhari.x + 60, 6.8, NODES.kunhari.z + 40),
-        new THREE.Vector3(NODES.kunhari.x - 30, 6.8, NODES.kunhari.z - 20),
-        new THREE.Vector3(NODES.kunhari.x - 140, 0.3, NODES.kunhari.z - 90)
-      ], 15, 'flyover', 'कुन्हाड़ी फ्लाईओवर (NH-52)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.bhimganjMandi.x - 40, 0.3, NODES.bhimganjMandi.z - 40),
-        new THREE.Vector3(NODES.bhimganjMandi.x + 50, 6.8, NODES.bhimganjMandi.z - 140),
-        new THREE.Vector3(NODES.kotaJunction.x - 40, 0.3, NODES.kotaJunction.z + 40)
-      ], 15, 'flyover', 'कोटा जंक्शन ओवरब्रिज');
-
-      buildRoad([
-        new THREE.Vector3(NODES.gobariyaBawdi.x - 140, 0.1, NODES.gobariyaBawdi.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, -1.0, NODES.gobariyaBawdi.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x + 140, 0.1, NODES.gobariyaBawdi.z)
-      ], 14, 'underpass', 'गोबरिया बावड़ी अंडरपास');
-
-      buildRoad([
-        new THREE.Vector3(NODES.vigyanNagar.x - 130, 0.1, NODES.vigyanNagar.z - 30),
-        new THREE.Vector3(NODES.vigyanNagar.x, -1.0, NODES.vigyanNagar.z),
-        new THREE.Vector3(NODES.vigyanNagar.x + 130, 0.1, NODES.vigyanNagar.z + 30)
-      ], 14, 'underpass', 'विज्ञान नगर अंडरपास');
-
-      // Circles
-      const circles = [
-        { name: 'एरोड्रम सर्कल (0.0 KM)', node: NODES.aerodrome, r: 18 },
-        { name: 'छावनी चौराहा (1.2 KM)', node: NODES.chhawani, r: 14 },
-        { name: 'गुमानपुरा चौराहा (2.5 KM)', node: NODES.gumanpura, r: 14 },
-        { name: 'नयापुरा सर्कल (4.0 KM)', node: NODES.nayapura, r: 15 },
-        { name: 'दादाबाड़ी सर्कल (2.2 KM)', node: NODES.dadabari, r: 14 },
-        { name: 'केशवपुरा सर्कल (2.4 KM)', node: NODES.keshavpura, r: 14 },
-        { name: 'तलवंडी सर्कल (2.5 KM)', node: NODES.talwandi, r: 14 },
-        { name: 'महावीर नगर सर्कल (4.4 KM)', node: NODES.mahaveerNagar, r: 15 },
-        { name: 'अनंतपुरा सर्कल (5.7 KM)', node: NODES.anantpura, r: 16 },
-        { name: 'बोरखेड़ा चौराहा (5.2 KM)', node: NODES.borkhera, r: 15 },
-        { name: 'रायपुरा चौराहा (5.8 KM)', node: NODES.raipura, r: 15 }
-      ];
-
-      circles.forEach(c => {
-        const cx = c.node.x, cz = c.node.z, cr = c.r;
-        const ring = new THREE.Mesh(
-          new THREE.CylinderGeometry(cr, cr + 1.2, 1.0, 20),
-          new THREE.MeshBasicMaterial({ color: 0xef4444 })
-        );
-        ring.position.set(cx, 0.5, cz);
-        cityGroup.add(ring);
-        solidBoxes.push({ minX: cx - cr, maxX: cx + cr, minZ: cz - cr, maxZ: cz + cr });
-        noBuildZones.push({ x: cx, z: cz, r: cr + 42 });
-
-        const centerPillar = new THREE.Mesh(
-          new THREE.CylinderGeometry(3.2, 4.0, 5.0, 12),
-          new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-        );
-        centerPillar.position.set(cx, 2.5, cz);
-        cityGroup.add(centerPillar);
-
-        createLabel(c.name, cx, 12.5, cz, 'rgba(153,27,27,0.88)');
+        const [ex, ez] = poly[poly.length - 1];
+        const eCap = new THREE.Mesh(new THREE.CircleGeometry(12, 20), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.65 }));
+        eCap.rotation.x = -Math.PI / 2;
+        eCap.position.set(ex, 0.085, ez);
+        cityGroup.add(eCap);
       });
 
-      function isBlockedByRoadOrCircle(hx, hz, halfSize) {
-        for (let i = 0; i < noBuildZones.length; i++) {
-          const z = noBuildZones[i];
-          if (Math.hypot(hx - z.x, hz - z.z) < z.r + halfSize) return true;
+      // VIGYAN NAGAR FLYOVER + LOWER ENTRY
+      const FLYOVER = { x: 580, zStart: 740, zEnd: 1060, flatStart: 800, flatEnd: 1000, peakH: 6.2, halfW: 7.5 };
+      (function buildVigyanNagarFlyover() {
+        const fDeckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
+        const fWallMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+        const rampLen = FLYOVER.flatStart - FLYOVER.zStart;
+        const flatLen = FLYOVER.flatEnd - FLYOVER.flatStart;
+        const rAng = Math.atan2(FLYOVER.peakH, rampLen);
+
+        const rampN = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, rampLen + 1), fDeckMat);
+        rampN.position.set(FLYOVER.x, FLYOVER.peakH / 2, FLYOVER.zStart + rampLen / 2);
+        rampN.rotation.x = -rAng;
+        rampN.castShadow = true; rampN.receiveShadow = true;
+        cityGroup.add(rampN);
+
+        const rampS = new THREE.Mesh(new THREE.BoxGeometry(14, 0.8, rampLen + 1), fDeckMat);
+        rampS.position.set(FLYOVER.x, FLYOVER.peakH / 2, FLYOVER.flatEnd + rampLen / 2);
+        rampS.rotation.x = rAng;
+        rampS.castShadow = true; rampS.receiveShadow = true;
+        cityGroup.add(rampS);
+
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.9, flatLen), fDeckMat);
+        deck.position.set(FLYOVER.x, FLYOVER.peakH, (FLYOVER.flatStart + FLYOVER.flatEnd) / 2);
+        deck.castShadow = true; deck.receiveShadow = true;
+        cityGroup.add(deck);
+
+        [-7.1, 7.1].forEach(off => {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, flatLen), fWallMat);
+          bar.position.set(FLYOVER.x + off, FLYOVER.peakH + 0.8, (FLYOVER.flatStart + FLYOVER.flatEnd) / 2);
+          cityGroup.add(bar);
+        });
+
+        for (let pz = FLYOVER.flatStart + 15; pz <= FLYOVER.flatEnd - 15; pz += 45) {
+          if (Math.abs(pz - 900) < 16) continue;
+          const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, FLYOVER.peakH, 10), pillarMat);
+          pier.position.set(FLYOVER.x, FLYOVER.peakH / 2, pz);
+          cityGroup.add(pier);
         }
+
+        const entryRoad = new THREE.Mesh(new THREE.PlaneGeometry(160, 20), new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.65 }));
+        entryRoad.rotation.x = -Math.PI / 2;
+        entryRoad.rotation.z = Math.PI / 2;
+        entryRoad.position.set(660, 0.1, 900);
+        entryRoad.receiveShadow = true;
+        cityGroup.add(entryRoad);
+
+        const fLbl = makeLabelSprite("Vigyan Nagar Flyover (UPAR SE CROSS)", "rgba(234, 88, 12, 0.92)", "#fde047", "#ffffff", 56, 12);
+        fLbl.position.set(FLYOVER.x, FLYOVER.peakH + 9, 900);
+        cityGroup.add(fLbl);
+
+        const eLbl = makeLabelSprite("Vigyan Nagar Entry (NICHE SE ANDAR)", "rgba(22, 163, 74, 0.9)", "#86efac", "#ffffff", 48, 10);
+        eLbl.position.set(630, 5, 900);
+        cityGroup.add(eLbl);
+      })();
+
+      // NH-52 GORIYA BAWDI TO ANANTPURA UNDERPASS
+      const UNDERPASS = {
+        x1: 905, z1: 920,
+        x2: 1005, z2: 1170,
+        depth: -3.6,
+        halfW: 11
+      };
+      (function buildNH52Underpass() {
+        const dx = UNDERPASS.x2 - UNDERPASS.x1;
+        const dz = UNDERPASS.z2 - UNDERPASS.z1;
+        const totalLen = Math.hypot(dx, dz);
+        const ang = Math.atan2(dx, dz);
+        const ux = dx / totalLen, uz = dz / totalLen;
+        UNDERPASS.len = totalLen;
+        UNDERPASS.ux = ux;
+        UNDERPASS.uz = uz;
+
+        const mx = (UNDERPASS.x1 + UNDERPASS.x2) / 2;
+        const mz = (UNDERPASS.z1 + UNDERPASS.z2) / 2;
+
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+        const tunnelFloorMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 });
+
+        [-11.5, 11.5].forEach(side => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, totalLen * 0.75), wallMat);
+          wall.rotation.y = ang;
+          wall.position.set(mx + Math.cos(ang) * side, -1.6, mz - Math.sin(ang) * side);
+          cityGroup.add(wall);
+        });
+
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, totalLen * 0.6), tunnelFloorMat);
+        floor.rotation.y = ang;
+        floor.position.set(mx, UNDERPASS.depth - 0.25, mz);
+        cityGroup.add(floor);
+
+        for (let t = -0.25; t <= 0.25; t += 0.1) {
+          const bx = mx + dx * t;
+          const bz = mz + dz * t;
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(24, 1.2, 10), roofMat);
+          beam.rotation.y = ang;
+          beam.position.set(bx, 0.4, bz);
+          cityGroup.add(beam);
+
+          const light = new THREE.Mesh(new THREE.BoxGeometry(8, 0.25, 2), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          light.rotation.y = ang;
+          light.position.set(bx, -0.3, bz);
+          cityGroup.add(light);
+        }
+
+        const uLbl1 = makeLabelSprite("Goriya Bawdi Underpass (NH-52)", "rgba(15, 23, 42, 0.9)", "#38bdf8", "#7dd3fc", 52, 11);
+        uLbl1.position.set(UNDERPASS.x1, 9, UNDERPASS.z1);
+        const uLbl2 = makeLabelSprite("Anantpura Underpass Exit (NH-52)", "rgba(15, 23, 42, 0.9)", "#38bdf8", "#7dd3fc", 52, 11);
+        uLbl2.position.set(UNDERPASS.x2, 9, UNDERPASS.z2);
+        cityGroup.add(uLbl1, uLbl2);
+      })();
+
+      let onFlyoverLevel = false;
+      function getCarElevation(x, z, prevY) {
+        let targetY = 0.1;
+
+        for (const b of bridges) {
+          const rx = x - b.cx, rz = z - b.cz;
+          const along = rx * b.dx + rz * b.dz;
+          const across = Math.abs(-rx * b.dz + rz * b.dx);
+          if (across <= b.halfW) {
+            const absAlong = Math.abs(along);
+            if (absAlong <= b.spanHalf) {
+              targetY = Math.max(targetY, b.topH + 0.45);
+            } else if (absAlong <= b.spanHalf + b.rampLen) {
+              const t = 1 - (absAlong - b.spanHalf) / b.rampLen;
+              targetY = Math.max(targetY, 0.1 + t * (b.topH + 0.35));
+            }
+          }
+        }
+
+        const distFromCenterX = Math.abs(x - FLYOVER.x);
+        if (z >= FLYOVER.zStart && z <= FLYOVER.zEnd) {
+          if (distFromCenterX <= FLYOVER.halfW) {
+            if (z < FLYOVER.flatStart || z > FLYOVER.flatEnd || prevY > 2.2) {
+              onFlyoverLevel = true;
+            }
+          } else if (prevY <= 2.2) {
+            onFlyoverLevel = false;
+          }
+
+          if (onFlyoverLevel && distFromCenterX <= FLYOVER.halfW + 1.2) {
+            if (z >= FLYOVER.flatStart && z <= FLYOVER.flatEnd) {
+              targetY = Math.max(targetY, FLYOVER.peakH + 0.45);
+            } else if (z < FLYOVER.flatStart) {
+              const t = (z - FLYOVER.zStart) / (FLYOVER.flatStart - FLYOVER.zStart);
+              targetY = Math.max(targetY, 0.1 + t * (FLYOVER.peakH + 0.35));
+            } else {
+              const t = (FLYOVER.zEnd - z) / (FLYOVER.zEnd - FLYOVER.flatEnd);
+              targetY = Math.max(targetY, 0.1 + t * (FLYOVER.peakH + 0.35));
+            }
+          }
+        } else {
+          onFlyoverLevel = false;
+        }
+
+        const rx = x - UNDERPASS.x1, rz = z - UNDERPASS.z1;
+        const along = rx * UNDERPASS.ux + rz * UNDERPASS.uz;
+        const across = Math.abs(-rx * UNDERPASS.uz + rz * UNDERPASS.ux);
+        if (across <= UNDERPASS.halfW && along >= 0 && along <= UNDERPASS.len) {
+          const p = along / UNDERPASS.len;
+          const rampFrac = 0.25;
+          if (p < rampFrac) {
+            targetY = 0.1 + (p / rampFrac) * (UNDERPASS.depth - 0.1);
+          } else if (p > 1 - rampFrac) {
+            targetY = 0.1 + ((1 - p) / rampFrac) * (UNDERPASS.depth - 0.1);
+          } else {
+            targetY = UNDERPASS.depth;
+          }
+        }
+
+        return targetY;
+      }
+
+      function distToSeg(px, pz, x1, z1, x2, z2) {
+        const vx = x2 - x1, vz = z2 - z1;
+        const len2 = vx * vx + vz * vz;
+        if (len2 === 0) return Math.hypot(px - x1, pz - z1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * vx + (pz - z1) * vz) / len2));
+        return Math.hypot(px - (x1 + t * vx), pz - (z1 + t * vz));
+      }
+
+      function nearRoadOrRiver(x, z) {
+        for (const r of roadSegments) {
+          if (distToSeg(x, z, r.x1, r.z1, r.x2, r.z2) < (r.width / 2 + 16)) return true;
+        }
+        for (const rv of riverSegments) {
+          if (distToSeg(x, z, rv.x1, rv.z1, rv.x2, rv.z2) < (rv.width / 2 + 18)) return true;
+        }
+        if (distToSeg(x, z, 580, 900, 740, 900) < 22) return true;
         return false;
       }
 
-      // Areas & Wide Drivable Galiyan (Shared BoxGeometry for High FPS)
-      const AREA_LIST = [];
-      const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
-      const baseAsphaltMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const roofMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+      const houseWallColors = [0xf8fafc, 0xfef3c7, 0xe0f2fe, 0xfce7f3, 0xe2e8f0, 0xffedd5];
+      const roofColors = [0xb45309, 0x991b1b, 0x334155, 0x0f766e, 0x475569];
+      const winLitMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.35 });
+      const winDarkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 });
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.7 });
 
-      function createAreaWithGalis(name, centerX, centerZ, width, depth, rows, cols, buildingColor) {
-        AREA_LIST.push({ name, x: centerX, z: centerZ, r: Math.max(width, depth) * 0.55 });
-        createLabel(name, centerX, 16, centerZ, 'rgba(20,83,45,0.88)');
+      function buildRealisticHouse(x, z, style, floors) {
+        const hg = new THREE.Group();
+        hg.position.set(x, 0, z);
+        const w = 12 + (Math.abs(x * 3) % 6);
+        const d = 12 + (Math.abs(z * 5) % 6);
+        const fh = 4.0;
+        const wallCol = style === 2 ? 0xe0f2fe : houseWallColors[Math.abs(x + z) % houseWallColors.length];
+        const roofCol = style === 2 ? 0x0284c7 : roofColors[Math.abs(x * 3 + z) % roofColors.length];
+        const wMat = new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.75 });
+        const rMat = new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.65 });
 
-        const blockW = width / cols;
-        const blockD = depth / rows;
-        const galiWidth = 14.0;
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.5, d + 0.8), curbMat);
+        plinth.position.y = 0.25;
+        hg.add(plinth);
 
-        const base = new THREE.Mesh(unitBoxGeo, baseAsphaltMat);
-        base.scale.set(width, 0.22, depth);
-        base.position.set(centerX, 0.11, centerZ);
-        cityGroup.add(base);
+        for (let f = 0; f < floors; f++) {
+          const fy = 0.5 + f * fh + fh / 2;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w, fh, d), wMat);
+          body.position.y = fy; body.castShadow = true; body.receiveShadow = true;
+          hg.add(body);
 
-        const houseMat = new THREE.MeshLambertMaterial({ color: buildingColor });
+          const ledge = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, 0.3, d + 1.0), rMat);
+          ledge.position.y = 0.5 + (f + 1) * fh;
+          hg.add(ledge);
 
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const hx = centerX - width / 2 + c * blockW + blockW / 2;
-            const hz = centerZ - depth / 2 + r * blockD + blockD / 2;
-            const hw = Math.max(6, blockW - galiWidth);
-            const hd = Math.max(6, blockD - galiWidth);
-
-            if (isBlockedByRoadOrCircle(hx, hz, Math.max(hw, hd) * 0.65)) continue;
-
-            const hHeight = 4.5 + ((r * 7 + c * 13) % 4) * 2.4;
-            const house = new THREE.Mesh(unitBoxGeo, houseMat);
-            house.scale.set(hw, hHeight, hd);
-            house.position.set(hx, hHeight / 2 + 0.22, hz);
-            cityGroup.add(house);
-
-            const roof = new THREE.Mesh(unitBoxGeo, roofMat);
-            roof.scale.set(hw + 0.4, 0.45, hd + 0.4);
-            roof.position.set(hx, hHeight + 0.42, hz);
-            cityGroup.add(roof);
-
-            solidBoxes.push({ minX: hx - hw / 2, maxX: hx + hw / 2, minZ: hz - hd / 2, maxZ: hz + hd / 2 });
-          }
+          [-w * 0.28, 0, w * 0.28].forEach((wx, idx) => {
+            if (f === 0 && idx === 1) {
+              const door = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.0, 0.3), doorMat);
+              door.position.set(0, 2.0, d / 2 + 0.05);
+              hg.add(door);
+            } else {
+              const wm = (f + idx) % 2 === 0 ? winLitMat : winDarkMat;
+              const winF = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.8, 0.2), wm);
+              winF.position.set(wx, fy + 0.2, d / 2 + 0.05);
+              const winB = winF.clone(); winB.position.z = -d / 2 - 0.05;
+              hg.add(winF, winB);
+            }
+          });
         }
+
+        const topY = 0.5 + floors * fh;
+        if (style === 1) {
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.82, 3.6, 4), rMat);
+          roof.rotation.y = Math.PI / 4;
+          roof.position.y = topY + 1.8; roof.castShadow = true;
+          hg.add(roof);
+        } else {
+          const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.8, d + 0.4), wMat);
+          parapet.position.y = topY + 0.4;
+          hg.add(parapet);
+        }
+
+        cityGroup.add(hg);
+        addSolidBox(x, z, w + 1.2, d + 1.2);
       }
 
-      createAreaWithGalis('कोटा जंक्शन', NODES.kotaJunction.x + 85, NODES.kotaJunction.z - 40, 150, 130, 4, 4, 0x0284c7);
-      createAreaWithGalis('शक्ति नगर', NODES.kotaJunction.x - 80, NODES.kotaJunction.z + 60, 120, 110, 3, 4, 0x10b981);
-      createAreaWithGalis('भीमगंज मंडी', NODES.bhimganjMandi.x + 75, NODES.bhimganjMandi.z, 130, 115, 4, 4, 0xb45309);
-      createAreaWithGalis('कुन्हाड़ी (गलियां)', NODES.kunhari.x - 40, NODES.kunhari.z - 55, 160, 150, 4, 4, 0xd97706);
-      createAreaWithGalis('नयापुरा', NODES.nayapura.x - 95, NODES.nayapura.z, 130, 120, 4, 4, 0x94a3b8);
-      createAreaWithGalis('किशोर सागर जोन', NODES.kishoreSagar.x + 125, NODES.kishoreSagar.z, 110, 110, 3, 3, 0x0ea5e9);
-      createAreaWithGalis('गुमानपुरा', NODES.gumanpura.x + 85, NODES.gumanpura.z, 125, 115, 4, 4, 0x0284c7);
-      createAreaWithGalis('छावनी', NODES.chhawani.x + 75, NODES.chhawani.z - 45, 115, 110, 3, 4, 0x6366f1);
-      createAreaWithGalis('दादाबाड़ी', NODES.dadabari.x - 45, NODES.dadabari.z - 45, 145, 145, 4, 4, 0xd97706);
-      createAreaWithGalis('केशवपुरा', NODES.keshavpura.x - 55, NODES.keshavpura.z + 35, 130, 125, 4, 4, 0x10b981);
-      createAreaWithGalis('तलवंडी', NODES.talwandi.x - 50, NODES.talwandi.z + 30, 140, 135, 4, 4, 0x6366f1);
-      createAreaWithGalis('जवाहर नगर', NODES.jawaharNagar.x - 65, NODES.jawaharNagar.z + 25, 130, 125, 4, 4, 0xf59e0b);
-      createAreaWithGalis('विज्ञान नगर (सेक्टर 1-7)', NODES.vigyanNagar.x + 75, NODES.vigyanNagar.z + 35, 175, 175, 5, 5, 0x10b981);
-      createAreaWithGalis('इंद्र विहार', NODES.indraVihar.x + 85, NODES.indraVihar.z - 25, 130, 125, 4, 4, 0x0ea5e9);
-      createAreaWithGalis('राजीव गांधी नगर', NODES.indraVihar.x + 140, NODES.indraVihar.z - 110, 130, 125, 4, 4, 0x8b5cf6);
-      createAreaWithGalis('महावीर नगर (1-3)', NODES.mahaveerNagar.x - 65, NODES.mahaveerNagar.z + 45, 165, 165, 4, 4, 0xe11d48);
-      createAreaWithGalis('बोरखेड़ा', NODES.borkhera.x + 55, NODES.borkhera.z - 65, 165, 155, 4, 4, 0x8b5cf6);
-      createAreaWithGalis('डीसीएम (DCM) एरिया', 2.8 * KM, 1.8 * KM, 155, 155, 4, 4, 0x64748b);
-      createAreaWithGalis('आरके पुरम', NODES.rkPuram.x + 55, NODES.rkPuram.z, 140, 140, 4, 4, 0xf97316);
-      createAreaWithGalis('गोबरिया बावड़ी', NODES.gobariyaBawdi.x + 75, NODES.gobariyaBawdi.z + 35, 130, 130, 4, 4, 0x06b6d4);
-      createAreaWithGalis('अनंतपुरा', NODES.anantpura.x - 45, NODES.anantpura.z + 75, 165, 160, 4, 4, 0x14b8a6);
-      createAreaWithGalis('लैंडमार्क सिटी', NODES.kunhari.x - 135, NODES.kunhari.z - 135, 145, 140, 4, 4, 0x3b82f6);
-      createAreaWithGalis('रायपुरा', NODES.raipura.x + 65, NODES.raipura.z + 45, 155, 150, 4, 4, 0xa855f7);
-      createAreaWithGalis('कैथून रोड एरिया', NODES.kaithunLink.x + 45, NODES.kaithunLink.z + 75, 145, 140, 4, 4, 0xd97706);
-      createAreaWithGalis('हैंगिंग ब्रिज जोन', NODES.hangingBridge.x + 85, NODES.hangingBridge.z + 75, 145, 140, 4, 4, 0x0284c7);
-
-      function getCarElevation(x, z, prevY) {
-        let bestY = 0.15;
-        for (let i = 0; i < roadSamples.length; i++) {
-          const s = roadSamples[i];
-          const d = Math.hypot(x - s.x, z - s.z);
-          if (d < s.r && Math.abs(prevY - s.y) < 4.5) {
-            if (Math.abs(s.y) > Math.abs(bestY - 0.15)) bestY = s.y + 0.15;
+      ZONES.forEach(z => {
+        for (let bx = z.x + 25; bx < z.x + z.w - 20; bx += 48) {
+          for (let bz = z.y + 25; bz < z.y + z.h - 20; bz += 48) {
+            if (nearRoadOrRiver(bx, bz)) continue;
+            if (Math.hypot(bx - (z.x + z.w / 2), bz - (z.y + z.h / 2)) < 28) continue;
+            const style = Math.abs(bx + bz) % 3;
+            const floors = style === 2 ? 3 : (1 + (Math.abs(bz) % 2));
+            buildRealisticHouse(bx, bz, style, floors);
           }
         }
-        return bestY;
+      });
+
+      for (let i = 0; i < 95; i++) {
+        const tx = 60 + Math.random() * 1050;
+        const tz = 40 + Math.random() * 1180;
+        if (nearRoadOrRiver(tx, tz)) continue;
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.6, 6), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+        trunk.position.set(tx, 1.8, tz);
+        const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 1), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+        leaf.position.set(tx, 4.8, tz); leaf.castShadow = true;
+        cityGroup.add(trunk, leaf);
       }
 
-      const KOTA_TASKS = AREA_LIST.map(a => ({
-        title: `${a.name} pahuncho`,
-        x: a.x,
-        z: a.z
+      const KOTA_TASKS = ZONES.map(z => ({
+        title: `${z.name} pahuncho`,
+        x: z.x + z.w / 2,
+        z: z.y + z.h / 2
       }));
       let currentTaskIdx = 0;
 
       const beacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(14, 14, 48, 20, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+        new THREE.CylinderGeometry(6, 6, 28, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
       );
-      beacon.position.y = 24;
+      beacon.position.y = 14;
       cityGroup.add(beacon);
+      // ================= KOTA CITY MAP END =================
 
       let playerMesh = null;
       const rivals = [];
@@ -1008,25 +1255,24 @@
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
         const lanes = [
-          { x1: NODES.anantpura.x, z1: NODES.anantpura.z, x2: NODES.aerodrome.x, z2: NODES.aerodrome.z },
-          { x1: NODES.aerodrome.x, z1: NODES.aerodrome.z, x2: NODES.nayapura.x, z2: NODES.nayapura.z },
-          { x1: NODES.nayapura.x, z1: NODES.nayapura.z, x2: NODES.kotaJunction.x, z2: NODES.kotaJunction.z },
-          { x1: NODES.aerodrome.x, z1: NODES.aerodrome.z, x2: NODES.borkhera.x, z2: NODES.borkhera.z },
-          { x1: NODES.hangingBridge.x, z1: NODES.hangingBridge.z, x2: NODES.raipura.x, z2: NODES.raipura.z }
+          { x1: 580, z1: 580, x2: 580, z2: 1120 },
+          { x1: 620, z1: 210, x2: 580, z2: 520 },
+          { x1: 280, z1: 580, x2: 730, z2: 640 },
+          { x1: 80, z1: 1170, x2: 970, z2: 1120 },
+          { x1: 745, z1: 350, x2: 1030, z2: 1240 }
         ];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 6; i++) {
           const spec = CARS[(i * 2 + 1) % CARS.length];
-          const m = buildCarMesh(spec);
+          const m = buildCarMesh(spec, false);
           const ln = lanes[i % lanes.length];
-          m.position.set(ln.x1, 0.2, ln.z1);
+          m.position.set(ln.x1, 0.1, ln.z1);
           cityGroup.add(m);
-          rivals.push({ mesh: m, ln, t: Math.random(), dir: i % 2 === 0 ? 1 : -1, speed: 0.03 + Math.random() * 0.025 });
+          rivals.push({ mesh: m, ln, t: Math.random(), dir: i % 2 === 0 ? 1 : -1, speed: 0.04 + Math.random() * 0.03 });
         }
       }
 
       function resolveCollisions() {
-        if (playerMesh.position.y > 3.5) return;
-        const carR = 1.9;
+        const carR = 2.0;
         for (const b of solidBoxes) {
           const cx = Math.max(b.minX, Math.min(playerMesh.position.x, b.maxX));
           const cz = Math.max(b.minZ, Math.min(playerMesh.position.z, b.maxZ));
@@ -1044,7 +1290,7 @@
         for (const r of rivals) {
           const dx = playerMesh.position.x - r.mesh.position.x;
           const dz = playerMesh.position.z - r.mesh.position.z;
-          const minDist = 4.4;
+          const minDist = 4.2;
           const dist = Math.hypot(dx, dz) || 0.01;
           if (dist < minDist) {
             const push = (minDist - dist) * 0.6;
@@ -1177,12 +1423,13 @@
       });
 
       window.startMatchLoading = function() {
+        window.goFullScreen();
         document.getElementById("lobby").style.display = "none";
         const ml = document.getElementById("matchLoad");
         ml.style.display = "flex";
         let p = 0;
         const iv = setInterval(() => {
-          p += 10;
+          p += 5;
           document.getElementById("matchBar").style.width = p + "%";
           document.getElementById("matchTxt").textContent = p + "%";
           if (p >= 100) {
@@ -1190,19 +1437,20 @@
             ml.style.display = "none";
             launchCity();
           }
-        }, 35);
+        }, 45);
       };
 
       function launchCity() {
         gameState = "playing";
         showroomGroup.visible = false;
         cityGroup.visible = true;
+        renderer.shadowMap.enabled = document.getElementById("gfxSelect").value === "high";
 
         if (playerMesh) cityGroup.remove(playerMesh);
-        playerMesh = buildCarMesh(CARS[selectedCarId]);
-        playerMesh.position.set(0, 0.25, 48);
+        playerMesh = buildCarMesh(CARS[selectedCarId], true);
+        playerMesh.position.set(660, 0.1, 900);
         cityGroup.add(playerMesh);
-        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100; onFlyoverLevel = false;
 
         currentTaskIdx = Math.floor(Math.random() * KOTA_TASKS.length);
         updateTaskUI();
@@ -1213,9 +1461,8 @@
 
       function updateTaskUI() {
         const t = KOTA_TASKS[currentTaskIdx];
-        beacon.position.set(t.x, 24, t.z);
-        const distKm = playerMesh ? (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) / KM).toFixed(1) : '0.0';
-        document.getElementById("taskBox").textContent = `TASK: ${t.title} (${distKm} km) • +500 🪙`;
+        beacon.position.set(t.x, 14, t.z);
+        document.getElementById("taskBox").textContent = `TASK: ${t.title} (+500 🪙)`;
       }
 
       window.exitToLobby = function() {
@@ -1227,47 +1474,66 @@
         refreshLobbyCar();
       };
 
+      // ================= 2D MINIMAP START =================
       const mmCtx = document.getElementById("minimap").getContext("2d");
       function drawMinimap() {
-        const S = 156, scale = 0.032, ox = S / 2, oy = S / 2;
+        const S = 156, scale = 0.12;
         mmCtx.fillStyle = "#0b1120";
         mmCtx.fillRect(0, 0, S, S);
 
-        mmCtx.strokeStyle = "rgba(245, 158, 11, 0.45)";
-        mmCtx.lineWidth = 1;
-        mmCtx.beginPath();
-        mmCtx.arc(ox, oy, 2250 * scale, 0, Math.PI * 2);
-        mmCtx.stroke();
+        ZONES.forEach(z => {
+          const zx = z.x * scale + 6;
+          const zy = z.y * scale + 4;
+          const zw = z.w * scale;
+          const zh = z.h * scale;
+
+          mmCtx.fillStyle = z.color;
+          mmCtx.globalAlpha = 0.52;
+          mmCtx.fillRect(zx, zy, zw, zh);
+          mmCtx.globalAlpha = 1;
+
+          mmCtx.fillStyle = "#ffffff";
+          mmCtx.font = "bold 6px sans-serif";
+          mmCtx.textAlign = "center";
+          mmCtx.textBaseline = "middle";
+          mmCtx.fillText(z.name, zx + zw / 2, zy + zh / 2, zw - 2);
+        });
 
         mmCtx.strokeStyle = "#38bdf8";
-        mmCtx.lineWidth = 3.5;
+        mmCtx.lineWidth = 5;
+        mmCtx.lineCap = "round";
         mmCtx.beginPath();
-        riverPoints.forEach((p, idx) => {
-          const mx = ox + p.x * scale, my = oy + p.z * scale;
-          if (idx === 0) mmCtx.moveTo(mx, my); else mmCtx.lineTo(mx, my);
-        });
+        mmCtx.moveTo(RIVER[0][0] * scale + 6, RIVER[0][1] * scale + 4);
+        RIVER.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
         mmCtx.stroke();
 
-        mmCtx.fillStyle = "#0284c7";
-        mmCtx.beginPath();
-        mmCtx.arc(ox + NODES.kishoreSagar.x * scale, oy + NODES.kishoreSagar.z * scale, lakeRadius * scale, 0, Math.PI * 2);
-        mmCtx.fill();
-
-        AREA_LIST.forEach(a => {
-          mmCtx.fillStyle = "rgba(250, 204, 21, 0.32)";
+        ROADS.forEach(rObj => {
+          const pts = rObj.pts;
+          mmCtx.strokeStyle = "#475569";
+          mmCtx.lineWidth = 3;
           mmCtx.beginPath();
-          mmCtx.arc(ox + a.x * scale, oy + a.z * scale, a.r * scale * 0.35, 0, Math.PI * 2);
-          mmCtx.fill();
+          mmCtx.moveTo(pts[0][0] * scale + 6, pts[0][1] * scale + 4);
+          pts.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
+          mmCtx.stroke();
+
+          mmCtx.strokeStyle = "#fbbf24";
+          mmCtx.lineWidth = 0.7;
+          mmCtx.stroke();
+
+          const mid = pts[Math.floor(pts.length / 2)];
+          mmCtx.fillStyle = "#fde047";
+          mmCtx.font = "bold 5px sans-serif";
+          mmCtx.fillText(rObj.name, mid[0] * scale + 6, mid[1] * scale + 4);
         });
 
         const t = KOTA_TASKS[currentTaskIdx];
         mmCtx.fillStyle = "#22c55e";
         mmCtx.beginPath();
-        mmCtx.arc(ox + t.x * scale, oy + t.z * scale, 4.5, 0, Math.PI * 2);
+        mmCtx.arc(t.x * scale + 6, t.z * scale + 4, 4.5, 0, Math.PI * 2);
         mmCtx.fill();
 
-        const px = ox + playerMesh.position.x * scale;
-        const py = oy + playerMesh.position.z * scale;
+        const px = playerMesh.position.x * scale + 6;
+        const py = playerMesh.position.z * scale + 4;
         mmCtx.save();
         mmCtx.translate(px, py);
         mmCtx.rotate(-carYaw);
@@ -1284,6 +1550,7 @@
         mmCtx.stroke();
         mmCtx.restore();
       }
+      // ================= 2D MINIMAP END =================
 
       let lastTime = performance.now();
       function animate(now) {
@@ -1291,7 +1558,7 @@
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
 
-        if (gameState === "lobby" || gameState === "splash") {
+        if (gameState === "lobby") {
           showroomGroup.rotation.y += 0.55 * dt;
           camera.position.set(0, 2.7, 7.2);
           camera.lookAt(0, 0.85, 0);
@@ -1313,7 +1580,7 @@
             carSpeed = Math.min(top, carSpeed + accel * dt);
           } else if (backOn) {
             if (carSpeed > 0.5) carSpeed = Math.max(0, carSpeed - 24 * dt);
-            else carSpeed = Math.max(-16, carSpeed - 12 * dt);
+            else carSpeed = Math.max(-14, carSpeed - 10 * dt);
           } else {
             carSpeed *= Math.pow(0.45, dt);
             if (Math.abs(carSpeed) < 0.2) carSpeed = 0;
@@ -1325,8 +1592,8 @@
 
           playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
           playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
-          playerMesh.position.x = Math.max(-2250, Math.min(2250, playerMesh.position.x));
-          playerMesh.position.z = Math.max(-2250, Math.min(2250, playerMesh.position.z));
+          playerMesh.position.x = Math.max(-200, Math.min(1300, playerMesh.position.x));
+          playerMesh.position.z = Math.max(-200, Math.min(1400, playerMesh.position.z));
 
           resolveCollisions();
 
@@ -1344,13 +1611,13 @@
             playerMesh.userData.flames.forEach(f => { f.visible = nitroActive; });
           }
 
-          const camDist = nitroActive ? 9.4 : 8.0;
+          const camDist = nitroActive ? 8.6 : 7.4;
           camera.position.lerp(new THREE.Vector3(
             playerMesh.position.x + Math.sin(carYaw) * camDist,
-            playerMesh.position.y + 4.0,
+            playerMesh.position.y + 3.6,
             playerMesh.position.z + Math.cos(carYaw) * camDist
-          ), 0.16);
-          camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
+          ), 0.14);
+          camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.1, playerMesh.position.z);
 
           rivals.forEach(r => {
             r.t += r.speed * r.dir * dt;
@@ -1358,24 +1625,21 @@
             if (r.t < 0) { r.t = 0; r.dir = 1; }
             const rx = r.ln.x1 + (r.ln.x2 - r.ln.x1) * r.t;
             const rz = r.ln.z1 + (r.ln.z2 - r.ln.z1) * r.t;
-            r.mesh.position.set(rx, 0.2, rz);
+            r.mesh.position.set(rx, 0.1, rz);
             r.mesh.rotation.y = Math.atan2(-(r.ln.x2 - r.ln.x1) * r.dir, -(r.ln.z2 - r.ln.z1) * r.dir);
           });
 
-          let nearestArea = 'कोटा शहर';
-          let minD = 999999;
-          AREA_LIST.forEach(a => {
-            const d = Math.hypot(playerMesh.position.x - a.x, playerMesh.position.z - a.z);
-            if (d < minD) { minD = d; nearestArea = a.name; }
-          });
-          if (playerMesh.position.y > 3.5) nearestArea += ' (Bridge/Flyover)';
-          else if (playerMesh.position.y < -0.2) nearestArea += ' (Underpass)';
-          document.getElementById("areaTxt").textContent = nearestArea;
+          const hitZone = ZONES.find(z =>
+            playerMesh.position.x >= z.x && playerMesh.position.x <= z.x + z.w &&
+            playerMesh.position.z >= z.y && playerMesh.position.z <= z.y + z.h
+          );
+          let areaLabel = hitZone ? hitZone.name : "Kota Outskirts";
+          if (onFlyoverLevel) areaLabel += " (Flyover Upar)";
+          else if (playerMesh.position.y < -0.5) areaLabel += " (Underpass)";
+          document.getElementById("areaTxt").textContent = areaLabel;
 
           const t = KOTA_TASKS[currentTaskIdx];
-          const distToTask = Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z);
-          document.getElementById("taskBox").textContent = `TASK: ${t.title} (${(distToTask / KM).toFixed(1)} km) • +500 🪙`;
-          if (distToTask < 48) {
+          if (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) < 22) {
             coins += 500;
             saveState();
             showToast("TASK COMPLETE! +500 Coins 🪙");
@@ -1406,16 +1670,16 @@
 
       let sp = 0;
       const spIv = setInterval(() => {
-        sp += 10;
+        sp += 4;
         document.getElementById("splashBar").style.width = sp + "%";
-        document.getElementById("splashTxt").textContent = `Loading Kota 3D Engine... ${sp}%`;
+        document.getElementById("splashTxt").textContent = `Loading Kota Map 3D... ${sp}%`;
         if (sp >= 100) {
           clearInterval(spIv);
           document.getElementById("splash").style.display = "none";
           document.getElementById("lobby").style.display = "block";
           gameState = "lobby";
         }
-      }, 35);
+      }, 50);
     } catch (err) {
       showErr("INIT ERROR: " + err.message);
     }
