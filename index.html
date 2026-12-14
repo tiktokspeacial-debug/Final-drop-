@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Compact Gobariya Circle & Slim Opposite Grass Boxes</title>
+  <title>Kota Turbo 3D - Blue Line Grass Box at Gobariya Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>COMPACT GOBARIYA CIRCLE • SLIM OPPOSITE GRASS BOXES</p>
+      <p>BLUE LINE GRASS BOX • GOBARIYA UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v51.0 (Smaller Gobariya Circle With Full Design + Slim Opposite Grass Boxes)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v52.0 (Grass Box Moved From Red Mark to Blue Line Edge)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Compact Circle • Slim Opposite Grass Boxes • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Blue Line Grass Box • Compact Circle • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Compact Gobariya Circle & Slim Opposite Grass Boxes</b>
-          <span style="color:#94a3b8;">Chota circle apni poori design ke saath aur dono opposite side slim grass boxes!</span>
+          <b>1. Blue Line Grass Box & Compact Circle</b>
+          <span style="color:#94a3b8;">Red mark se hatakar blue line wali jagah par grass box aur compact circle!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // SMALLER GOBARIYA CIRCLE + SLIM OPPOSITE GRASS BOXES (MATCHING IMAGE)
+      // GRASS BOX MOVED FROM RED MARK TO BLUE LINE EDGE (116104.png)[span_4](start_span)[span_4](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -825,29 +825,29 @@
         return fg;
       }
 
-      // Slim rectangular grass box for both opposite sides
-      function buildSideGrassBox(cx, cz, boxW, boxD) {
+      // Grass box placed along the blue line edge at the underpass entry
+      function buildBlueLineGrassBox(cx, cz, boxW, boxD) {
         const boxGrp = new THREE.Group();
         boxGrp.position.set(cx, 0.48, cz);
 
         const rimBase = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        rimBase.scale.set(boxW + 0.5, 0.28, boxD + 0.5);
+        rimBase.scale.set(boxW + 0.6, 0.28, boxD + 0.6);
         rimBase.position.y = 0.14;
         boxGrp.add(rimBase);
 
         const grassBed = new THREE.Mesh(unitBoxGeo, new THREE.MeshLambertMaterial({ color: 0x14532d }));
-        grassBed.scale.set(boxW - 0.25, 0.32, boxD - 0.25);
+        grassBed.scale.set(boxW - 0.3, 0.32, boxD - 0.3);
         grassBed.position.y = 0.16;
         boxGrp.add(grassBed);
 
-        const cols = 3, rows = 7;
+        const cols = 12, rows = 3;
         for (let ix = 0; ix < cols; ix++) {
           for (let iz = 0; iz < rows; iz++) {
-            const lx = ((ix + 0.5) / cols - 0.5) * (boxW - 0.7);
-            const lz = ((iz + 0.5) / rows - 0.5) * (boxD - 0.9);
+            const lx = ((ix + 0.5) / cols - 0.5) * (boxW - 1.0);
+            const lz = ((iz + 0.5) / rows - 0.5) * (boxD - 0.8);
             const bh = 0.75 + ((ix * 7 + iz * 11) % 3) * 0.1;
             const blade = new THREE.Mesh(
-              new THREE.ConeGeometry(0.12, bh, 5),
+              new THREE.ConeGeometry(0.13, bh, 5),
               (ix + iz) % 2 === 0 ? darkGrassBladeA : darkGrassBladeB
             );
             blade.position.set(lx, 0.3 + bh / 2, lz);
@@ -856,8 +856,8 @@
           }
         }
 
-        [[-0.4, -2.5], [0.4, 0], [-0.4, 2.5]].forEach(([fx, fz]) => {
-          boxGrp.add(buildSubtleLowPinkFlower(fx * (boxW * 0.35), 0.32, fz * (boxD * 0.11)));
+        [-6, -2, 2, 6].forEach((fx, idx) => {
+          boxGrp.add(buildSubtleLowPinkFlower(fx, 0.32, (idx % 2 === 0 ? -1 : 1) * (boxD * 0.18)));
         });
 
         return boxGrp;
@@ -917,12 +917,10 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // Slim rectangular grass boxes on both opposite sides (left & right)
-        [-12.8, 12.8].forEach(gx => {
-          cityGroup.add(buildSideGrassBox(gx, midZ, 2.5, 9.2));
-        });
+        // Grass box placed along the blue line edge at the underpass entry
+        cityGroup.add(buildBlueLineGrassBox(0, zEntry - 2, 22.5, 4.4));
 
-        // Compact scaled Gobariya Circle keeping all full design details (borders, dark grass, flowers, lattice & sculpture)
+        // Compact scaled Gobariya Circle keeping all full design details
         const cScale = 0.72;
         const circleGrp = new THREE.Group();
         circleGrp.position.set(0, 0, midZ);
@@ -1027,7 +1025,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (छोटा सर्कल व साइड ग्रास बॉक्स)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (ब्लू लाइन ग्रास बॉक्स व जाली)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
