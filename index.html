@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Aerodrome Monument & Multi-Level Roads</title>
+  <title>Kota Turbo 3D - Aerodrome Blue Overbridge & Red Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>AERODROME MONUMENT • UPPER & LOWER ROADS • MULTI-WAY JUNCTION</p>
+      <p>AERODROME SPLIT OVERBRIDGE & UNDERPASS • GOBARIYA CIRCLE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v22.0 (Photo-Matched Aerodrome Monument + Upper Flyover + Lower Multi-Way Roads)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v23.0 (Aerodrome Blue Vigyan-Chhawani Overbridge + Red Sanjay-Dussehra Underpass)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Aerodrome Spire & Overbridge • Multi-Way Lower Roads • Gobariya Circle & Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Vigyan Nagar–Chhawani Split Bridge • Sanjay Nagar–Dussehra Maidan Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -276,8 +276,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Aerodrome Monument Overbridge & Lower Roads</b>
-          <span style="color:#94a3b8;">Upar overbridge se ya niche multi-way roads se monument circle ke aas-paas drive karein!</span>
+          <b>1. Aerodrome Split Overbridge (Vigyan Nagar → Chhawani)</b>
+          <span style="color:#94a3b8;">Upar se Vigyan Nagar se Chhawani ke liye smooth split overbridge aur niche se Sanjay Nagar–Dussehra Maidan underpass!</span>
         </div>
         <div class="car-card">
           <b>2. Gobariya Bawdi Circle & Deep Underpass</b>
@@ -532,7 +532,8 @@
       }
 
       // =========================================================================
-      // AERODROME MONUMENT + UPPER FLYOVER + LOWER MULTI-WAY ROADS (PHOTO MATCH)
+      // AERODROME SPLIT OVERBRIDGE (BLUE: VIGYAN NAGAR -> CHHAWANI)
+      // + DEEP UNDERPASS (RED: SANJAY NAGAR <-> DUSSEHRA MAIDAN) + GROUND LOOPS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -540,6 +541,7 @@
 
       const solidBoxes = [];
       const continuousRamps = [];
+      const crossRamps = []; // X-axis underpass ramps for Sanjay Nagar <-> Dussehra Maidan
       const AREA_LIST = [];
       const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
@@ -889,73 +891,76 @@
       }
 
       // =========================================================================
-      // PHOTO-MATCHED AERODROME MONUMENT JUNCTION:
-      // - Tall Central Spire Monument + Side Domes + Base Roundabout
-      // - Elevated Flyover / Overbridge Roads Above
-      // - Lower Multi-Way Roads Around & Terraced Green Garden + Background City Blocks
+      // AERODROME CIRCLE (MATCHING MARKED PHOTO):
+      // - BLUE LINE: Elevated Split Overbridge (Vigyan Nagar -> Chhawani) passing cleanly on both sides of Monument
+      // - RED LINE: Smooth Sub-surface Underpass Tunnel (Sanjay Nagar <-> Dussehra Maidan) directly beneath
+      // - Ground-level wide slip roads & clean entry/exit ramps so there is zero blockage!
       // =========================================================================
-      function buildPhotoMatchedAerodromeJunction(cz) {
+      function buildAerodromeBlueBridgeAndRedUnderpass(cz) {
         const peakH = 8.5;
-        const rampLen = 65;
-        const bridgeSpan = 90;
+        const rampLen = 75;
+        const spanLen = 110;
 
-        // 1. Lower multi-way ground road network (matching all lower roads in the photo)
-        const lowerApron = new THREE.Mesh(new THREE.CylinderGeometry(115, 115, 0.25, 36), damarMat);
-        lowerApron.position.set(0, 0.12, cz);
-        cityGroup.add(lowerApron);
+        // 1. Ground-level wide roundabout & slip roads around the monument (so cars can turn freely)
+        const outerLoop = new THREE.Mesh(
+          new THREE.RingGeometry(24, 68, 40),
+          new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
+        );
+        outerLoop.rotation.x = -Math.PI / 2;
+        outerLoop.position.set(0, 0.22, cz);
+        cityGroup.add(outerLoop);
 
-        // North-South lower road
-        addRoadCut(0, cz + 180, 0, cz - 180, 36, "");
-        // East-West lower roads (Sanjay Nagar & Dussehra Maidan / Gumanpura side)
-        addRoadCut(-420, cz + 35, 420, cz - 35, 34, "संजय नगर & दशहरा मैदान मार्ग");
-        addRoadCut(-360, cz - 75, 360, cz + 75, 30, "");
+        // Ground connectors from North/South & East/West surface roads
+        addRoadCut(-55, cz + 150, -55, cz - 150, 26, "");
+        addRoadCut(55, cz + 150, 55, cz - 150, 26, "");
 
-        // 2. Elevated Overbridge / Flyover Decks (upper roads visible on left & right of monument in photo)
-        [-28, 28].forEach(bx => {
+        // 2. BLUE LINE: Split Elevated Overbridge (Vigyan Nagar -> Chhawani) passing smoothly around Monument
+        [-32, 32].forEach((bx, idx) => {
           const deck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-          deck.scale.set(22, 0.8, bridgeSpan);
+          deck.scale.set(22, 0.8, spanLen);
           deck.position.set(bx, peakH, cz);
           cityGroup.add(deck);
 
-          // Side railings on upper bridge
-          [-10.5, 10.5].forEach(rx => {
-            const rail = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            rail.scale.set(0.8, 1.3, bridgeSpan);
+          // Blue highlight curb on bridge edges (matching user's blue line)
+          const blueStripe = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          [-10.6, 10.6].forEach(rx => {
+            const rail = new THREE.Mesh(unitBoxGeo, blueStripe);
+            rail.scale.set(0.85, 1.35, spanLen);
             rail.position.set(bx + rx, peakH + 0.9, cz);
             cityGroup.add(rail);
           });
 
-          // Entry & exit sloped ramps for the upper bridge
           const slopeAng = Math.atan2(peakH, rampLen);
           const rampHyp = Math.hypot(rampLen, peakH);
 
+          // South Entry Ramp (from Vigyan Nagar)
           const rSouth = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
           rSouth.scale.set(22, 0.75, rampHyp);
-          rSouth.position.set(bx, peakH / 2, cz + bridgeSpan / 2 + rampLen / 2);
+          rSouth.position.set(bx, peakH / 2, cz + spanLen / 2 + rampLen / 2);
           rSouth.rotation.x = slopeAng;
           cityGroup.add(rSouth);
 
+          // North Exit Ramp (toward Chhawani)
           const rNorth = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
           rNorth.scale.set(22, 0.75, rampHyp);
-          rNorth.position.set(bx, peakH / 2, cz - bridgeSpan / 2 - rampLen / 2);
+          rNorth.position.set(bx, peakH / 2, cz - spanLen / 2 - rampLen / 2);
           rNorth.rotation.x = -slopeAng;
           cityGroup.add(rNorth);
 
-          // Supporting pillars
-          for (let dz = -30; dz <= 30; dz += 30) {
+          for (let dz = -35; dz <= 35; dz += 35) {
             const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, peakH, 10), pillarMat);
             pier.position.set(bx, peakH / 2, cz + dz);
             cityGroup.add(pier);
           }
 
-          // Register smooth drivable elevation along upper bridge
-          const zMax = cz + bridgeSpan / 2 + rampLen;
-          const zMin = cz - bridgeSpan / 2 - rampLen;
+          // Smooth drivable elevation for Vigyan Nagar <-> Chhawani overbridge
+          const zMax = cz + spanLen / 2 + rampLen;
+          const zMin = cz - spanLen / 2 - rampLen;
           continuousRamps.push({
             cx: bx,
             zMin,
             zMax,
-            halfW: 12,
+            halfW: 12.5,
             getY: (z) => {
               const dS = zMax - z;
               if (dS >= 0 && dS <= rampLen) return (dS / rampLen) * peakH + 0.35;
@@ -963,36 +968,97 @@
               if (dN >= 0 && dN <= rampLen) return (dN / rampLen) * peakH + 0.35;
               return peakH + 0.35;
             },
-            tag: " (Aerodrome Upper Overbridge)"
+            tag: " (Aerodrome Overbridge: Vigyan Nagar ↔ Chhawani)"
           });
         });
 
-        // 3. Central Monument Spire + Side Domes + Base Roundabout (matching center tower in photo)
-        const basePedestal = new THREE.Mesh(
-          new THREE.CylinderGeometry(16, 18, 3.5, 24),
-          sandstoneMat
-        );
+        // 3. RED LINE: Smooth Sub-Surface Underpass (Sanjay Nagar (-X) <-> Dussehra Maidan (+X))
+        const uDepth = -7.8;
+        const uFlatHalf = 110;
+        const uRampLen = 95;
+        const uW = 28;
+        const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
+        const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
+
+        // Flat underpass floor beneath the monument
+        const uFloor = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        uFloor.scale.set(uFlatHalf * 2, 0.5, uW);
+        uFloor.position.set(0, uDepth, cz);
+        cityGroup.add(uFloor);
+
+        // West Ramp (from Sanjay Nagar -X down into tunnel)
+        const wRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        wRamp.scale.set(uRampHyp, 0.5, uW);
+        wRamp.position.set(-(uFlatHalf + uRampLen / 2), uDepth / 2, cz);
+        wRamp.rotation.z = -uSlopeAng;
+        cityGroup.add(wRamp);
+
+        // East Ramp (from Dussehra Maidan +X down into tunnel)
+        const eRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        eRamp.scale.set(uRampHyp, 0.5, uW);
+        eRamp.position.set(uFlatHalf + uRampLen / 2, uDepth / 2, cz);
+        eRamp.rotation.z = uSlopeAng;
+        cityGroup.add(eRamp);
+
+        // Red-accented tunnel walls & overhead lights so underpass looks unmistakable
+        const redStripeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        [-uW / 2 - 0.5, uW / 2 + 0.5].forEach(wz => {
+          const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
+          wall.scale.set(uFlatHalf * 2 + uRampLen * 1.4, 7.6, 1.1);
+          wall.position.set(0, uDepth + 3.6, cz + wz);
+          cityGroup.add(wall);
+
+          const rLine = new THREE.Mesh(unitBoxGeo, redStripeMat);
+          rLine.scale.set(uFlatHalf * 2, 0.7, 1.25);
+          rLine.position.set(0, uDepth + 2.8, cz + wz);
+          cityGroup.add(rLine);
+        });
+
+        for (let tx = -95; tx <= 95; tx += 38) {
+          const arch = new THREE.Mesh(unitBoxGeo, creamWallMat);
+          arch.scale.set(4, 1.2, uW + 1.5);
+          arch.position.set(tx, uDepth + 7.2, cz);
+          cityGroup.add(arch);
+
+          const lamp = new THREE.Mesh(unitBoxGeo, warmLampMat);
+          lamp.scale.set(2.2, 0.4, 9);
+          lamp.position.set(tx, uDepth + 6.4, cz);
+          cityGroup.add(lamp);
+        }
+
+        // Register smooth X-axis ramp for Sanjay Nagar <-> Dussehra Maidan underpass
+        crossRamps.push({
+          cz,
+          xMin: -(uFlatHalf + uRampLen),
+          xMax: uFlatHalf + uRampLen,
+          halfD: uW * 0.65,
+          getY: (x) => {
+            const absX = Math.abs(x);
+            if (absX <= uFlatHalf) return uDepth + 0.3;
+            const dOut = (uFlatHalf + uRampLen) - absX;
+            if (dOut >= 0 && dOut <= uRampLen) return (1 - dOut / uRampLen) * uDepth + 0.3;
+            return 0.3;
+          },
+          tag: " (Aerodrome Underpass: Sanjay Nagar ↔ Dussehra Maidan)"
+        });
+
+        // Surface continuation roads to Sanjay Nagar (-X) & Dussehra Maidan (+X)
+        addRoadCut(-(uFlatHalf + uRampLen - 2), cz, -620, cz, 34, "संजय नगर मार्ग (Left)");
+        addRoadCut(uFlatHalf + uRampLen - 2, cz, 620, cz, 34, "दशहरा मैदान मार्ग (Right)");
+
+        // 4. Central Aerodrome Spire Monument (between the split bridges & above the underpass)
+        const basePedestal = new THREE.Mesh(new THREE.CylinderGeometry(15, 17, 3.5, 24), sandstoneMat);
         basePedestal.position.set(0, 1.75, cz);
         cityGroup.add(basePedestal);
-        solidBoxes.push({ minX: -16, maxX: 16, minZ: cz - 16, maxZ: cz + 16 });
+        solidBoxes.push({ minX: -15, maxX: 15, minZ: cz - 15, maxZ: cz + 15 });
 
-        // Main tall spire tower
-        const mainSpire = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.2, 5.5, 38, 16),
-          sandstoneMat
-        );
+        const mainSpire = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 5.2, 38, 16), sandstoneMat);
         mainSpire.position.set(0, 20.5, cz);
-        cityGroup.add(mainSpire);
-
-        const spireFinial = new THREE.Mesh(
-          new THREE.ConeGeometry(2.6, 8, 16),
-          railYellowMat
-        );
+        const spireFinial = new THREE.Mesh(new THREE.ConeGeometry(2.6, 8, 16), railYellowMat);
         spireFinial.position.set(0, 43.5, cz);
-        cityGroup.add(spireFinial);
+        cityGroup.add(mainSpire, spireFinial);
 
-        // Two flanking mini-towers / domes like in the photo
-        [-7.5, 7.5].forEach(mx => {
+        [-7.2, 7.2].forEach(mx => {
           const miniTower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.8, 18, 12), sandstoneMat);
           miniTower.position.set(mx, 10.5, cz + 2);
           const dome = new THREE.Mesh(new THREE.SphereGeometry(2.0, 12, 8), creamWallMat);
@@ -1000,29 +1066,22 @@
           cityGroup.add(miniTower, dome);
         });
 
-        // 4. Terraced Green Garden Slope & Background Buildings (matching photo right/back)
-        const terraceGroup = new THREE.Group();
+        // 5. Terraced Green Garden & Surrounding Buildings
         for (let t = 0; t < 5; t++) {
           const step = new THREE.Mesh(unitBoxGeo, t % 2 === 0 ? greenGrassMat : bushGreenMat);
           step.scale.set(42 - t * 4, 1.4, 12);
-          step.position.set(68, 0.7 + t * 1.1, cz + 18 - t * 6);
-          terraceGroup.add(step);
-        }
-        cityGroup.add(terraceGroup);
-
-        for (let b = -3; b <= 3; b++) {
-          const bh = 14 + ((Math.abs(b) % 3) * 6);
-          const bld = new THREE.Mesh(unitBoxGeo, b % 2 === 0 ? bldgMatA : bldgMatB);
-          bld.scale.set(34, bh, 26);
-          bld.position.set(b * 44, bh / 2, cz - 135);
-          cityGroup.add(bld);
-          solidBoxes.push({ minX: b * 44 - 17, maxX: b * 44 + 17, minZ: cz - 148, maxZ: cz - 122 });
+          step.position.set(78, 0.7 + t * 1.1, cz + 38 - t * 6);
+          cityGroup.add(step);
         }
 
-        const lbl = makeSpriteLabel("एरोड्रम मॉन्यूमेंट & मल्टी-लेवल जंक्शन", "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.position.set(0, 50, cz);
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (ऊपर: वि.नगर-छावनी | नीचे: संजय नगर-दशहरा मैदान)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.scale.set(72, 11.5, 1);
+        lbl.position.set(0, 51, cz);
         cityGroup.add(lbl);
-        AREA_LIST.push({ name: "एरोड्रम जंक्शन", x: 0, z: cz });
+
+        AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
+        AREA_LIST.push({ name: "संजय नगर", x: -580, z: cz });
+        AREA_LIST.push({ name: "दशहरा मैदान", x: 580, z: cz });
       }
 
       // Small Circle helper
@@ -1061,8 +1120,8 @@
       buildForwardBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      // 6. Photo-Matched Aerodrome Monument + Upper Flyover + Lower Multi-Way Roads
-      buildPhotoMatchedAerodromeJunction(Z_AERODROME_CENTER);
+      // 6. Photo-Matched Aerodrome Circle (Blue Vigyan-Chhawani Overbridge + Red Sanjay-Dussehra Underpass)
+      buildAerodromeBlueBridgeAndRedUnderpass(Z_AERODROME_CENTER);
 
       // 7. Chhawani Pulia (10s)
       buildForwardBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (10s)");
@@ -1083,11 +1142,11 @@
           strip.position.set(x, -4.8, kz + 11.5);
           cityGroup.add(strip);
         }
-        continuousRamps.push({
-          cx: 0,
-          zMin: kz - 16,
-          zMax: kz + 16,
-          halfW: 170,
+        crossRamps.push({
+          cz: kz,
+          xMin: -170,
+          xMax: 170,
+          halfD: 16,
           getY: () => -6.9,
           tag: " (कोटड़ी क्रॉसिंग अंडरपास)"
         });
@@ -1138,6 +1197,7 @@
 
       const colMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
       for (let bz = Z_JUNCTION + 160; bz <= Z_GATE - 160; bz += 260) {
+        if (Math.abs(bz - Z_AERODROME_CENTER) < 220) continue;
         [-115, 115].forEach(bx => {
           const h = 8 + ((Math.abs(bz + bx) % 3) * 3);
           const b = new THREE.Mesh(unitBoxGeo, colMat);
@@ -1156,6 +1216,12 @@
           const r = continuousRamps[i];
           if (Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
             return { y: r.getY(z), tag: r.tag };
+          }
+        }
+        for (let i = 0; i < crossRamps.length; i++) {
+          const cr = crossRamps[i];
+          if (Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax) {
+            return { y: cr.getY(x), tag: cr.tag };
           }
         }
         return { y: 0.3, tag: "" };
