@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Wide Roads, Asphalt Overbridges & Smooth Chouraha</title>
+  <title>Kota Turbo 3D - Kota City Corridor Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>EXTRA WIDE ROADS • ASPHALT OVERBRIDGES • SMOOTH CHOURAHA</p>
+      <p>ANANTPURA (0.0 KM) → KOTA JUNCTION (12.5 KM)</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
-    <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v10.0 (Extra Wide Roads + Damar Overbridges + Smooth Chouraha)</div>
+    <div class="load-txt" id="splashTxt">Loading Kota Corridor 3D... 0%</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v11.0 (KOTA_CORRIDOR_DATA 3D Integrated)</div>
   </div>
 
   <div id="matchLoad">
-    <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CITY MAP...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Wide Damar Highways • Asphalt Overbridges • Smooth Chouraha Circles</p>
+    <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Flyovers • Underpasses • Circles • Vigyan Nagar Hub • Kishore Sagar</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -276,12 +276,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Anantpura to Kota Junction (~14 KM Corridor)</b>
-          <span style="color:#94a3b8;">Chauda damar road, asphalt overbridges aur smooth chouraha circles par race karein!</span>
+          <b>1. Anantpura to Kota Junction (12.5 KM Corridor)</b>
+          <span style="color:#94a3b8;">Vigyan Nagar Flyover, Aerodrome Underpass, KST aur JDB Circle cross karein!</span>
         </div>
         <div class="car-card">
-          <b>2. Live Distance Navigation Tasks</b>
-          <span style="color:#94a3b8;">HUD par live KM distance dekhte hue target area tak pahunchein (+500 Coins)</span>
+          <b>2. Corridor Node Tasks</b>
+          <span style="color:#94a3b8;">Har node aur zone checkpoint par pahunchkar +500 Coins kamayein!</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -309,7 +309,7 @@
   <div id="gameHud">
     <button id="exitBtn" onclick="exitToLobby()">◀ LOBBY</button>
     <div id="taskBox">TASK: Loading...</div>
-    <div id="areaBox">Area: <b id="areaTxt">Aerodrome Circle</b></div>
+    <div id="areaBox">Area: <b id="areaTxt">Anantpura Gate</b></div>
     <div id="speedBox"><span id="speedNum">0</span> KM/H | 🪙 <span id="hudCoins">0</span></div>
     <div id="nitroBarWrap"><div id="nitroBarFill"></div></div>
     <canvas id="minimap" width="156" height="156"></canvas>
@@ -423,7 +423,7 @@
       const vp = getViewportSize();
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x7ec8e3);
-      scene.fog = new THREE.FogExp2(0x7ec8e3, 0.00035);
+      scene.fog = new THREE.FogExp2(0x7ec8e3, 0.00045);
 
       const camera = new THREE.PerspectiveCamera(58, vp.w / vp.h, 0.3, 4500);
       camera.position.set(0, 3, 8);
@@ -440,7 +440,7 @@
       scene.add(hemi);
 
       const sun = new THREE.DirectionalLight(0xfff5d6, 1.1);
-      sun.position.set(300, 500, 250);
+      sun.position.set(200, 400, 200);
       scene.add(sun);
 
       // 2. Car Builder
@@ -533,469 +533,391 @@
         showroomGroup.add(lobbyCarMesh);
       }
 
-      // 4. Real-Scale Kota City 3D World (Extra Wide Damar Roads + Asphalt Overbridges + Smooth Chouraha)
-      const KM = 240;
+      // =========================================================================
+      // REPLACED MAP SECTION: KOTA_CORRIDOR_DATA (0.0 KM TO 12.5 KM) IN 3D
+      // =========================================================================
+      const SCALE_UNITS_PER_KM = 160;
+      const TOTAL_KM = 12.5;
+      const ROAD_CENTER_X = 0;
+
+      // 0.0 km (Anantpura) is at +Z, 12.5 km (Kota Junction) is at -Z (North)
+      function kmToZ(km) {
+        return (TOTAL_KM * 0.5 - km) * SCALE_UNITS_PER_KM;
+      }
+
+      const KOTA_CORRIDOR_DATA = {
+        meta: {
+          origin: "Anantpura Gate",
+          destination: "Kota Junction Railway Station",
+          totalDistanceKm: 12.5,
+          roadWidthMeters: 45
+        },
+        nodes: [
+          {
+            id: "anantpura",
+            km: 0.0,
+            name: "ANANTPURA GATE & CIRCLE",
+            hiName: "अनंतपुरा गेट / सर्कल (0.0 KM)",
+            type: "circle",
+            radius: 18,
+            leftColonies: ["Deoli Arab", "Govind Nagar", "Anantpura Scheme"],
+            rightColonies: ["Swami Vivekanand Nagar", "Bhamashah Mandi Link"],
+            hasCrossRoad: true
+          },
+          {
+            id: "gobariya_bawdi",
+            km: 1.8,
+            name: "GOBARIYA BAWDI CIRCLE & UNDERPASS",
+            hiName: "गोबरिया बावड़ी सर्कल व अंडरपास (1.8 KM)",
+            type: "circle_underpass",
+            radius: 18,
+            leftColonies: ["Indira Gandhi Nagar", "Mahaveer Nagar 1st & 2nd"],
+            rightColonies: ["IL Township", "Indraprastha Industrial Area"],
+            hasCrossRoad: true
+          },
+          {
+            id: "aerodrome",
+            km: 5.5,
+            name: "AERODROME CIRCLE & UNDERPASS",
+            hiName: "ऐरोड्रम सर्कल और अंडरपास (5.5 KM)",
+            type: "circle_underpass",
+            radius: 22,
+            leftColonies: ["Dadabari Road", "Shastri Nagar"],
+            rightColonies: ["Vallabh Nagar", "Gumanpura Link"],
+            hasCrossRoad: true,
+            landmark: true
+          },
+          {
+            id: "chawani",
+            km: 6.8,
+            name: "CHAWANI CIRCLE & FLYOVER",
+            hiName: "छावनी सर्कल और फ्लाईओवर (6.8 KM)",
+            type: "circle_flyover",
+            radius: 17,
+            leftColonies: ["Civil Lines Link", "Ghantaghar Route"],
+            rightColonies: ["Gumanpura Market", "New Colony"],
+            hasCrossRoad: true
+          },
+          {
+            id: "kotri",
+            km: 7.6,
+            name: "KOTRI CHAURAHA / CIRCLE",
+            hiName: "कोटड़ी चौराहा (7.6 KM)",
+            type: "circle",
+            radius: 16,
+            leftColonies: ["Kotri Residential", "Dadabari Connection"],
+            rightColonies: ["Bajaj Khana", "Gumanpura Interior"],
+            hasCrossRoad: true
+          },
+          {
+            id: "kst",
+            km: 8.5,
+            name: "KST (KISHORE SAGAR TALAB) CIRCLE",
+            hiName: "केएसटी - किशोर सागर तालाब चौराहा (8.5 KM)",
+            type: "circle",
+            radius: 16,
+            leftColonies: ["CAD Colony", "Seven Wonders Park Link"],
+            rightColonies: ["Ramchandra Pura", "Chhotu Circle"],
+            hasCrossRoad: true
+          },
+          {
+            id: "jdb",
+            km: 9.5,
+            name: "JDB COLLEGE CIRCLE",
+            hiName: "जेडीबी कॉलेज सर्कल (9.5 KM)",
+            type: "circle",
+            radius: 17,
+            leftColonies: ["Nayapura", "Collectorate", "Chambal River Link"],
+            rightColonies: ["JDB Girls College Campus", "Rampura Link"],
+            hasCrossRoad: true
+          },
+          {
+            id: "station_overbridge",
+            km: 10.8,
+            name: "STATION ROAD OVERBRIDGE & CIRCLE",
+            hiName: "स्टेशन रोड रेलवे ओवरब्रिज व सर्कल (10.8 KM)",
+            type: "circle_overbridge",
+            radius: 17,
+            leftColonies: ["New Railway Colony", "Railway Workshop"],
+            rightColonies: ["Bhimganj Mandi", "Station Market", "Mala Road"],
+            hasCrossRoad: true,
+            hasRailway: true
+          },
+          {
+            id: "kota_junction",
+            km: 12.5,
+            name: "KOTA JUNCTION RAILWAY STATION",
+            hiName: "कोटा जंक्शन रेलवे स्टेशन (12.5 KM)",
+            type: "terminal",
+            radius: 22,
+            leftColonies: ["Platform 1 & 2 Entry", "Junction Yards"],
+            rightColonies: ["Station Plaza", "Circular Drop-off Loop"],
+            hasCrossRoad: false,
+            hasRailway: true
+          }
+        ],
+        structures: [
+          { id: "anantpura_flyover", type: "flyover", startKm: 0.2, endKm: 0.8, label: "अनंतपुरा फ्लाईओवर" },
+          { id: "gobariya_underpass", type: "underpass", startKm: 1.5, endKm: 2.1, label: "गोबरिया बावड़ी अंडरपास" },
+          { id: "flyover_1", type: "flyover", startKm: 2.3, endKm: 2.9, label: "फ्लाईओवर 1: गोबरिया बावड़ी - सिटी मॉल" },
+          { id: "flyover_2", type: "flyover", startKm: 3.1, endKm: 3.7, label: "फ्लाईओवर 2: सिटी मॉल - राजीव गांधी नगर" },
+          { id: "vigyan_nagar_mega_flyover", type: "flyover", startKm: 3.9, endKm: 5.1, widthMultiplier: 1.25, label: "विशाल विज्ञान नगर फ्लाईओवर" },
+          { id: "aerodrome_underpass", type: "underpass", startKm: 5.2, endKm: 5.8, label: "ऐरोड्रम अंडरपास" },
+          { id: "chawani_flyover", type: "flyover", startKm: 6.5, endKm: 7.1, label: "छावनी फ्लाईओवर" },
+          { id: "station_rob", type: "overbridge", startKm: 10.5, endKm: 11.1, label: "स्टेशन रोड रेलवे ओवरब्रिज" }
+        ],
+        zones: [
+          {
+            id: "vigyan_nagar_hub",
+            side: "left",
+            startKm: 3.85,
+            endKm: 5.15,
+            width: 140,
+            color: 0xc084fc,
+            title: "VIGYAN NAGAR FULL AREA",
+            subTitle: "विज्ञान नगर पूरा क्षेत्र"
+          },
+          {
+            id: "talwandi_zone",
+            side: "right",
+            startKm: 3.85,
+            endKm: 5.15,
+            width: 120,
+            color: 0xfacc15,
+            title: "TALWANDI & COACHING HUB",
+            subTitle: "तलवंडी व विज्ञान नगर मार्केट"
+          },
+          {
+            id: "kishore_sagar_lake",
+            side: "left",
+            startKm: 8.2,
+            endKm: 9.1,
+            width: 95,
+            color: 0x0284c7,
+            title: "KISHORE SAGAR TALAB (KST)",
+            subTitle: "किशोर सागर तालाब"
+          }
+        ]
+      };
+
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
       scene.add(cityGroup);
 
       const solidBoxes = [];
       const roadSamples = [];
-      const noBuildZones = [];
+      const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
-      const NODES = {
-        aerodrome:     { x: 0.0 * KM,  z: 0.0 * KM },
-        chhawani:      { x: 1.1 * KM,  z: -0.4 * KM },
-        gumanpura:     { x: 0.8 * KM,  z: -1.7 * KM },
-        kishoreSagar:  { x: -0.6 * KM, z: -2.6 * KM },
-        nayapura:      { x: -0.9 * KM, z: -3.9 * KM },
-        bhimganjMandi: { x: 0.8 * KM,  z: -5.4 * KM },
-        kotaJunction:  { x: 1.9 * KM,  z: -6.8 * KM },
-        kunhari:       { x: -3.4 * KM, z: -4.8 * KM },
-        barrage:       { x: -2.4 * KM, z: -4.2 * KM },
-        dadabari:      { x: -2.2 * KM, z: -0.5 * KM },
-        keshavpura:    { x: -2.1 * KM, z: 1.1 * KM },
-        talwandi:      { x: -1.2 * KM, z: 2.1 * KM },
-        jawaharNagar:  { x: -0.9 * KM, z: 3.1 * KM },
-        vigyanNagar:   { x: 0.9 * KM,  z: 1.6 * KM },
-        indraVihar:    { x: 1.7 * KM,  z: 0.8 * KM },
-        gobariyaBawdi: { x: -0.2 * KM, z: 3.2 * KM },
-        mahaveerNagar: { x: -1.6 * KM, z: 4.1 * KM },
-        rkPuram:       { x: 1.1 * KM,  z: 4.6 * KM },
-        anantpura:     { x: -0.6 * KM, z: 5.7 * KM },
-        borkhera:      { x: 4.8 * KM,  z: -0.8 * KM },
-        raipura:       { x: 4.5 * KM,  z: 3.6 * KM },
-        kaithunLink:   { x: 2.2 * KM,  z: 6.4 * KM },
-        hangingBridge: { x: -5.8 * KM, z: 6.2 * KM }
-      };
+      function makeSpriteLabel(text, bg = "rgba(15,23,42,0.88)", fg = "#fde047") {
+        const c = document.createElement("canvas");
+        c.width = 420; c.height = 76;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(6, 6, 408, 64);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(6, 6, 408, 64);
+        ctx.fillStyle = fg;
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 210, 38);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
+        sp.scale.set(42, 7.6, 1);
+        return sp;
+      }
 
-      // Ground
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(4800, 4800),
+      // Ground Terrain
+      const corridorLen = TOTAL_KM * SCALE_UNITS_PER_KM + 400;
+      const groundMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1400, corridorLen + 600),
         new THREE.MeshBasicMaterial({ color: 0x4b5e43 })
       );
-      ground.rotation.x = -Math.PI / 2;
-      cityGroup.add(ground);
+      groundMesh.rotation.x = -Math.PI / 2;
+      cityGroup.add(groundMesh);
 
-      // Chambal River
-      const waterMat = new THREE.MeshBasicMaterial({ color: 0x1d70b8 });
-      const riverPoints = [
-        new THREE.Vector3(-4.2 * KM, 0.12, -8.5 * KM),
-        new THREE.Vector3(-3.0 * KM, 0.12, -5.8 * KM),
-        new THREE.Vector3(-2.4 * KM, 0.12, -4.2 * KM),
-        new THREE.Vector3(-3.3 * KM, 0.12, -1.0 * KM),
-        new THREE.Vector3(-4.5 * KM, 0.12, 3.0 * KM),
-        new THREE.Vector3(-5.8 * KM, 0.12, 6.2 * KM),
-        new THREE.Vector3(-7.0 * KM, 0.12, 9.0 * KM)
-      ];
-      const riverCurve = new THREE.CatmullRomCurve3(riverPoints);
-      const riverSegGeo = new THREE.BoxGeometry(95, 0.3, 38);
-      for (let i = 0; i <= 110; i++) {
-        const t = i / 110;
-        const p = riverCurve.getPointAt(t);
-        const tan = riverCurve.getTangentAt(t);
-        const seg = new THREE.Mesh(riverSegGeo, waterMat);
-        seg.position.copy(p);
-        seg.rotation.y = Math.atan2(tan.x, tan.z);
-        cityGroup.add(seg);
-        noBuildZones.push({ x: p.x, z: p.z, r: 75 });
+      // Main 4-Lane Damar Corridor + Service Roads (0.0 km to 12.5 km)
+      const zStart = kmToZ(0);
+      const zEnd = kmToZ(TOTAL_KM);
+      const mainLen = Math.abs(zStart - zEnd);
+      const mainMidZ = (zStart + zEnd) / 2;
+
+      const serviceRoad = new THREE.Mesh(unitBoxGeo, new THREE.MeshBasicMaterial({ color: 0x64748b }));
+      serviceRoad.scale.set(44, 0.2, mainLen);
+      serviceRoad.position.set(ROAD_CENTER_X, 0.1, mainMidZ);
+      cityGroup.add(serviceRoad);
+
+      const mainAsphalt = new THREE.Mesh(unitBoxGeo, new THREE.MeshBasicMaterial({ color: 0x1e293b }));
+      mainAsphalt.scale.set(28, 0.35, mainLen);
+      mainAsphalt.position.set(ROAD_CENTER_X, 0.18, mainMidZ);
+      cityGroup.add(mainAsphalt);
+
+      const dividerMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      for (let z = zEnd; z <= zStart; z += 18) {
+        const dash = new THREE.Mesh(unitBoxGeo, dividerMat);
+        dash.scale.set(0.6, 0.42, 9);
+        dash.position.set(ROAD_CENTER_X, 0.2, z);
+        cityGroup.add(dash);
+        roadSamples.push({ x: ROAD_CENTER_X, y: 0.2, z, r: 16 });
       }
 
-      // Kota Barrage Bridge (Damar Surface)
-      (function buildBarrageBridge() {
-        const bx = NODES.barrage.x, bz = NODES.barrage.z, bAng = 1.05;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(34, 2.2, 136), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-        deck.position.set(bx, 1.8, bz);
-        deck.rotation.y = bAng;
-        cityGroup.add(deck);
-        for (let s = -68; s <= 68; s += 5) {
-          const sx = bx + Math.sin(bAng) * s, sz = bz + Math.cos(bAng) * s;
-          roadSamples.push({ x: sx, y: 1.8, z: sz, r: 18 });
-          noBuildZones.push({ x: sx, z: sz, r: 34 });
-        }
-      })();
+      // Zones (Vigyan Nagar Hub, Talwandi Zone, Kishore Sagar Lake)
+      const AREA_LIST = [];
+      KOTA_CORRIDOR_DATA.zones.forEach(zone => {
+        const zTop = kmToZ(zone.endKm);
+        const zBottom = kmToZ(zone.startKm);
+        const zLen = Math.abs(zBottom - zTop);
+        const zMid = (zTop + zBottom) / 2;
+        const xOff = zone.side === "left" ? ROAD_CENTER_X - 24 - zone.width / 2 : ROAD_CENTER_X + 24 + zone.width / 2;
 
-      // Chambal Hanging Bridge (Damar Surface + Pylons)
-      (function buildHangingBridge() {
-        const hx = NODES.hangingBridge.x, hz = NODES.hangingBridge.z, hAng = 1.15;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(36, 1.6, 184), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-        deck.position.set(hx, 8.5, hz);
-        deck.rotation.y = hAng;
-        cityGroup.add(deck);
+        const pad = new THREE.Mesh(unitBoxGeo, new THREE.MeshBasicMaterial({ color: zone.color }));
+        pad.scale.set(zone.width, 0.25, zLen);
+        pad.position.set(xOff, 0.12, zMid);
+        cityGroup.add(pad);
 
-        const towerMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-        const pylonGeo = new THREE.BoxGeometry(2.6, 38, 2.6);
-        [-48, 48].forEach(zOff => {
-          [-16.5, 16.5].forEach(xOff => {
-            const tx = hx + Math.cos(hAng) * xOff + Math.sin(hAng) * zOff;
-            const tz = hz - Math.sin(hAng) * xOff + Math.cos(hAng) * zOff;
-            const pylon = new THREE.Mesh(pylonGeo, towerMat);
-            pylon.position.set(tx, 25, tz);
-            cityGroup.add(pylon);
-          });
-        });
+        const lbl = makeSpriteLabel(zone.title, "rgba(15,23,42,0.9)", "#ffffff");
+        lbl.position.set(xOff, 14, zMid);
+        cityGroup.add(lbl);
 
-        for (let s = -92; s <= 92; s += 5) {
-          const sx = hx + Math.sin(hAng) * s, sz = hz + Math.cos(hAng) * s;
-          roadSamples.push({ x: sx, y: 8.5, z: sz, r: 19 });
-          noBuildZones.push({ x: sx, z: sz, r: 38 });
-        }
-      })();
+        AREA_LIST.push({ name: zone.title, x: xOff, z: zMid });
 
-      // Kishore Sagar Lake + Red/Yellow Wall
-      const lakeRadius = 72;
-      const lake = new THREE.Mesh(new THREE.CylinderGeometry(lakeRadius, lakeRadius, 0.35, 36), waterMat);
-      lake.position.set(NODES.kishoreSagar.x, 0.2, NODES.kishoreSagar.z);
-      cityGroup.add(lake);
-      noBuildZones.push({ x: NODES.kishoreSagar.x, z: NODES.kishoreSagar.z, r: lakeRadius + 38 });
-
-      const wallGeo = new THREE.BoxGeometry(1.5, 1.8, 12.2);
-      const redWallMat = new THREE.MeshBasicMaterial({ color: 0xb8432e });
-      const yelWallMat = new THREE.MeshBasicMaterial({ color: 0xd99b26 });
-      for (let k = 0; k < 36; k++) {
-        const ang = (k / 36) * Math.PI * 2;
-        const wall = new THREE.Mesh(wallGeo, k < 18 ? redWallMat : yelWallMat);
-        wall.position.set(
-          NODES.kishoreSagar.x + Math.cos(ang) * (lakeRadius + 1.5),
-          0.9,
-          NODES.kishoreSagar.z + Math.sin(ang) * (lakeRadius + 1.5)
-        );
-        wall.rotation.y = -ang;
-        cityGroup.add(wall);
-      }
-
-      // Label Sprite Helper
-      function createLabel(text, x, y, z, bgColor = 'rgba(15,23,42,0.88)') {
-        const canvas = document.createElement('canvas');
-        canvas.width = 380; canvas.height = 68;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = bgColor;
-        ctx.fillRect(8, 8, 364, 52);
-        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.strokeRect(8, 8, 364, 52);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(text, 190, 34);
-
-        const tex = new THREE.CanvasTexture(canvas);
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
-        sprite.position.set(x, y, z);
-        sprite.scale.set(48, 9, 1);
-        cityGroup.add(sprite);
-      }
-
-      // Damar (Asphalt) Road & Overbridge Builder
-      const damarRoadMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      const damarBridgeMat = new THREE.MeshBasicMaterial({ color: 0x242d3d });
-      const underpassRoadMat = new THREE.MeshBasicMaterial({ color: 0x172030 });
-      const stripeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-      const stripeYellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      const railMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-      const tunnelWallMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
-      const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
-
-      function buildRoad(points, width = 32, type = 'ground', kmTag = '') {
-        const curve = new THREE.CatmullRomCurve3(points);
-        const totalLen = curve.getLength();
-        const steps = Math.min(190, Math.max(12, Math.floor(totalLen / 9)));
-        const segLen = totalLen / steps + 1.4;
-
-        // Overbridges also use dark damar asphalt surface so they look like real paved overbridges
-        const rMat = type === 'flyover' ? damarBridgeMat : type === 'underpass' ? underpassRoadMat : damarRoadMat;
-        const sMat = type === 'flyover' ? stripeYellowMat : stripeWhiteMat;
-        const segGeo = new THREE.BoxGeometry(width, 0.42, segLen);
-        const stripeGeo = new THREE.BoxGeometry(0.7, 0.5, segLen * 0.55);
-        const railGeo = type === 'flyover' ? new THREE.BoxGeometry(0.9, 1.1, segLen) : null;
-        const wallGeo = type === 'underpass' ? new THREE.BoxGeometry(1.4, 2.4, segLen) : null;
-
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const p = curve.getPointAt(t);
-          const tan = curve.getTangentAt(t);
-          const angle = Math.atan2(tan.x, tan.z);
-
-          const seg = new THREE.Mesh(segGeo, rMat);
-          seg.position.copy(p);
-          seg.rotation.y = angle;
-          cityGroup.add(seg);
-
-          roadSamples.push({ x: p.x, y: p.y, z: p.z, r: width * 0.75 });
-          noBuildZones.push({ x: p.x, z: p.z, r: width * 0.95 + 24 });
-
-          if (i % 2 === 0) {
-            const line = new THREE.Mesh(stripeGeo, sMat);
-            line.position.copy(p);
-            line.rotation.y = angle;
-            cityGroup.add(line);
-          }
-
-          if (type === 'flyover' && p.y > 1.2) {
-            if (i % 7 === 0) {
-              const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, p.y, 8), pillarMat);
-              pillar.position.set(p.x, p.y / 2, p.z);
-              cityGroup.add(pillar);
+        if (zone.id === "kishore_sagar_lake") {
+          const lakeMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(zone.width * 0.42, zone.width * 0.42, 0.35, 28),
+            new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+          );
+          lakeMesh.position.set(xOff, 0.22, zMid);
+          cityGroup.add(lakeMesh);
+        } else {
+          // Colony houses & streets inside zone
+          const houseMat = new THREE.MeshLambertMaterial({ color: zone.side === "left" ? 0xe2e8f0 : 0xfef3c7 });
+          for (let hz = zTop + 18; hz < zBottom - 18; hz += 36) {
+            for (let hx = xOff - zone.width / 2 + 20; hx < xOff + zone.width / 2 - 20; hx += 36) {
+              const h = 5 + ((Math.abs(Math.round(hx + hz)) % 3) * 2.5);
+              const bld = new THREE.Mesh(unitBoxGeo, houseMat);
+              bld.scale.set(16, h, 16);
+              bld.position.set(hx, h / 2 + 0.25, hz);
+              cityGroup.add(bld);
+              solidBoxes.push({ minX: hx - 8, maxX: hx + 8, minZ: hz - 8, maxZ: hz + 8 });
             }
-            [-width / 2 - 0.3, width / 2 + 0.3].forEach(rOff => {
-              const rail = new THREE.Mesh(railGeo, railMat);
-              rail.position.set(p.x + Math.cos(angle) * rOff, p.y + 0.45, p.z - Math.sin(angle) * rOff);
-              rail.rotation.y = angle;
-              cityGroup.add(rail);
-            });
-          }
-
-          if (type === 'underpass') {
-            [-width / 2 - 0.5, width / 2 + 0.5].forEach(wOff => {
-              const tunnelWall = new THREE.Mesh(wallGeo, tunnelWallMat);
-              tunnelWall.position.set(p.x + Math.cos(angle) * wOff, 1.0, p.z - Math.sin(angle) * wOff);
-              tunnelWall.rotation.y = angle;
-              cityGroup.add(tunnelWall);
-            });
           }
         }
-
-        if (kmTag) {
-          const mid = curve.getPointAt(0.5);
-          createLabel(kmTag, mid.x, mid.y + 13, mid.z, 'rgba(15,23,42,0.88)');
-        }
-      }
-
-      // Extra Wide Damar Highways & Arterial Roads (30–40 units wide!)
-      buildRoad([
-        new THREE.Vector3(NODES.anantpura.x, 0.2, NODES.anantpura.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, 0.2, NODES.gobariyaBawdi.z),
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.kishoreSagar.x + 55, 0.2, NODES.kishoreSagar.z),
-        new THREE.Vector3(NODES.nayapura.x, 0.2, NODES.nayapura.z),
-        new THREE.Vector3(NODES.barrage.x, 0.2, NODES.barrage.z),
-        new THREE.Vector3(NODES.kunhari.x, 0.2, NODES.kunhari.z),
-        new THREE.Vector3(-4.5 * KM, 0.2, -6.2 * KM)
-      ], 38, 'ground', 'NH-52 Wide Damar Highway');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.chhawani.x, 0.2, NODES.chhawani.z),
-        new THREE.Vector3(NODES.gumanpura.x, 0.2, NODES.gumanpura.z),
-        new THREE.Vector3(NODES.kishoreSagar.x + 68, 0.2, NODES.kishoreSagar.z)
-      ], 32, 'ground', 'Chhawani - Gumanpura Rd (2.5 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.nayapura.x, 0.2, NODES.nayapura.z),
-        new THREE.Vector3(NODES.bhimganjMandi.x, 0.2, NODES.bhimganjMandi.z),
-        new THREE.Vector3(NODES.kotaJunction.x, 0.2, NODES.kotaJunction.z)
-      ], 32, 'ground', 'Station Road (4.2 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.vigyanNagar.x, 0.2, NODES.vigyanNagar.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, 0.2, NODES.gobariyaBawdi.z)
-      ], 32, 'ground', 'Vigyan Nagar Rd (3.2 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.chhawani.x, 0.2, NODES.chhawani.z),
-        new THREE.Vector3(NODES.borkhera.x, 0.2, NODES.borkhera.z),
-        new THREE.Vector3(6.2 * KM, 0.2, -1.1 * KM)
-      ], 34, 'ground', 'Baran Road (5.2 km)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x, 0.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.dadabari.x, 0.2, NODES.dadabari.z),
-        new THREE.Vector3(NODES.keshavpura.x, 0.2, NODES.keshavpura.z),
-        new THREE.Vector3(NODES.talwandi.x, 0.2, NODES.talwandi.z),
-        new THREE.Vector3(NODES.jawaharNagar.x, 0.2, NODES.jawaharNagar.z),
-        new THREE.Vector3(NODES.mahaveerNagar.x, 0.2, NODES.mahaveerNagar.z),
-        new THREE.Vector3(NODES.anantpura.x, 0.2, NODES.anantpura.z)
-      ], 30, 'ground');
-
-      buildRoad([
-        new THREE.Vector3(NODES.hangingBridge.x - 120, 0.2, NODES.hangingBridge.z + 55),
-        new THREE.Vector3(NODES.hangingBridge.x, 0.2, NODES.hangingBridge.z),
-        new THREE.Vector3(NODES.anantpura.x, 0.2, NODES.anantpura.z),
-        new THREE.Vector3(NODES.kaithunLink.x, 0.2, NODES.kaithunLink.z),
-        new THREE.Vector3(NODES.raipura.x, 0.2, NODES.raipura.z),
-        new THREE.Vector3(NODES.borkhera.x, 0.2, NODES.borkhera.z)
-      ], 36, 'ground', 'NH-27 Bypass (Hanging Bridge - Raipura)');
-
-      // Wide Damar Overbridges / Flyovers & Underpasses
-      buildRoad([
-        new THREE.Vector3(NODES.anantpura.x + 25, 0.3, NODES.anantpura.z - 120),
-        new THREE.Vector3(NODES.gobariyaBawdi.x + 15, 7.2, NODES.gobariyaBawdi.z + 60),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, 7.2, NODES.gobariyaBawdi.z - 80),
-        new THREE.Vector3(NODES.aerodrome.x - 10, 0.3, NODES.gobariyaBawdi.z - 220)
-      ], 26, 'flyover', 'गोबरिया बावड़ी & अनंतपुरा ओवरब्रिज');
-
-      buildRoad([
-        new THREE.Vector3(NODES.aerodrome.x - 15, 0.3, NODES.aerodrome.z + 110),
-        new THREE.Vector3(NODES.aerodrome.x, 7.2, NODES.aerodrome.z),
-        new THREE.Vector3(NODES.aerodrome.x - 20, 7.2, NODES.aerodrome.z - 110),
-        new THREE.Vector3(NODES.aerodrome.x - 45, 0.3, NODES.aerodrome.z - 220)
-      ], 26, 'flyover', 'एरोड्रम ओवरब्रिज (NH-52)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.kishoreSagar.x + 40, 0.3, NODES.kishoreSagar.z - 40),
-        new THREE.Vector3(NODES.nayapura.x + 10, 6.8, NODES.nayapura.z + 70),
-        new THREE.Vector3(NODES.nayapura.x, 6.8, NODES.nayapura.z - 40),
-        new THREE.Vector3(NODES.nayapura.x - 60, 0.3, NODES.nayapura.z - 130)
-      ], 24, 'flyover', 'नयापुरा ओवरब्रिज');
-
-      buildRoad([
-        new THREE.Vector3(NODES.barrage.x - 40, 0.3, NODES.barrage.z - 30),
-        new THREE.Vector3(NODES.kunhari.x + 60, 6.8, NODES.kunhari.z + 40),
-        new THREE.Vector3(NODES.kunhari.x - 30, 6.8, NODES.kunhari.z - 20),
-        new THREE.Vector3(NODES.kunhari.x - 140, 0.3, NODES.kunhari.z - 90)
-      ], 24, 'flyover', 'कुन्हाड़ी ओवरब्रिज (NH-52)');
-
-      buildRoad([
-        new THREE.Vector3(NODES.bhimganjMandi.x - 40, 0.3, NODES.bhimganjMandi.z - 40),
-        new THREE.Vector3(NODES.bhimganjMandi.x + 50, 6.8, NODES.bhimganjMandi.z - 140),
-        new THREE.Vector3(NODES.kotaJunction.x - 40, 0.3, NODES.kotaJunction.z + 40)
-      ], 24, 'flyover', 'कोटा जंक्शन ओवरब्रिज');
-
-      buildRoad([
-        new THREE.Vector3(NODES.gobariyaBawdi.x - 140, 0.1, NODES.gobariyaBawdi.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x, -1.0, NODES.gobariyaBawdi.z),
-        new THREE.Vector3(NODES.gobariyaBawdi.x + 140, 0.1, NODES.gobariyaBawdi.z)
-      ], 24, 'underpass', 'गोबरिया बावड़ी अंडरपास');
-
-      buildRoad([
-        new THREE.Vector3(NODES.vigyanNagar.x - 130, 0.1, NODES.vigyanNagar.z - 30),
-        new THREE.Vector3(NODES.vigyanNagar.x, -1.0, NODES.vigyanNagar.z),
-        new THREE.Vector3(NODES.vigyanNagar.x + 130, 0.1, NODES.vigyanNagar.z + 30)
-      ], 24, 'underpass', 'विज्ञान नगर अंडरपास');
-
-      // Smooth Chouraha Roundabouts (Paved Damar Apron + Smooth Island + Big Clearance)
-      const circles = [
-        { name: 'एरोड्रम चौराहा (0.0 KM)', node: NODES.aerodrome, r: 16 },
-        { name: 'छावनी चौराहा (1.2 KM)', node: NODES.chhawani, r: 13 },
-        { name: 'गुमानपुरा चौराहा (2.5 KM)', node: NODES.gumanpura, r: 13 },
-        { name: 'नयापुरा चौराहा (4.0 KM)', node: NODES.nayapura, r: 14 },
-        { name: 'दादाबाड़ी चौराहा (2.2 KM)', node: NODES.dadabari, r: 13 },
-        { name: 'केशवपुरा चौराहा (2.4 KM)', node: NODES.keshavpura, r: 13 },
-        { name: 'तलवंडी चौराहा (2.5 KM)', node: NODES.talwandi, r: 13 },
-        { name: 'महावीर नगर चौराहा (4.4 KM)', node: NODES.mahaveerNagar, r: 14 },
-        { name: 'अनंतपुरा चौराहा (5.7 KM)', node: NODES.anantpura, r: 15 },
-        { name: 'बोरखेड़ा चौराहा (5.2 KM)', node: NODES.borkhera, r: 14 },
-        { name: 'रायपुरा चौराहा (5.8 KM)', node: NODES.raipura, r: 14 }
-      ];
-
-      const chourahaApronMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      const chourahaKerbsMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      const chourahaIslandMat = new THREE.MeshBasicMaterial({ color: 0x3b5238 });
-
-      circles.forEach(c => {
-        const cx = c.node.x, cz = c.node.z, cr = c.r;
-
-        // Wide paved chouraha intersection pad so cars turn smoothly from any side
-        const apron = new THREE.Mesh(new THREE.CylinderGeometry(cr + 26, cr + 26, 0.25, 32), chourahaApronMat);
-        apron.position.set(cx, 0.12, cz);
-        cityGroup.add(apron);
-
-        // Smooth circular island curb & green center
-        const kerb = new THREE.Mesh(new THREE.CylinderGeometry(cr + 0.8, cr + 1.2, 0.7, 32), chourahaKerbsMat);
-        kerb.position.set(cx, 0.35, cz);
-        const island = new THREE.Mesh(new THREE.CylinderGeometry(cr - 0.5, cr, 0.9, 32), chourahaIslandMat);
-        island.position.set(cx, 0.45, cz);
-        const centerPillar = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 4.5, 16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-        centerPillar.position.set(cx, 2.25, cz);
-        cityGroup.add(kerb, island, centerPillar);
-
-        roadSamples.push({ x: cx, y: 0.2, z: cz, r: cr + 24 });
-        solidBoxes.push({ minX: cx - cr, maxX: cx + cr, minZ: cz - cr, maxZ: cz + cr });
-        noBuildZones.push({ x: cx, z: cz, r: cr + 68 });
-
-        createLabel(c.name, cx, 12.5, cz, 'rgba(153,27,27,0.88)');
       });
 
-      function isBlockedByRoadOrCircle(hx, hz, halfSize) {
-        for (let i = 0; i < noBuildZones.length; i++) {
-          const z = noBuildZones[i];
-          if (Math.hypot(hx - z.x, hz - z.z) < z.r + halfSize) return true;
+      // Structures (Flyovers, Overbridges & Underpasses)
+      const flyoverMat = new THREE.MeshBasicMaterial({ color: 0x2563eb });
+      const underpassMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+      const railMat = new THREE.MeshBasicMaterial({ color: 0x93c5fd });
+
+      KOTA_CORRIDOR_DATA.structures.forEach(st => {
+        const zBottom = kmToZ(st.startKm);
+        const zTop = kmToZ(st.endKm);
+        const len = Math.abs(zBottom - zTop);
+        const midZ = (zBottom + zTop) / 2;
+        const w = (st.widthMultiplier ? 24 : 20);
+
+        if (st.type === "flyover" || st.type === "overbridge") {
+          const elevY = 5.5;
+          const deck = new THREE.Mesh(unitBoxGeo, flyoverMat);
+          deck.scale.set(w, 0.8, len);
+          deck.position.set(ROAD_CENTER_X, elevY, midZ);
+          cityGroup.add(deck);
+
+          [-w / 2, w / 2].forEach(rx => {
+            const rail = new THREE.Mesh(unitBoxGeo, railMat);
+            rail.scale.set(0.6, 1.2, len);
+            rail.position.set(ROAD_CENTER_X + rx, elevY + 0.8, midZ);
+            cityGroup.add(rail);
+          });
+
+          for (let rz = zTop + 12; rz <= zBottom - 12; rz += 24) {
+            roadSamples.push({ x: ROAD_CENTER_X, y: elevY + 0.35, z: rz, r: w * 0.65 });
+          }
+
+          const lbl = makeSpriteLabel(`▲ ${st.label}`, "rgba(30,58,138,0.92)", "#ffffff");
+          lbl.position.set(ROAD_CENTER_X + 26, elevY + 7, midZ);
+          cityGroup.add(lbl);
+        } else if (st.type === "underpass") {
+          const depY = -1.6;
+          const floor = new THREE.Mesh(unitBoxGeo, underpassMat);
+          floor.scale.set(w, 0.5, len);
+          floor.position.set(ROAD_CENTER_X, depY, midZ);
+          cityGroup.add(floor);
+
+          for (let rz = zTop + 10; rz <= zBottom - 10; rz += 20) {
+            roadSamples.push({ x: ROAD_CENTER_X, y: depY + 0.25, z: rz, r: w * 0.65 });
+          }
+
+          const lbl = makeSpriteLabel(`▼ ${st.label}`, "rgba(180,83,9,0.92)", "#ffffff");
+          lbl.position.set(ROAD_CENTER_X + 26, 7, midZ);
+          cityGroup.add(lbl);
         }
-        return false;
-      }
+      });
 
-      // Areas & Wide Drivable Galiyan
-      const AREA_LIST = [];
-      const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
-      const baseAsphaltMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const roofMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+      // Nodes (Circles / Chaurahas, Cross Roads, Railway Tracks & Colony Blocks)
+      const crossRoadMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+      const circleOuterMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+      const circleInnerMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const railwayMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
-      function createAreaWithGalis(name, centerX, centerZ, width, depth, rows, cols, buildingColor) {
-        AREA_LIST.push({ name, x: centerX, z: centerZ, r: Math.max(width, depth) * 0.55 });
-        createLabel(name, centerX, 16, centerZ, 'rgba(20,83,45,0.88)');
+      KOTA_CORRIDOR_DATA.nodes.forEach(node => {
+        const nz = kmToZ(node.km);
+        AREA_LIST.push({ name: node.hiName, x: ROAD_CENTER_X, z: nz });
 
-        const blockW = width / cols;
-        const blockD = depth / rows;
-        const galiWidth = 22.0; // Extra wide drivable streets inside colonies
-
-        const base = new THREE.Mesh(unitBoxGeo, baseAsphaltMat);
-        base.scale.set(width, 0.22, depth);
-        base.position.set(centerX, 0.11, centerZ);
-        cityGroup.add(base);
-
-        const houseMat = new THREE.MeshLambertMaterial({ color: buildingColor });
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const hx = centerX - width / 2 + c * blockW + blockW / 2;
-            const hz = centerZ - depth / 2 + r * blockD + blockD / 2;
-            const hw = Math.max(8, blockW - galiWidth);
-            const hd = Math.max(8, blockD - galiWidth);
-
-            if (isBlockedByRoadOrCircle(hx, hz, Math.max(hw, hd) * 0.7)) continue;
-
-            const hHeight = 4.5 + ((r * 7 + c * 13) % 4) * 2.4;
-            const house = new THREE.Mesh(unitBoxGeo, houseMat);
-            house.scale.set(hw, hHeight, hd);
-            house.position.set(hx, hHeight / 2 + 0.22, hz);
-            cityGroup.add(house);
-
-            const roof = new THREE.Mesh(unitBoxGeo, roofMat);
-            roof.scale.set(hw + 0.4, 0.45, hd + 0.4);
-            roof.position.set(hx, hHeight + 0.42, hz);
-            cityGroup.add(roof);
-
-            solidBoxes.push({ minX: hx - hw / 2, maxX: hx + hw / 2, minZ: hz - hd / 2, maxZ: hz + hd / 2 });
+        if (node.hasCrossRoad) {
+          const cross = new THREE.Mesh(unitBoxGeo, crossRoadMat);
+          cross.scale.set(220, 0.3, 18);
+          cross.position.set(ROAD_CENTER_X, 0.16, nz);
+          cityGroup.add(cross);
+          for (let cx = -100; cx <= 100; cx += 25) {
+            roadSamples.push({ x: cx, y: 0.2, z: nz, r: 12 });
           }
         }
-      }
 
-      createAreaWithGalis('कोटा जंक्शन', NODES.kotaJunction.x + 115, NODES.kotaJunction.z - 55, 160, 140, 3, 4, 0x0284c7);
-      createAreaWithGalis('शक्ति नगर', NODES.kotaJunction.x - 105, NODES.kotaJunction.z + 85, 130, 120, 3, 3, 0x10b981);
-      createAreaWithGalis('भीमगंज मंडी', NODES.bhimganjMandi.x + 105, NODES.bhimganjMandi.z, 140, 125, 3, 4, 0xb45309);
-      createAreaWithGalis('कुन्हाड़ी (गलियां)', NODES.kunhari.x - 65, NODES.kunhari.z - 85, 170, 160, 4, 4, 0xd97706);
-      createAreaWithGalis('नयापुरा', NODES.nayapura.x - 125, NODES.nayapura.z, 140, 130, 3, 4, 0x94a3b8);
-      createAreaWithGalis('किशोर सागर जोन', NODES.kishoreSagar.x + 155, NODES.kishoreSagar.z, 120, 120, 3, 3, 0x0ea5e9);
-      createAreaWithGalis('गुमानपुरा', NODES.gumanpura.x + 115, NODES.gumanpura.z, 135, 125, 3, 4, 0x0284c7);
-      createAreaWithGalis('छावनी', NODES.chhawani.x + 105, NODES.chhawani.z - 65, 125, 120, 3, 3, 0x6366f1);
-      createAreaWithGalis('दादाबाड़ी', NODES.dadabari.x - 65, NODES.dadabari.z - 65, 155, 155, 4, 4, 0xd97706);
-      createAreaWithGalis('केशवपुरा', NODES.keshavpura.x - 75, NODES.keshavpura.z + 55, 140, 135, 3, 4, 0x10b981);
-      createAreaWithGalis('तलवंडी', NODES.talwandi.x - 70, NODES.talwandi.z + 55, 150, 145, 4, 4, 0x6366f1);
-      createAreaWithGalis('जवाहर नगर', NODES.jawaharNagar.x - 95, NODES.jawaharNagar.z + 45, 140, 135, 3, 4, 0xf59e0b);
-      createAreaWithGalis('विज्ञान नगर (सेक्टर 1-7)', NODES.vigyanNagar.x + 105, NODES.vigyanNagar.z + 55, 185, 185, 4, 4, 0x10b981);
-      createAreaWithGalis('इंद्र विहार', NODES.indraVihar.x + 115, NODES.indraVihar.z - 35, 140, 135, 3, 4, 0x0ea5e9);
-      createAreaWithGalis('राजीव गांधी नगर', NODES.indraVihar.x + 165, NODES.indraVihar.z - 135, 140, 135, 3, 4, 0x8b5cf6);
-      createAreaWithGalis('महावीर नगर (1-3)', NODES.mahaveerNagar.x - 95, NODES.mahaveerNagar.z + 65, 175, 175, 4, 4, 0xe11d48);
-      createAreaWithGalis('बोरखेड़ा', NODES.borkhera.x + 85, NODES.borkhera.z - 85, 175, 165, 4, 4, 0x8b5cf6);
-      createAreaWithGalis('डीसीएम (DCM) एरिया', 2.9 * KM, 1.9 * KM, 165, 165, 4, 4, 0x64748b);
-      createAreaWithGalis('आरके पुरम', NODES.rkPuram.x + 85, NODES.rkPuram.z, 150, 150, 3, 4, 0xf97316);
-      createAreaWithGalis('गोबरिया बावड़ी', NODES.gobariyaBawdi.x + 105, NODES.gobariyaBawdi.z + 55, 140, 140, 3, 4, 0x06b6d4);
-      createAreaWithGalis('अनंतपुरा', NODES.anantpura.x - 75, NODES.anantpura.z + 95, 175, 170, 4, 4, 0x14b8a6);
-      createAreaWithGalis('लैंडमार्क सिटी', NODES.kunhari.x - 165, NODES.kunhari.z - 165, 155, 150, 3, 4, 0x3b82f6);
-      createAreaWithGalis('रायपुरा', NODES.raipura.x + 95, NODES.raipura.z + 65, 165, 160, 4, 4, 0xa855f7);
-      createAreaWithGalis('कैथून रोड एरिया', NODES.kaithunLink.x + 75, NODES.kaithunLink.z + 95, 155, 150, 3, 4, 0xd97706);
-      createAreaWithGalis('हैंगिंग ब्रिज जोन', NODES.hangingBridge.x + 115, NODES.hangingBridge.z + 95, 155, 150, 3, 4, 0x0284c7);
+        if (node.hasRailway) {
+          const railTrack = new THREE.Mesh(unitBoxGeo, railwayMat);
+          railTrack.scale.set(320, 0.5, 4);
+          railTrack.position.set(ROAD_CENTER_X, 0.35, nz - 16);
+          cityGroup.add(railTrack);
+        }
+
+        const ring = new THREE.Mesh(
+          new THREE.CylinderGeometry(node.radius, node.radius, 0.6, 24),
+          circleOuterMat
+        );
+        ring.position.set(ROAD_CENTER_X, 0.35, nz);
+        cityGroup.add(ring);
+
+        const island = new THREE.Mesh(
+          new THREE.CylinderGeometry(node.radius * 0.45, node.radius * 0.45, 1.2, 20),
+          node.landmark ? new THREE.MeshBasicMaterial({ color: 0x16a34a }) : circleInnerMat
+        );
+        island.position.set(ROAD_CENTER_X, 0.65, nz);
+        cityGroup.add(island);
+        solidBoxes.push({
+          minX: ROAD_CENTER_X - node.radius * 0.5,
+          maxX: ROAD_CENTER_X + node.radius * 0.5,
+          minZ: nz - node.radius * 0.5,
+          maxZ: nz + node.radius * 0.5
+        });
+
+        const lbl = makeSpriteLabel(node.hiName);
+        lbl.position.set(ROAD_CENTER_X + node.radius + 28, 9, nz);
+        cityGroup.add(lbl);
+      });
 
       function getCarElevation(x, z, prevY) {
-        let bestY = 0.15;
+        let bestY = 0.2;
         for (let i = 0; i < roadSamples.length; i++) {
           const s = roadSamples[i];
           const d = Math.hypot(x - s.x, z - s.z);
-          if (d < s.r && Math.abs(prevY - s.y) < 4.5) {
-            if (Math.abs(s.y) > Math.abs(bestY - 0.15)) bestY = s.y + 0.15;
+          if (d < s.r && Math.abs(prevY - s.y) < 3.8) {
+            if (Math.abs(s.y) > Math.abs(bestY - 0.2)) bestY = s.y + 0.15;
           }
         }
         return bestY;
       }
+      // =========================================================================
 
       const KOTA_TASKS = AREA_LIST.map(a => ({
         title: `${a.name} pahuncho`,
@@ -1005,10 +927,10 @@
       let currentTaskIdx = 0;
 
       const beacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(14, 14, 48, 20, 1, true),
+        new THREE.CylinderGeometry(8, 8, 28, 20, 1, true),
         new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
       );
-      beacon.position.y = 24;
+      beacon.position.y = 14;
       cityGroup.add(beacon);
 
       let playerMesh = null;
@@ -1018,26 +940,25 @@
         rivals.forEach(r => cityGroup.remove(r.mesh));
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
-        const lanes = [
-          { x1: NODES.anantpura.x, z1: NODES.anantpura.z, x2: NODES.aerodrome.x, z2: NODES.aerodrome.z },
-          { x1: NODES.aerodrome.x, z1: NODES.aerodrome.z, x2: NODES.nayapura.x, z2: NODES.nayapura.z },
-          { x1: NODES.nayapura.x, z1: NODES.nayapura.z, x2: NODES.kotaJunction.x, z2: NODES.kotaJunction.z },
-          { x1: NODES.aerodrome.x, z1: NODES.aerodrome.z, x2: NODES.borkhera.x, z2: NODES.borkhera.z },
-          { x1: NODES.hangingBridge.x, z1: NODES.hangingBridge.z, x2: NODES.raipura.x, z2: NODES.raipura.z }
-        ];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 6; i++) {
           const spec = CARS[(i * 2 + 1) % CARS.length];
           const m = buildCarMesh(spec);
-          const ln = lanes[i % lanes.length];
-          m.position.set(ln.x1, 0.2, ln.z1);
+          const startKm = (i + 1) * 1.8;
+          m.position.set(ROAD_CENTER_X + (i % 2 === 0 ? 6 : -6), 0.25, kmToZ(startKm));
           cityGroup.add(m);
-          rivals.push({ mesh: m, ln, t: Math.random(), dir: i % 2 === 0 ? 1 : -1, speed: 0.03 + Math.random() * 0.025 });
+          rivals.push({
+            mesh: m,
+            km: startKm,
+            laneX: ROAD_CENTER_X + (i % 2 === 0 ? 6 : -6),
+            dir: i % 2 === 0 ? 1 : -1,
+            speedKmPerSec: 0.14 + Math.random() * 0.08
+          });
         }
       }
 
       function resolveCollisions() {
         if (playerMesh.position.y > 3.5) return;
-        const carR = 1.9;
+        const carR = 1.8;
         for (const b of solidBoxes) {
           const cx = Math.max(b.minX, Math.min(playerMesh.position.x, b.maxX));
           const cz = Math.max(b.minZ, Math.min(playerMesh.position.z, b.maxZ));
@@ -1055,7 +976,7 @@
         for (const r of rivals) {
           const dx = playerMesh.position.x - r.mesh.position.x;
           const dz = playerMesh.position.z - r.mesh.position.z;
-          const minDist = 4.4;
+          const minDist = 4.2;
           const dist = Math.hypot(dx, dz) || 0.01;
           if (dist < minDist) {
             const push = (minDist - dist) * 0.6;
@@ -1211,7 +1132,7 @@
 
         if (playerMesh) cityGroup.remove(playerMesh);
         playerMesh = buildCarMesh(CARS[selectedCarId]);
-        playerMesh.position.set(0, 0.25, 58);
+        playerMesh.position.set(ROAD_CENTER_X + 6, 0.25, kmToZ(0.2));
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
 
@@ -1224,8 +1145,8 @@
 
       function updateTaskUI() {
         const t = KOTA_TASKS[currentTaskIdx];
-        beacon.position.set(t.x, 24, t.z);
-        const distKm = playerMesh ? (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) / KM).toFixed(1) : '0.0';
+        beacon.position.set(t.x, 14, t.z);
+        const distKm = playerMesh ? (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) / SCALE_UNITS_PER_KM).toFixed(1) : '0.0';
         document.getElementById("taskBox").textContent = `TASK: ${t.title} (${distKm} km) • +500 🪙`;
       }
 
@@ -1240,43 +1161,34 @@
 
       const mmCtx = document.getElementById("minimap").getContext("2d");
       function drawMinimap() {
-        const S = 156, scale = 0.032, ox = S / 2, oy = S / 2;
+        const S = 156, scale = 0.062, ox = S / 2, oy = S / 2;
         mmCtx.fillStyle = "#0b1120";
         mmCtx.fillRect(0, 0, S, S);
 
-        mmCtx.strokeStyle = "rgba(245, 158, 11, 0.45)";
-        mmCtx.lineWidth = 1;
+        // Main Corridor Line
+        mmCtx.strokeStyle = "#475569";
+        mmCtx.lineWidth = 4;
         mmCtx.beginPath();
-        mmCtx.arc(ox, oy, 2250 * scale, 0, Math.PI * 2);
+        mmCtx.moveTo(ox + ROAD_CENTER_X * scale, oy + zStart * scale);
+        mmCtx.lineTo(ox + ROAD_CENTER_X * scale, oy + zEnd * scale);
         mmCtx.stroke();
 
-        mmCtx.strokeStyle = "#38bdf8";
-        mmCtx.lineWidth = 3.5;
-        mmCtx.beginPath();
-        riverPoints.forEach((p, idx) => {
-          const mx = ox + p.x * scale, my = oy + p.z * scale;
-          if (idx === 0) mmCtx.moveTo(mx, my); else mmCtx.lineTo(mx, my);
-        });
-        mmCtx.stroke();
-
-        mmCtx.fillStyle = "#0284c7";
-        mmCtx.beginPath();
-        mmCtx.arc(ox + NODES.kishoreSagar.x * scale, oy + NODES.kishoreSagar.z * scale, lakeRadius * scale, 0, Math.PI * 2);
-        mmCtx.fill();
-
-        AREA_LIST.forEach(a => {
-          mmCtx.fillStyle = "rgba(250, 204, 21, 0.32)";
+        // Nodes
+        KOTA_CORRIDOR_DATA.nodes.forEach(n => {
+          mmCtx.fillStyle = "#10b981";
           mmCtx.beginPath();
-          mmCtx.arc(ox + a.x * scale, oy + a.z * scale, a.r * scale * 0.35, 0, Math.PI * 2);
+          mmCtx.arc(ox + ROAD_CENTER_X * scale, oy + kmToZ(n.km) * scale, 2.5, 0, Math.PI * 2);
           mmCtx.fill();
         });
 
+        // Target Task
         const t = KOTA_TASKS[currentTaskIdx];
         mmCtx.fillStyle = "#22c55e";
         mmCtx.beginPath();
         mmCtx.arc(ox + t.x * scale, oy + t.z * scale, 4.5, 0, Math.PI * 2);
         mmCtx.fill();
 
+        // Player Car
         const px = ox + playerMesh.position.x * scale;
         const py = oy + playerMesh.position.z * scale;
         mmCtx.save();
@@ -1336,8 +1248,8 @@
 
           playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
           playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
-          playerMesh.position.x = Math.max(-2250, Math.min(2250, playerMesh.position.x));
-          playerMesh.position.z = Math.max(-2250, Math.min(2250, playerMesh.position.z));
+          playerMesh.position.x = Math.max(-550, Math.min(550, playerMesh.position.x));
+          playerMesh.position.z = Math.max(zEnd - 150, Math.min(zStart + 150, playerMesh.position.z));
 
           resolveCollisions();
 
@@ -1364,29 +1276,27 @@
           camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
 
           rivals.forEach(r => {
-            r.t += r.speed * r.dir * dt;
-            if (r.t > 1) { r.t = 1; r.dir = -1; }
-            if (r.t < 0) { r.t = 0; r.dir = 1; }
-            const rx = r.ln.x1 + (r.ln.x2 - r.ln.x1) * r.t;
-            const rz = r.ln.z1 + (r.ln.z2 - r.ln.z1) * r.t;
-            r.mesh.position.set(rx, 0.2, rz);
-            r.mesh.rotation.y = Math.atan2(-(r.ln.x2 - r.ln.x1) * r.dir, -(r.ln.z2 - r.ln.z1) * r.dir);
+            r.km += r.speedKmPerSec * r.dir * dt;
+            if (r.km >= TOTAL_KM) { r.km = TOTAL_KM; r.dir = -1; }
+            if (r.km <= 0) { r.km = 0; r.dir = 1; }
+            r.mesh.position.set(r.laneX, 0.25, kmToZ(r.km));
+            r.mesh.rotation.y = r.dir > 0 ? 0 : Math.PI;
           });
 
-          let nearestArea = 'कोटा शहर';
+          let nearestArea = 'Kota Corridor';
           let minD = 999999;
           AREA_LIST.forEach(a => {
             const d = Math.hypot(playerMesh.position.x - a.x, playerMesh.position.z - a.z);
             if (d < minD) { minD = d; nearestArea = a.name; }
           });
-          if (playerMesh.position.y > 3.5) nearestArea += ' (Overbridge)';
+          if (playerMesh.position.y > 3.5) nearestArea += ' (Flyover)';
           else if (playerMesh.position.y < -0.2) nearestArea += ' (Underpass)';
           document.getElementById("areaTxt").textContent = nearestArea;
 
           const t = KOTA_TASKS[currentTaskIdx];
           const distToTask = Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z);
-          document.getElementById("taskBox").textContent = `TASK: ${t.title} (${(distToTask / KM).toFixed(1)} km) • +500 🪙`;
-          if (distToTask < 48) {
+          document.getElementById("taskBox").textContent = `TASK: ${t.title} (${(distToTask / SCALE_UNITS_PER_KM).toFixed(1)} km) • +500 🪙`;
+          if (distToTask < 28) {
             coins += 500;
             saveState();
             showToast("TASK COMPLETE! +500 Coins 🪙");
@@ -1419,7 +1329,7 @@
       const spIv = setInterval(() => {
         sp += 10;
         document.getElementById("splashBar").style.width = sp + "%";
-        document.getElementById("splashTxt").textContent = `Loading Kota 3D Engine... ${sp}%`;
+        document.getElementById("splashTxt").textContent = `Loading Kota Corridor 3D... ${sp}%`;
         if (sp >= 100) {
           clearInterval(spIv);
           document.getElementById("splash").style.display = "none";
