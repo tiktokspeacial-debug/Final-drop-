@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - See-Through Lattice Gobariya Circle</title>
+  <title>Kota Turbo 3D - Transparent Steel Square Grid Circle</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>SEE-THROUGH LATTICE CIRCLE • GOBARIYA UNDERPASS</p>
+      <p>TRANSPARENT STEEL SQUARE GRID • GOBARIYA UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v43.0 (See-Through Diagonal Lattice Circle Matching 2nd Image)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v44.0 (Transparent Steel Square Rods With Zero Black Fill)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">See-Through Lattice Circle • Open Underpass • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Transparent Steel Square Grid • Visible Underpass • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. See-Through Lattice Circle & Underpass</b>
-          <span style="color:#94a3b8;">Circle ke beech tirchi jali jisme se aar-paar neeche underpass dikhta hai!</span>
+          <b>1. Transparent Steel Square Grid Circle</b>
+          <span style="color:#94a3b8;">Circle ke beech bina kisi black background ke steel ki square jali jisme se neeche underpass saaf dikhta hai!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // SEE-THROUGH DIAGONAL LATTICE CIRCLE OVER UNDERPASS[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)
+      // TRANSPARENT STEEL SQUARE GRID (NO BLACK FILL) OVER UNDERPASS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -602,7 +602,7 @@
       const darkPoleMat = new THREE.MeshBasicMaterial({ color: 0x1f2937 });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
       const greenGrassMat = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
-      const gridBarMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+      const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.75, roughness: 0.25 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
@@ -782,7 +782,7 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi with double-ring & open diagonal lattice grid showing the underpass below[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)
+      // Gobariya Bawdi with transparent steel square grid (no black background inside squares!)
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -837,52 +837,52 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // Double-ring circle matching 2nd reference image with open see-through diagonal lattice in center[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span)
-        const outerR = 10.5;
-        const midGreenInnerR = 7.4;
-        const gridR = 6.2;
+        // Double-ring planter border + completely transparent steel square grid inside (zero black color!)
+        const outerR = 10.6;
+        const midGreenInnerR = 7.6;
+        const gridR = 6.6;
 
         const outerBorder = new THREE.Mesh(
-          new THREE.RingGeometry(outerR - 0.4, outerR + 0.6, 36),
+          new THREE.RingGeometry(outerR - 0.35, outerR + 0.45, 40),
           new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
         );
         outerBorder.rotation.x = -Math.PI / 2;
-        outerBorder.position.set(0, 0.55, midZ);
+        outerBorder.position.set(0, 0.45, midZ);
 
         const outerGreenRing = new THREE.Mesh(
-          new THREE.RingGeometry(midGreenInnerR + 0.7, outerR - 0.4, 36),
+          new THREE.RingGeometry(midGreenInnerR + 0.5, outerR - 0.35, 40),
           new THREE.MeshBasicMaterial({ color: 0x4d7c0f, side: THREE.DoubleSide })
         );
         outerGreenRing.rotation.x = -Math.PI / 2;
-        outerGreenRing.position.set(0, 0.62, midZ);
+        outerGreenRing.position.set(0, 0.48, midZ);
 
-        const innerWhiteRing = new THREE.Mesh(
-          new THREE.RingGeometry(gridR, midGreenInnerR + 0.7, 36),
-          new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        const innerSteelRim = new THREE.Mesh(
+          new THREE.RingGeometry(gridR, midGreenInnerR + 0.5, 40),
+          new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
         );
-        innerWhiteRing.rotation.x = -Math.PI / 2;
-        innerWhiteRing.position.set(0, 0.65, midZ);
+        innerSteelRim.rotation.x = -Math.PI / 2;
+        innerSteelRim.position.set(0, 0.50, midZ);
 
-        cityGroup.add(outerBorder, outerGreenRing, innerWhiteRing);
+        cityGroup.add(outerBorder, outerGreenRing, innerSteelRim);
 
-        // Diagonal lattice bars (45° and -45°) with open gaps so the underpass road below is visible[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)
-        const barOffsets = [-4.0, -2.0, 0, 2.0, 4.0];
+        // 5x5 Steel Square Grid (6 diagonal rods each direction forming clear transparent squares)
+        const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
         [Math.PI / 4, -Math.PI / 4].forEach(diagAngle => {
-          barOffsets.forEach(off => {
+          rodOffsets.forEach(off => {
             const maxHalf = Math.sqrt(Math.max(0, gridR * gridR - off * off));
-            const span = maxHalf * 1.92;
-            if (span > 1.2) {
-              const bar = new THREE.Mesh(unitBoxGeo, gridBarMat);
-              bar.scale.set(0.35, 0.3, span);
+            const span = maxHalf * 1.98;
+            if (span > 1.0) {
+              const rod = new THREE.Mesh(unitBoxGeo, steelRodMat);
+              rod.scale.set(0.24, 0.22, span);
               const cosA = Math.cos(diagAngle), sinA = Math.sin(diagAngle);
-              bar.position.set(cosA * off, 0.6, midZ + sinA * off);
-              bar.rotation.y = diagAngle;
-              cityGroup.add(bar);
+              rod.position.set(cosA * off, 0.48, midZ + sinA * off);
+              rod.rotation.y = diagAngle;
+              cityGroup.add(rod);
             }
           });
         });
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (जाली से अंडरपास दृश्य)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (स्टील स्क्वायर जाली)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
