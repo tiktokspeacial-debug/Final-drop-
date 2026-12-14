@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Green Line Curved Roads Edition</title>
+  <title>Kota Turbo 3D - Clear Curved Turns Away From Bridge</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GREEN LINE CURVED ROADS • WHITE-LINED BRIDGE</p>
+      <p>SAFE CLEARANCE CURVED TURNS • WHITE-LINED BRIDGE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v35.0 (Yellow Lanes Removed + Smooth Curved Roads Built Along Green Lines)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v36.0 (Green-Line Curved Turns Spaced Away From Bridge)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Green-Line Curved Roads • White-Lined Curved Bridge • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Clear Turn Paths Away From Bridge • White-Lined Curved Bridge • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Green-Line Curved Roads & Curved Bridge</b>
-          <span style="color:#94a3b8;">Green line ke hisaab se bani smooth curved roads aur white-lined curved bridge!</span>
+          <b>1. Safe-Clearance Curved Turns & White-Lined Bridge</b>
+          <span style="color:#94a3b8;">Bridge se safe doori par bane saaf curved turns aur white-lined curved bridge!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GREEN LINE CURVED ROADS REPLACING YELLOW LANES[span_2](start_span)[span_2](end_span)
+      // SAFE-CLEARANCE CURVED TURNS AWAY FROM THE CURVED BRIDGE
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -892,7 +892,7 @@
         });
       }
 
-      // Aerodrome Junction with Curved Asphalt Roads Built Along Green Lines (Yellow Lanes Removed)[span_3](start_span)[span_3](end_span)
+      // Aerodrome Junction with well-spaced green-line curved turns away from the bridge
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -903,39 +903,40 @@
         const uW = 58;
         const outerRoadStart = uFlatHalf + uRampLen;
 
+        // Curved turn roads routed wide outside the bridge deck (x around ±58 to ±135) for clean turning clearance
         const greenLineRoads = [
-          // South-Left curved road along green mark[span_4](start_span)[span_4](end_span)
+          // South-Left wide-clearance turn
           [
-            new THREE.Vector3(-14, 0.25, cz + 195),
-            new THREE.Vector3(-42, 0.25, cz + 125),
-            new THREE.Vector3(-115, 0.25, cz + 55),
-            new THREE.Vector3(-outerRoadStart - 15, 0.25, cz + 25)
+            new THREE.Vector3(-14, 0.25, cz + 205),
+            new THREE.Vector3(-62, 0.25, cz + 145),
+            new THREE.Vector3(-135, 0.25, cz + 68),
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 26)
           ],
-          // South-Right curved road along green mark[span_5](start_span)[span_5](end_span)
+          // South-Right wide-clearance turn
           [
-            new THREE.Vector3(14, 0.25, cz + 195),
-            new THREE.Vector3(42, 0.25, cz + 125),
-            new THREE.Vector3(115, 0.25, cz + 55),
-            new THREE.Vector3(outerRoadStart + 15, 0.25, cz + 25)
+            new THREE.Vector3(14, 0.25, cz + 205),
+            new THREE.Vector3(62, 0.25, cz + 145),
+            new THREE.Vector3(135, 0.25, cz + 68),
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 26)
           ],
-          // North-Left curved road along green mark[span_6](start_span)[span_6](end_span)
+          // North-Left wide-clearance turn
           [
-            new THREE.Vector3(-14, 0.25, cz - 195),
-            new THREE.Vector3(-42, 0.25, cz - 125),
-            new THREE.Vector3(-115, 0.25, cz - 55),
-            new THREE.Vector3(-outerRoadStart - 15, 0.25, cz - 25)
+            new THREE.Vector3(-14, 0.25, cz - 205),
+            new THREE.Vector3(-62, 0.25, cz - 145),
+            new THREE.Vector3(-135, 0.25, cz - 68),
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 26)
           ],
-          // North-Right curved road along green mark[span_7](start_span)[span_7](end_span)
+          // North-Right wide-clearance turn
           [
-            new THREE.Vector3(14, 0.25, cz - 195),
-            new THREE.Vector3(42, 0.25, cz - 125),
-            new THREE.Vector3(115, 0.25, cz - 55),
-            new THREE.Vector3(outerRoadStart + 15, 0.25, cz - 25)
+            new THREE.Vector3(14, 0.25, cz - 205),
+            new THREE.Vector3(62, 0.25, cz - 145),
+            new THREE.Vector3(135, 0.25, cz - 68),
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 26)
           ]
         ];
 
         greenLineRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
           const segs = 44;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
@@ -943,7 +944,7 @@
             const len = p1.distanceTo(p2) + 1.5;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(22, 0.26, len);
+            roadMesh.scale.set(24, 0.26, len);
             roadMesh.position.set((p1.x + p2.x) / 2, 0.14, (p1.z + p2.z) / 2);
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
@@ -1003,7 +1004,7 @@
             cx: side * 26,
             zMin: zNorthConnect,
             zMax: zSouthConnect,
-            halfW: 24,
+            halfW: 16,
             getY: (z) => {
               const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
               return curve.getPoint(u).y + 0.35;
@@ -1089,7 +1090,7 @@
           cityGroup.add(miniTower, dome);
         });
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (व्हाइट-लाइन कर्व्ड ब्रिज • ग्रीन-लाइन रोड)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (व्हाइट-लाइन कर्व्ड ब्रिज • सेफ कर्व्ड मोड़)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(72, 11.5, 1);
         lbl.position.set(0, 50, cz);
         cityGroup.add(lbl);
@@ -1663,7 +1664,7 @@
         if (sp >= 100) {
           clearInterval(spIv);
           document.getElementById("splash").style.display = "none";
-          document.getElementById("lobby").style.display = "block"
+          document.getElementById("lobby").style.display = "block";
           gameState = "lobby";
         }
       }, 35);
