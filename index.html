@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Mega City Edition</title>
+  <title>Kota Turbo 3D - Kota Map Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -130,6 +130,11 @@
       padding: 6px 16px; border-radius: 10px; font-size: 13px; font-weight: 800; color: #86efac;
       text-align: center; max-width: 44%;
     }
+    #areaBox {
+      position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(250, 204, 21, 0.55);
+      padding: 4px 14px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #fde047;
+    }
     #minimap {
       position: absolute; top: 10px; right: 12px; width: 156px; height: 156px;
       background: rgba(10, 15, 30, 0.92); border: 2px solid rgba(56,189,248,0.7);
@@ -206,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>MEGA KOTA CITY • SOLID REALISM</p>
+      <p>KOTA CITY MAP • 13 ZONES EDITION</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
-    <div class="load-txt" id="splashTxt">Loading Mega Kota City 3D... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v2.5</div>
+    <div class="load-txt" id="splashTxt">Loading Kota Map 3D... 0%</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v3.0</div>
   </div>
 
   <div id="matchLoad">
-    <h2 style="color:#facc15;font-size:24px;">LOADING MEGA KOTA MAP...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Driveable Bridge • Ghode Wala Chauraha • Liberty • Car Circle</p>
+    <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CITY MAP...</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">13 Kota Zones • NH-52 • NH-27 • Chambal River & Bridges</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -271,12 +276,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Chambal Hanging Bridge Rush</b>
-          <span style="color:#94a3b8;">Drive directly over the bridge (+500 Coins per task)</span>
+          <b>1. Vigyan Nagar to Kota Junction</b>
+          <span style="color:#94a3b8;">Drive through Gumanpura & Nayapura (+500 Coins per task)</span>
         </div>
         <div class="car-card">
-          <b>2. Kishore Sagar Pal Sunset Drive</b>
-          <span style="color:#94a3b8;">Red-Yellow Wall & Jagmandir Sunset View (+500 Coins)</span>
+          <b>2. Chambal River Bridge Run</b>
+          <span style="color:#94a3b8;">Cross NH-52 & Bundi Road Bridges (+500 Coins)</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -304,6 +309,7 @@
   <div id="gameHud">
     <button id="exitBtn" onclick="exitToLobby()">◀ LOBBY</button>
     <div id="taskBox">TASK: Loading...</div>
+    <div id="areaBox">Area: <b id="areaTxt">Vigyan Nagar</b></div>
     <div id="speedBox"><span id="speedNum">0</span> KM/H | 🪙 <span id="hudCoins">0</span></div>
     <div id="nitroBarWrap"><div id="nitroBarFill"></div></div>
     <canvas id="minimap" width="156" height="156"></canvas>
@@ -342,21 +348,21 @@
       }
 
       const CARS = [
-        { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 34, accel: 9, cyber: true },
-        { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 36, accel: 9.5 },
-        { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 37, accel: 10 },
-        { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 39, accel: 10.5 },
-        { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 41, accel: 11 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x334155, top: 42, accel: 11.2 },
-        { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 44, accel: 12 },
-        { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 46, accel: 12.5 },
-        { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 48, accel: 13 },
-        { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 50, accel: 13.5 },
-        { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 52, accel: 14 },
-        { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 54, accel: 14.5 },
-        { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 56, accel: 15 },
-        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 58, accel: 15.5 },
-        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x047857, top: 62, accel: 16.5, rare: true }
+        { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 36, accel: 10, cyber: true },
+        { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 38, accel: 10.5 },
+        { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 39, accel: 11 },
+        { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 41, accel: 11.5 },
+        { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 43, accel: 12 },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x334155, top: 44, accel: 12.2 },
+        { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 46, accel: 13 },
+        { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 48, accel: 13.5 },
+        { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 50, accel: 14 },
+        { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 52, accel: 14.5 },
+        { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 54, accel: 15 },
+        { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 56, accel: 15.5 },
+        { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 58, accel: 16 },
+        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 60, accel: 16.5 },
+        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x047857, top: 64, accel: 17.5, rare: true }
       ];
 
       let coins = Number(localStorage.getItem("kota_coins") || 0);
@@ -427,67 +433,46 @@
       }
 
       const asphaltTex = makeTex(512, 512, (ctx, w, h) => {
-        ctx.fillStyle = "#26282e"; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#374151"; ctx.fillRect(0, 0, w, h);
         for (let i = 0; i < 9000; i++) {
-          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.22)";
+          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.18)";
           ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
         }
         ctx.fillStyle = "#f1f5f9";
-        ctx.fillRect(10, 0, 8, h);
-        ctx.fillRect(w - 18, 0, 8, h);
-        ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
+        ctx.fillRect(8, 0, 6, h);
+        ctx.fillRect(w - 14, 0, 6, h);
+        ctx.fillStyle = "#fbbf24";
         for (let y = 0; y < h; y += 64) {
-          ctx.fillRect(w * 0.25 - 3, y, 6, 32);
-          ctx.fillRect(w * 0.75 - 3, y, 6, 32);
+          ctx.fillRect(w * 0.5 - 4, y, 8, 36);
         }
       }, 1, 1);
 
-      const roundaboutTex = makeTex(512, 512, (ctx, w, h) => {
-        ctx.fillStyle = "#26282e"; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 6000; i++) {
-          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.2)";
-          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-        }
-        ctx.strokeStyle = "rgba(241, 245, 249, 0.85)";
-        ctx.lineWidth = 6;
-        ctx.setLineDash([22, 18]);
-        ctx.beginPath();
-        ctx.arc(w / 2, h / 2, w * 0.36, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(w / 2, h / 2, w * 0.23, 0, Math.PI * 2);
-        ctx.stroke();
-      }, 1, 1);
-
-      const grassTex = makeTex(256, 256, (ctx, w, h) => {
-        ctx.fillStyle = "#34462c"; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 4500; i++) {
-          ctx.fillStyle = Math.random() > 0.5 ? "rgba(75,105,52,0.45)" : "rgba(25,38,18,0.4)";
+      const groundTex = makeTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = "#cfc7b8"; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 3500; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.06)";
           ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
         }
       }, 80, 80);
 
       const waterTex = makeTex(256, 256, (ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, "#386fa4");
-        g.addColorStop(0.5, "#264e70");
-        g.addColorStop(1, "#1b3650");
+        g.addColorStop(0, "#38bdf8");
+        g.addColorStop(0.5, "#0284c7");
+        g.addColorStop(1, "#0369a1");
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
         for (let i = 0; i < 900; i++) {
-          ctx.fillStyle = "rgba(255, 210, 140, 0.22)";
-          ctx.fillRect(Math.random() * w, Math.random() * h, 24, 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+          ctx.fillRect(Math.random() * w, Math.random() * h, 22, 2);
         }
-      }, 10, 10);
+      }, 6, 12);
 
       const vp = getViewportSize();
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe87a48);
-      scene.fog = new THREE.FogExp2(0xe87a48, 0.0015);
+      scene.fog = new THREE.FogExp2(0xe87a48, 0.0012);
 
-      const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 850);
+      const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 950);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(vp.w, vp.h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -497,7 +482,7 @@
       renderer.toneMappingExposure = 1.1;
       document.body.appendChild(renderer.domElement);
 
-      const skyGeo = new THREE.SphereGeometry(720, 24, 16);
+      const skyGeo = new THREE.SphereGeometry(850, 24, 16);
       const skyCanvas = document.createElement("canvas");
       skyCanvas.width = 16; skyCanvas.height = 256;
       const sCtx = skyCanvas.getContext("2d");
@@ -510,13 +495,14 @@
 
       scene.add(new THREE.HemisphereLight(0xffb480, 0x2b3340, 1.45));
       const sun = new THREE.DirectionalLight(0xffc978, 1.6);
-      sun.position.set(60, 75, -240);
+      sun.position.set(700, 140, 200);
       sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024);
-      const sd = 260;
+      const sd = 400;
       sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
       sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
-      scene.add(sun);
+      sun.target.position.set(580, 0, 600);
+      scene.add(sun, sun.target);
 
       function buildCarMesh(spec, withLights = false) {
         const g = new THREE.Group();
@@ -650,495 +636,212 @@
       cityGroup.visible = false;
       scene.add(cityGroup);
 
-      const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
-      cityGround.rotation.x = -Math.PI / 2; cityGround.receiveShadow = true;
+      const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+      cityGround.rotation.x = -Math.PI / 2;
+      cityGround.position.set(580, 0, 620);
+      cityGround.receiveShadow = true;
       cityGroup.add(cityGround);
 
       const solidBoxes = [];
-      const solidCircles = [];
       function addSolidBox(cx, cz, w, d) {
         solidBoxes.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
       }
-      function addSolidCircle(cx, cz, r) {
-        solidCircles.push({ x: cx, z: cz, r });
+
+      // 1. ZONES (From your Kota Map)
+      const ZONES = [
+        { name: "Kunhari", x: 180, y: 90, w: 220, h: 190, color: "#fde68a" },
+        { name: "Kota Junction", x: 560, y: 70, w: 230, h: 130, color: "#dbeafe" },
+        { name: "Bhimganj Mandi", x: 510, y: 205, w: 210, h: 130, color: "#fed7aa" },
+        { name: "Borkhera", x: 740, y: 180, w: 280, h: 190, color: "#e0e7ff" },
+        { name: "Nayapura", x: 390, y: 370, w: 180, h: 160, color: "#bae6fd" },
+        { name: "Gumanpura", x: 590, y: 480, w: 200, h: 150, color: "#fef08a" },
+        { name: "Raipura", x: 810, y: 430, w: 240, h: 200, color: "#ede9fe" },
+        { name: "Talwandi", x: 130, y: 580, w: 280, h: 220, color: "#fce7f3" },
+        { name: "Dadabari", x: 510, y: 590, w: 210, h: 180, color: "#ffedd5" },
+        { name: "DCM Area", x: 840, y: 670, w: 260, h: 260, color: "#e2e8f0" },
+        { name: "Jawahar Nagar", x: 300, y: 910, w: 270, h: 230, color: "#fef3c7" },
+        { name: "Vigyan Nagar", x: 580, y: 810, w: 180, h: 330, color: "#ccfbf1" },
+        { name: "Mahaveer Nagar", x: 770, y: 870, w: 190, h: 230, color: "#fae8ff" }
+      ];
+
+      // 2. ROADS (From your Kota Map)
+      const ROADS = [
+        [[390, 20], [490, 370]],                  // NH-52
+        [[40, 215], [490, 370]],                  // Bundi Road
+        [[740, 340], [1140, 180]],                // Baran Road
+        [[620, 200], [580, 370], [590, 530]],     // Station - Nayapura - Gumanpura
+        [[270, 580], [590, 570], [740, 640]],     // Talwandi - Dadabari
+        [[580, 570], [580, 1130]],                // Vigyan Nagar Road
+        [[740, 340], [840, 760], [1040, 1260]],   // Jhalawar Road South
+        [[60, 1170], [580, 1130], [990, 1120]]    // NH-27
+      ];
+
+      // 3. RIVER (From your Kota Map)
+      const RIVER = [[540, 10], [445, 260], [405, 390], [210, 535], [40, 590]];
+
+      // Render 3D Zone Ground Pads & Borders
+      ZONES.forEach(z => {
+        const zMat = new THREE.MeshStandardMaterial({ color: z.color, roughness: 0.92 });
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(z.w, z.h), zMat);
+        pad.rotation.x = -Math.PI / 2;
+        pad.position.set(z.x + z.w / 2, 0.02, z.y + z.h / 2);
+        pad.receiveShadow = true;
+        cityGroup.add(pad);
+
+        const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(z.w, 0.2, z.h));
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+        line.position.set(z.x + z.w / 2, 0.04, z.y + z.h / 2);
+        cityGroup.add(line);
+      });
+
+      // Render 3D Chambal River
+      const riverMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x38bdf8, roughness: 0.15, metalness: 0.65 });
+      const riverBankMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+      const riverSegments = [];
+
+      for (let i = 0; i < RIVER.length - 1; i++) {
+        const [x1, z1] = RIVER[i];
+        const [x2, z2] = RIVER[i + 1];
+        const dx = x2 - x1, dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const ang = Math.atan2(dx, dz);
+        const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+
+        const seg = new THREE.Mesh(new THREE.PlaneGeometry(44, len + 24), riverMat);
+        seg.rotation.x = -Math.PI / 2;
+        seg.rotation.z = ang;
+        seg.position.set(mx, 0.05, mz);
+        cityGroup.add(seg);
+
+        [-23, 23].forEach(off => {
+          const bank = new THREE.Mesh(new THREE.BoxGeometry(3, 0.45, len + 16), riverBankMat);
+          bank.rotation.y = ang;
+          bank.position.set(mx + Math.cos(ang) * off, 0.15, mz - Math.sin(ang) * off);
+          cityGroup.add(bank);
+        });
+
+        const cap = new THREE.Mesh(new THREE.CircleGeometry(22, 20), riverMat);
+        cap.rotation.x = -Math.PI / 2;
+        cap.position.set(x1, 0.05, z1);
+        cityGroup.add(cap);
+
+        riverSegments.push({ x1, z1, x2, z2, width: 44 });
+      }
+      const endCap = new THREE.Mesh(new THREE.CircleGeometry(22, 20), riverMat);
+      endCap.rotation.x = -Math.PI / 2;
+      endCap.position.set(RIVER[RIVER.length - 1][0], 0.05, RIVER[RIVER.length - 1][1]);
+      cityGroup.add(endCap);
+
+      // Helper: segment intersection for bridges
+      function segIntersect(ax, az, bx, bz, cx, cz, dx, dz) {
+        const rX = bx - ax, rZ = bz - az;
+        const sX = dx - cx, sZ = dz - cz;
+        const denom = rX * sZ - rZ * sX;
+        if (Math.abs(denom) < 0.0001) return null;
+        const u = ((cx - ax) * rZ - (cz - az) * rX) / denom;
+        const t = ((cx - ax) * sZ - (cz - az) * sX) / denom;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+          return { x: ax + t * rX, z: az + t * rZ };
+        }
+        return null;
       }
 
+      // Render 3D Roads + Bridges where crossing River
+      const roadSegments = [];
       const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
-      const divGrassMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.9 });
+      const bridgeRailMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
       const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
-      const flowerColors = [0xef4444, 0xfacc15, 0xec4899, 0xf97316, 0xa855f7];
 
-      const CIRCLES = {
-        aerodrome: { name: "Ghode Wala", x: 0, z: 0, color: 0xfacc15, r: 9.0, type: "horse" },
-        nayapura:  { name: "Nayapura", x: 0, z: -210, color: 0x38bdf8, r: 9.0, type: "warrior" },
-        gumanpura: { name: "Car Circle", x: 185, z: -30, color: 0x0ea5e9, r: 9.0, type: "car" },
-        cad:       { name: "Liberty", x: -165, z: 15, color: 0x2dd4bf, r: 9.0, type: "liberty" },
-        vigyan:    { name: "Vigyan Ngr", x: 145, z: 170, color: 0xec4899, r: 9.0, type: "warrior" },
-        talwandi:  { name: "Talwandi", x: -135, z: 210, color: 0xa855f7, r: 9.0, type: "warrior" },
-        kunhadi:   { name: "Kunhadi", x: -340, z: -220, color: 0x22c55e, r: 9.0, type: "warrior" }
-      };
+      ROADS.forEach(poly => {
+        for (let i = 0; i < poly.length - 1; i++) {
+          const [x1, z1] = poly[i];
+          const [x2, z2] = poly[i + 1];
+          const dx = x2 - x1, dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          const ang = Math.atan2(dx, dz);
+          const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
 
-      function isNearCircle(px, pz, rad = 26) {
-        for (const c of Object.values(CIRCLES)) {
-          if (Math.hypot(px - c.x, pz - c.z) < rad) return true;
+          const tex = asphaltTex.clone();
+          tex.needsUpdate = true;
+          tex.repeat.set(1, Math.max(1, Math.round(len / 28)));
+          const rMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 });
+
+          const road = new THREE.Mesh(new THREE.PlaneGeometry(24, len), rMat);
+          road.rotation.x = -Math.PI / 2;
+          road.rotation.z = ang;
+          road.position.set(mx, 0.09, mz);
+          road.receiveShadow = true;
+          cityGroup.add(road);
+
+          // Road junction rounded cap
+          const jCap = new THREE.Mesh(new THREE.CircleGeometry(12, 20), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.65 }));
+          jCap.rotation.x = -Math.PI / 2;
+          jCap.position.set(x1, 0.085, z1);
+          cityGroup.add(jCap);
+
+          // Street lights along road
+          const lightCount = Math.floor(len / 75);
+          for (let k = 1; k < lightCount; k++) {
+            const t = k / lightCount;
+            const lx = x1 + dx * t, lz = z1 + dz * t;
+            const side = k % 2 === 0 ? 13 : -13;
+            const px = lx + Math.cos(ang) * side, pz = lz - Math.sin(ang) * side;
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 5.5, 6), poleMat);
+            pole.position.set(px, 2.75, pz);
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), lampGlowMat);
+            bulb.position.set(px, 5.6, pz);
+            cityGroup.add(pole, bulb);
+          }
+
+          // Check if this road crosses any river segment -> add 3D bridge deck & railings
+          riverSegments.forEach(rs => {
+            const hit = segIntersect(x1, z1, x2, z2, rs.x1, rs.z1, rs.x2, rs.z2);
+            if (hit) {
+              const brLen = 58;
+              const brDeck = new THREE.Mesh(new THREE.BoxGeometry(26, 0.8, brLen), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
+              brDeck.rotation.y = ang;
+              brDeck.position.set(hit.x, 0.45, hit.z);
+              cityGroup.add(brDeck);
+
+              [-12.6, 12.6].forEach(off => {
+                const rail = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, brLen), bridgeRailMat);
+                rail.rotation.y = ang;
+                rail.position.set(hit.x + Math.cos(ang) * off, 1.4, hit.z - Math.sin(ang) * off);
+                cityGroup.add(rail);
+              });
+            }
+          });
+
+          roadSegments.push({ x1, z1, x2, z2, width: 24 });
+        }
+        const [ex, ez] = poly[poly.length - 1];
+        const eCap = new THREE.Mesh(new THREE.CircleGeometry(12, 20), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.65 }));
+        eCap.rotation.x = -Math.PI / 2;
+        eCap.position.set(ex, 0.085, ez);
+        cityGroup.add(eCap);
+      });
+
+      // Distance from point to segment
+      function distToSeg(px, pz, x1, z1, x2, z2) {
+        const vx = x2 - x1, vz = z2 - z1;
+        const len2 = vx * vx + vz * vz;
+        if (len2 === 0) return Math.hypot(px - x1, pz - z1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * vx + (pz - z1) * vz) / len2));
+        return Math.hypot(px - (x1 + t * vx), pz - (z1 + t * vz));
+      }
+
+      function nearRoadOrRiver(x, z) {
+        for (const r of roadSegments) {
+          if (distToSeg(x, z, r.x1, r.z1, r.x2, r.z2) < (r.width / 2 + 16)) return true;
+        }
+        for (const rv of riverSegments) {
+          if (distToSeg(x, z, rv.x1, rv.z1, rv.x2, rv.z2) < (rv.width / 2 + 18)) return true;
         }
         return false;
       }
 
-      const roadSegments = [];
-      function addRoad(x1, z1, x2, z2, width = 32, hasDivider = true) {
-        const dx = x2 - x1, dz = z2 - z1;
-        const fullLen = Math.hypot(dx, dz);
-        if (fullLen < 5) return;
-        const ux = dx / fullLen, uz = dz / fullLen;
-        const ang = Math.atan2(dx, dz);
-
-        const trimS = isNearCircle(x1, z1, 10) ? 18 : 0;
-        const trimE = isNearCircle(x2, z2, 10) ? 18 : 0;
-        const sx = x1 + ux * trimS, sz = z1 + uz * trimS;
-        const ex = x2 - ux * trimE, ez = z2 - uz * trimE;
-        const len = Math.hypot(ex - sx, ez - sz);
-        if (len < 4) return;
-
-        const mx = (sx + ex) / 2, mz = (sz + ez) / 2;
-
-        const tex = asphaltTex.clone();
-        tex.needsUpdate = true;
-        tex.repeat.set(1, Math.max(1, Math.round(len / 26)));
-        const rMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 });
-        const road = new THREE.Mesh(new THREE.PlaneGeometry(width, len), rMat);
-        road.rotation.x = -Math.PI / 2;
-        road.rotation.z = ang;
-        road.position.set(mx, 0.04, mz);
-        road.receiveShadow = true;
-        cityGroup.add(road);
-
-        [-width / 2 - 1.2, width / 2 + 1.2].forEach(off => {
-          const curb = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.24, len), curbMat);
-          curb.rotation.y = ang;
-          curb.position.set(mx + Math.cos(ang) * off, 0.12, mz - Math.sin(ang) * off);
-          curb.receiveShadow = true;
-          cityGroup.add(curb);
-        });
-
-        if (hasDivider) {
-          const dTrimS = isNearCircle(x1, z1, 10) ? 28 : 10;
-          const dTrimE = isNearCircle(x2, z2, 10) ? 28 : 10;
-          const dsx = x1 + ux * dTrimS, dsz = z1 + uz * dTrimS;
-          const dex = x2 - ux * dTrimE, dez = z2 - uz * dTrimE;
-          const divLen = Math.hypot(dex - dsx, dez - dsz);
-
-          if (divLen > 14 && (fullLen - dTrimS - dTrimE) > 14) {
-            const dmx = (dsx + dex) / 2, dmz = (dsz + dez) / 2;
-            const divCurb = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.32, divLen), curbMat);
-            divCurb.rotation.y = ang;
-            divCurb.position.set(dmx, 0.16, dmz);
-            const divGrass = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, divLen - 0.6), divGrassMat);
-            divGrass.rotation.y = ang;
-            divGrass.position.set(dmx, 0.34, dmz);
-            cityGroup.add(divCurb, divGrass);
-
-            const stepCount = Math.floor(divLen / 12);
-            for (let k = 1; k < stepCount; k++) {
-              const t = k / stepCount;
-              const px = dsx + (dex - dsx) * t;
-              const pz = dsz + (dez - dsz) * t;
-              if (isNearCircle(px, pz, 27)) continue;
-
-              const flCol = flowerColors[k % flowerColors.length];
-              const flower = new THREE.Mesh(
-                new THREE.DodecahedronGeometry(0.32, 0),
-                new THREE.MeshStandardMaterial({ color: flCol, roughness: 0.6 })
-              );
-              flower.position.set(px, 0.5, pz);
-              cityGroup.add(flower);
-
-              if (k % 3 === 0) {
-                const poleGroup = new THREE.Group();
-                poleGroup.position.set(px, 0.32, pz);
-                poleGroup.rotation.y = ang;
-
-                const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 6.2, 8), poleMat);
-                mast.position.y = 3.1; mast.castShadow = true;
-                const crossArm = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 0.14), poleMat);
-                crossArm.position.y = 6.1;
-                const lampL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.35), lampGlowMat);
-                lampL.position.set(-1.9, 5.98, 0);
-                const lampR = lampL.clone();
-                lampR.position.x = 1.9;
-                poleGroup.add(mast, crossArm, lampL, lampR);
-                cityGroup.add(poleGroup);
-              }
-            }
-          }
-        }
-
-        roadSegments.push({ x1, z1, x2, z2, width });
-      }
-
-      const brX1 = -340, brZ1 = -220, brX2 = -165, brZ2 = 15;
-      const brDx = brX2 - brX1, brDz = brZ2 - brZ1;
-      const brRoadLen = Math.hypot(brDx, brDz);
-      const brUx = brDx / brRoadLen, brUz = brDz / brRoadLen;
-      const brAng = Math.atan2(brDx, brDz);
-      const brMidX = (brX1 + brX2) / 2, brMidZ = (brZ1 + brZ2) / 2;
-
-      addRoad(0, -340, 0, -210, 34, true);
-      addRoad(0, -210, 0, 0, 34, true);
-      addRoad(0, 0, 0, 360, 34, true);
-
-      addRoad(-290, 15, -165, 15, 34, true);
-      addRoad(-165, 15, 0, 0, 34, true);
-      addRoad(0, 0, 185, -30, 34, true);
-      addRoad(185, -30, 340, -30, 34, true);
-
-      addRoad(-165, 15, -135, 210, 32, true);
-      addRoad(-135, 210, 145, 170, 32, true);
-      addRoad(145, 170, 185, -30, 32, true);
-      addRoad(0, 0, 145, 170, 30, true);
-      addRoad(0, -210, 185, -210, 32, true);
-      addRoad(185, -210, 185, -30, 32, true);
-      addRoad(-420, -220, -340, -220, 32, true);
-      addRoad(-340, -220, 0, -210, 32, true);
-
-      addRoad(brX1, brZ1, brMidX - brUx * 64, brMidZ - brUz * 64, 30, false);
-      addRoad(brMidX + brUx * 64, brMidZ + brUz * 64, brX2, brZ2, 30, false);
-
-      function buildWarriorStatue(col) {
-        const sg = new THREE.Group();
-        const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.25 });
-        const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.85 });
-        const goldMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.25, metalness: 0.9, emissive: col, emissiveIntensity: 0.2 });
-
-        const base1 = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 1.0, 24), stoneMat);
-        base1.position.y = 0.5;
-        const base2 = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.5, 2.0, 16), stoneMat);
-        base2.position.y = 2.0;
-        const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.65, 2.2, 10), bronzeMat);
-        legs.position.y = 4.1;
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.52, 2.1, 10), bronzeMat);
-        torso.position.y = 6.1; torso.castShadow = true;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 12), bronzeMat);
-        head.position.y = 7.7;
-        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.65, 8), goldMat);
-        crown.position.y = 8.3;
-        const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.0, 8), goldMat);
-        spear.position.set(1.2, 7.6, 0);
-        sg.add(base1, base2, legs, torso, head, crown, spear);
-        return sg;
-      }
-
-      function buildHorseStatue() {
-        const hg = new THREE.Group();
-        const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
-        const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.85, roughness: 0.28 });
-        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 });
-
-        const ped1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.2, 5.6), stoneMat);
-        ped1.position.y = 0.6;
-        const ped2 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.4, 4.4), stoneMat);
-        ped2.position.y = 2.4;
-
-        const horseBody = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.4, 3.3), bronzeMat);
-        horseBody.position.set(0, 5.2, 0); horseBody.rotation.x = -0.2; horseBody.castShadow = true;
-        const horseNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.62, 1.8, 10), bronzeMat);
-        horseNeck.position.set(0, 6.4, -1.5); horseNeck.rotation.x = 0.35;
-        const horseHead = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.72, 1.35), bronzeMat);
-        horseHead.position.set(0, 7.1, -2.15); horseHead.rotation.x = 0.3;
-        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.8, 8), bronzeMat);
-        tail.position.set(0, 4.4, 1.85); tail.rotation.x = 0.45;
-
-        [[-0.5, 4.1, 1.15, 0], [0.5, 4.1, 1.15, 0], [-0.5, 5.1, -1.25, -0.8], [0.5, 5.1, -1.25, -0.6]].forEach(([lx, ly, lz, rx]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 1.9, 8), bronzeMat);
-          leg.position.set(lx, ly, lz); leg.rotation.x = rx;
-          hg.add(leg);
-        });
-
-        const riderTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.4, 1.7, 10), goldMat);
-        riderTorso.position.set(0, 6.7, 0.1);
-        const riderHead = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), goldMat);
-        riderHead.position.set(0, 7.8, 0.1);
-        const sword = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 0.16), goldMat);
-        sword.position.set(0.65, 8.2, -0.3); sword.rotation.z = -0.35;
-
-        hg.add(ped1, ped2, horseBody, horseNeck, horseHead, tail, riderTorso, riderHead, sword);
-        return hg;
-      }
-
-      function buildLibertyStatue() {
-        const lg = new THREE.Group();
-        const pedMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.65 });
-        const copperMat = new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.42, metalness: 0.35 });
-        const flameMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-
-        const base1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.6, 5.2), pedMat);
-        base1.position.y = 0.8;
-        const base2 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.4, 3.8), pedMat);
-        base2.position.y = 2.8;
-
-        const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.45, 5.2, 14), copperMat);
-        robe.position.y = 6.6; robe.castShadow = true;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.58, 14, 12), copperMat);
-        head.position.y = 9.75;
-
-        for (let i = 0; i < 7; i++) {
-          const a = -Math.PI * 0.45 + (i / 6) * Math.PI * 0.9;
-          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.75, 6), copperMat);
-          spike.position.set(Math.sin(a) * 0.65, 10.3 + Math.cos(a) * 0.25, -0.15);
-          spike.rotation.z = -a;
-          lg.add(spike);
-        }
-
-        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 3.2, 8), copperMat);
-        armR.position.set(0.95, 10.2, 0); armR.rotation.z = -0.25;
-        const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 0.7, 10), copperMat);
-        torch.position.set(1.35, 11.8, 0);
-        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 10), flameMat);
-        flame.position.set(1.35, 12.5, 0);
-        const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 0.2), copperMat);
-        tablet.position.set(-0.95, 8.1, 0.35); tablet.rotation.z = 0.25;
-
-        lg.add(base1, base2, robe, head, armR, torch, flame, tablet);
-        return lg;
-      }
-
-      function buildCarStatue() {
-        const cg = new THREE.Group();
-        const pedMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.25 });
-        const trimMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5.2, 1.2, 28), pedMat);
-        base.position.y = 0.6;
-        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 2.8, 24), pedMat);
-        pillar.position.y = 2.6;
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.12, 10, 32), trimMat);
-        ring.rotation.x = Math.PI / 2; ring.position.y = 3.9;
-
-        const monCar = buildCarMesh(CARS[11], false);
-        monCar.scale.set(1.15, 1.15, 1.15);
-        monCar.position.set(0, 4.2, 0);
-        monCar.rotation.x = -0.18;
-        monCar.rotation.y = 0.6;
-
-        cg.add(base, pillar, ring, monCar);
-        return cg;
-      }
-
-      const apronMat = new THREE.MeshStandardMaterial({ map: roundaboutTex, roughness: 0.7 });
-      Object.values(CIRCLES).forEach(c => {
-        const apron = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 0.08, 40), apronMat);
-        apron.position.set(c.x, 0.055, c.z);
-        apron.receiveShadow = true;
-
-        const outerCurb = new THREE.Mesh(new THREE.TorusGeometry(24.2, 0.22, 8, 44), curbMat);
-        outerCurb.rotation.x = Math.PI / 2;
-        outerCurb.position.set(c.x, 0.14, c.z);
-
-        const curb = new THREE.Mesh(new THREE.CylinderGeometry(c.r, c.r + 0.5, 0.5, 32), curbMat);
-        curb.position.set(c.x, 0.28, c.z);
-        const grassPatch = new THREE.Mesh(new THREE.CylinderGeometry(c.r - 1.1, c.r - 1.1, 0.56, 28), divGrassMat);
-        grassPatch.position.set(c.x, 0.31, c.z);
-
-        for (let a = 0; a < Math.PI * 2; a += Math.PI / 5) {
-          const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({ color: flowerColors[Math.floor(a * 2) % flowerColors.length] }));
-          fl.position.set(c.x + Math.cos(a) * (c.r - 2.4), 0.72, c.z + Math.sin(a) * (c.r - 2.4));
-          cityGroup.add(fl);
-        }
-
-        let statue;
-        if (c.type === "horse") statue = buildHorseStatue();
-        else if (c.type === "liberty") statue = buildLibertyStatue();
-        else if (c.type === "car") statue = buildCarStatue();
-        else statue = buildWarriorStatue(c.color);
-
-        statue.position.set(c.x, 0.52, c.z);
-        cityGroup.add(apron, outerCurb, curb, grassPatch, statue);
-        addSolidCircle(c.x, c.z, c.r + 0.4);
-      });
-
-      const redWallMat = new THREE.MeshStandardMaterial({ color: 0xb8432e, roughness: 0.72 });
-      const yellowWallMat = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.72 });
-      const kstTreeMat = new THREE.MeshStandardMaterial({ color: 0x4b6332, roughness: 0.85 });
-      const kstTrunkMat = new THREE.MeshStandardMaterial({ color: 0x3b2f2f });
-
-      const kstCurvePts = [
-        { x: 0,   z: -68 },
-        { x: 45,  z: -86 },
-        { x: 96,  z: -92 },
-        { x: 145, z: -84 },
-        { x: 185, z: -30 }
-      ];
-
-      for (let i = 0; i < kstCurvePts.length - 1; i++) {
-        const p1 = kstCurvePts[i], p2 = kstCurvePts[i + 1];
-        addRoad(p1.x, p1.z, p2.x, p2.z, 26, false);
-
-        const dx = p2.x - p1.x, dz = p2.z - p1.z;
-        const len = Math.hypot(dx, dz);
-        const ang = Math.atan2(dx, dz);
-        const nx = -Math.cos(ang), nz = Math.sin(ang);
-
-        const wallMat = i < 2 ? redWallMat : yellowWallMat;
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, len + 1), wallMat);
-        wall.rotation.y = ang;
-        wall.position.set((p1.x + p2.x) / 2 - nx * 13.4, 0.65, (p1.z + p2.z) / 2 - nz * 13.4);
-        wall.castShadow = true;
-        cityGroup.add(wall);
-
-        for (let s = 0.15; s <= 0.88; s += 0.24) {
-          const px = p1.x + dx * s, pz = p1.z + dz * s;
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 5.0, 6), poleMat);
-          pole.position.set(px - nx * 13.4, 2.7, pz - nz * 13.4);
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), lampGlowMat);
-          bulb.position.set(px - nx * 13.1, 5.2, pz - nz * 13.1);
-          cityGroup.add(pole, bulb);
-
-          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 3.2, 6), kstTrunkMat);
-          tr.position.set(px + nx * 16.5, 1.6, pz + nz * 16.5);
-          const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.7, 1), kstTreeMat);
-          lf.position.set(px + nx * 16.5, 4.4, pz + nz * 16.5);
-          lf.castShadow = true;
-          cityGroup.add(tr, lf);
-        }
-      }
-
-      const riverWidth = 84, riverLen = 620;
-      const chambalMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x3b82f6, roughness: 0.12, metalness: 0.72 });
-      const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(riverWidth, riverLen), chambalMat);
-      riverMesh.rotation.x = -Math.PI / 2;
-      riverMesh.rotation.z = brAng + Math.PI / 2;
-      riverMesh.position.set(brMidX, 0.12, brMidZ);
-      cityGroup.add(riverMesh);
-
-      const bankMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
-      [-riverWidth / 2 - 2, riverWidth / 2 + 2].forEach(off => {
-        const bank = new THREE.Mesh(new THREE.BoxGeometry(4, 0.6, riverLen), bankMat);
-        bank.rotation.y = brAng + Math.PI / 2;
-        bank.position.set(brMidX + brUx * off, 0.15, brMidZ + brUz * off);
-        cityGroup.add(bank);
-      });
-
-      const bridgeGroup = new THREE.Group();
-      bridgeGroup.position.set(brMidX, 0, brMidZ);
-      bridgeGroup.rotation.y = brAng;
-
-      const brDeckTex = asphaltTex.clone();
-      brDeckTex.needsUpdate = true;
-      brDeckTex.repeat.set(1, 4);
-      const brDeckMat = new THREE.MeshStandardMaterial({ map: brDeckTex, roughness: 0.6 });
-      const brSteelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 });
-      const brWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
-
-      const brFlat = new THREE.Mesh(new THREE.BoxGeometry(30, 0.8, 60), brDeckMat);
-      brFlat.position.set(0, 4.1, 0); brFlat.receiveShadow = true;
-      const brBaseUnder = new THREE.Mesh(new THREE.BoxGeometry(30.4, 0.6, 60), brSteelMat);
-      brBaseUnder.position.set(0, 3.6, 0);
-
-      const rampSlope = Math.atan2(4.5, 35);
-      const rampHyp = Math.hypot(35, 4.5);
-      const ramp1 = new THREE.Mesh(new THREE.BoxGeometry(30, 0.8, rampHyp), brDeckMat);
-      ramp1.position.set(0, 1.85, -47.5); ramp1.rotation.x = -rampSlope; ramp1.receiveShadow = true;
-      const ramp2 = new THREE.Mesh(new THREE.BoxGeometry(30, 0.8, rampHyp), brDeckMat);
-      ramp2.position.set(0, 1.85, 47.5); ramp2.rotation.x = rampSlope; ramp2.receiveShadow = true;
-
-      bridgeGroup.add(brFlat, brBaseUnder, ramp1, ramp2);
-
-      [-14.8, 14.8].forEach(bx => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.4, 62), brWhiteMat);
-        rail.position.set(bx, 5.0, 0);
-        bridgeGroup.add(rail);
-
-        [-20, 20].forEach(pz => {
-          const pylon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 26, 1.6), brWhiteMat);
-          pylon.position.set(bx, 13, pz); pylon.castShadow = true;
-          bridgeGroup.add(pylon);
-
-          [-12, -6, 6, 12].forEach(off => {
-            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 22, 6), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
-            cable.position.set(bx, 14, pz + off * 0.6);
-            cable.rotation.x = off > 0 ? -0.58 : 0.58;
-            bridgeGroup.add(cable);
-          });
-        });
-
-        const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(31.2, 1.2, 1.2), brWhiteMat);
-        crossBeam.position.set(0, 24.5, 20);
-        const crossBeam2 = crossBeam.clone(); crossBeam2.position.z = -20;
-        bridgeGroup.add(crossBeam, crossBeam2);
-      });
-      cityGroup.add(bridgeGroup);
-
-      function getBridgeHeight(x, z) {
-        const dx = x - brMidX, dz = z - brMidZ;
-        const s = dx * brUx + dz * brUz;
-        const perp = -dx * brUz + dz * brUx;
-        if (Math.abs(perp) <= 15.2 && Math.abs(s) <= 65) {
-          if (Math.abs(s) <= 30) return 4.5;
-          return Math.max(0, 4.5 * (1 - (Math.abs(s) - 30) / 35));
-        }
-        return 0;
-      }
-
-      function isInRiver(x, z, pad = 16) {
-        const dx = x - brMidX, dz = z - brMidZ;
-        const acrossRiver = Math.abs(dx * brUx + dz * brUz);
-        const alongRiver = Math.abs(-dx * brUz + dz * brUx);
-        return acrossRiver < (riverWidth / 2 + pad) && alongRiver < (riverLen / 2 + pad);
-      }
-
-      const kstX = 96, kstZ = -145;
-      const kstW = 115, kstD = 76;
-      const sandstoneMat = new THREE.MeshStandardMaterial({ color: 0xe7d8c3, roughness: 0.72 });
-      const redSandMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
-
-      const sunsetSun = new THREE.Mesh(new THREE.SphereGeometry(20, 24, 20), new THREE.MeshBasicMaterial({ color: 0xffe082 }));
-      sunsetSun.position.set(kstX - 24, 34, kstZ - 210);
-      cityGroup.add(sunsetSun);
-
-      const kstWater = new THREE.Mesh(new THREE.PlaneGeometry(kstW, kstD), chambalMat);
-      kstWater.rotation.x = -Math.PI / 2;
-      kstWater.position.set(kstX, 0.12, kstZ);
-      cityGroup.add(kstWater);
-      addSolidBox(kstX, kstZ, kstW - 4, kstD - 4);
-
-      const refStrips = [];
-      const refMat = new THREE.MeshBasicMaterial({ color: 0xffc36e, transparent: true, opacity: 0.38 });
-      for (let r = 0; r < 18; r++) {
-        const strip = new THREE.Mesh(new THREE.PlaneGeometry(7 + r * 1.1, 1.8), refMat);
-        strip.rotation.x = -Math.PI / 2;
-        strip.position.set(kstX - 20, 0.14, kstZ - kstD / 2 + 4 + r * 4);
-        cityGroup.add(strip);
-        refStrips.push(strip);
-      }
-
-      const jagStep1 = new THREE.Mesh(new THREE.BoxGeometry(20, 0.8, 20), sandstoneMat);
-      jagStep1.position.set(kstX, 0.4, kstZ);
-      const jagBase = new THREE.Mesh(new THREE.BoxGeometry(13, 4.2, 13), sandstoneMat);
-      jagBase.position.set(kstX, 2.9, kstZ); jagBase.castShadow = true;
-      const jagChajja = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.4, 14.8), redSandMat);
-      jagChajja.position.set(kstX, 5.2, kstZ);
-      const jagMainDome = new THREE.Mesh(new THREE.SphereGeometry(4.2, 18, 14), sandstoneMat);
-      jagMainDome.position.set(kstX, 6.8, kstZ);
-      const jagKalash = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85 }));
-      jagKalash.position.set(kstX, 11.2, kstZ);
-      cityGroup.add(jagStep1, jagBase, jagChajja, jagMainDome, jagKalash);
-
-      const swLawn = new THREE.Mesh(new THREE.BoxGeometry(64, 0.3, 22), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 }));
-      swLawn.position.set(96, 0.15, -58); swLawn.receiveShadow = true;
-      const eiffel = new THREE.Mesh(new THREE.ConeGeometry(4.0, 19, 4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, wireframe: true }));
-      eiffel.position.set(74, 9.6, -58);
-      const pyramid = new THREE.Mesh(new THREE.ConeGeometry(5.5, 8.5, 4), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 }));
-      pyramid.position.set(96, 4.4, -58); pyramid.castShadow = true;
-      const tajBase = new THREE.Mesh(new THREE.BoxGeometry(9, 4, 9), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      tajBase.position.set(118, 2.1, -58);
-      const tajDome = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      tajDome.position.set(118, 5.6, -58);
-      cityGroup.add(swLawn, eiffel, pyramid, tajBase, tajDome);
-      addSolidBox(74, -58, 7, 7);
-      addSolidBox(96, -58, 10, 10);
-      addSolidBox(118, -58, 9, 9);
-
+      // Realistic 3D Houses inside Zones
       const houseWallColors = [0xf8fafc, 0xfef3c7, 0xe0f2fe, 0xfce7f3, 0xe2e8f0, 0xffedd5];
       const roofColors = [0xb45309, 0x991b1b, 0x334155, 0x0f766e, 0x475569];
       const winLitMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.35 });
@@ -1155,95 +858,67 @@
         const roofCol = style === 2 ? 0x0284c7 : roofColors[Math.abs(x * 3 + z) % roofColors.length];
         const wMat = new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.75 });
         const rMat = new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.65 });
-        const glassBoxMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7, roughness: 0.15 });
 
         const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.5, d + 0.8), curbMat);
         plinth.position.y = 0.25;
         hg.add(plinth);
 
-        if (style === 0) {
-          const box1 = new THREE.Mesh(new THREE.BoxGeometry(w, fh, d), wMat);
-          box1.position.y = 0.5 + fh / 2; box1.castShadow = true; box1.receiveShadow = true;
-          const upperBox = new THREE.Mesh(new THREE.BoxGeometry(w * 0.82, fh, d * 0.85), rMat);
-          upperBox.position.set(w * 0.1, 0.5 + fh + fh / 2, -d * 0.05); upperBox.castShadow = true;
-          const balconyGlass = new THREE.Mesh(new THREE.BoxGeometry(w * 0.5, 0.9, 0.15), glassBoxMat);
-          balconyGlass.position.set(-w * 0.15, 0.5 + fh + 0.45, d / 2 - 0.3);
-          const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.0, 0.25), doorMat);
-          door.position.set(0, 2.0, d / 2 + 0.05);
-          const wideWin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, 1.8, 0.2), winLitMat);
-          wideWin.position.set(w * 0.1, 0.5 + fh + fh * 0.5, d * 0.85 / 2 - d * 0.05 + 0.08);
-          hg.add(box1, upperBox, balconyGlass, door, wideWin);
+        for (let f = 0; f < floors; f++) {
+          const fy = 0.5 + f * fh + fh / 2;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w, fh, d), wMat);
+          body.position.y = fy; body.castShadow = true; body.receiveShadow = true;
+          hg.add(body);
+
+          const ledge = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, 0.3, d + 1.0), rMat);
+          ledge.position.y = 0.5 + (f + 1) * fh;
+          hg.add(ledge);
+
+          [-w * 0.28, 0, w * 0.28].forEach((wx, idx) => {
+            if (f === 0 && idx === 1) {
+              const door = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.0, 0.3), doorMat);
+              door.position.set(0, 2.0, d / 2 + 0.05);
+              hg.add(door);
+            } else {
+              const wm = (f + idx) % 2 === 0 ? winLitMat : winDarkMat;
+              const winF = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.8, 0.2), wm);
+              winF.position.set(wx, fy + 0.2, d / 2 + 0.05);
+              const winB = winF.clone(); winB.position.z = -d / 2 - 0.05;
+              hg.add(winF, winB);
+            }
+          });
+        }
+
+        const topY = 0.5 + floors * fh;
+        if (style === 1) {
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.82, 3.6, 4), rMat);
+          roof.rotation.y = Math.PI / 4;
+          roof.position.y = topY + 1.8; roof.castShadow = true;
+          hg.add(roof);
         } else {
-          for (let f = 0; f < floors; f++) {
-            const fy = 0.5 + f * fh + fh / 2;
-            const body = new THREE.Mesh(new THREE.BoxGeometry(w, fh, d), wMat);
-            body.position.y = fy; body.castShadow = true; body.receiveShadow = true;
-            hg.add(body);
-
-            const ledge = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, 0.3, d + 1.0), rMat);
-            ledge.position.y = 0.5 + (f + 1) * fh;
-            hg.add(ledge);
-
-            [-w * 0.28, 0, w * 0.28].forEach((wx, idx) => {
-              if (f === 0 && idx === 1) {
-                const door = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.0, 0.3), doorMat);
-                door.position.set(0, 2.0, d / 2 + 0.05);
-                hg.add(door);
-              } else {
-                const wm = (f + idx) % 2 === 0 ? winLitMat : winDarkMat;
-                const winF = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.8, 0.2), wm);
-                winF.position.set(wx, fy + 0.2, d / 2 + 0.05);
-                const winB = winF.clone(); winB.position.z = -d / 2 - 0.05;
-                hg.add(winF, winB);
-              }
-            });
-          }
-
-          const topY = 0.5 + floors * fh;
-          if (style === 1) {
-            const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.82, 3.6, 4), rMat);
-            roof.rotation.y = Math.PI / 4;
-            roof.position.y = topY + 1.8; roof.castShadow = true;
-            hg.add(roof);
-          } else {
-            const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.8, d + 0.4), wMat);
-            parapet.position.y = topY + 0.4;
-            const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.8, 12), winDarkMat);
-            tank.position.set(w * 0.25, topY + 1.2, -d * 0.25);
-            hg.add(parapet, tank);
-          }
+          const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.8, d + 0.4), wMat);
+          parapet.position.y = topY + 0.4;
+          hg.add(parapet);
         }
 
         cityGroup.add(hg);
         addSolidBox(x, z, w + 1.2, d + 1.2);
       }
 
-      function nearRoadOrLandmark(x, z) {
-        if (isInRiver(x, z, 22)) return true;
-        if (Math.abs(x - kstX) < 76 && Math.abs(z - kstZ) < 58) return true;
-        if (Math.abs(x - 96) < 46 && Math.abs(z + 58) < 24) return true;
-        if (isNearCircle(x, z, 38)) return true;
-        for (const r of roadSegments) {
-          const vx = r.x2 - r.x1, vz = r.z2 - r.z1;
-          const t = Math.max(0, Math.min(1, ((x - r.x1) * vx + (z - r.z1) * vz) / (vx * vx + vz * vz)));
-          const dist = Math.hypot(x - (r.x1 + t * vx), z - (r.z1 + t * vz));
-          if (dist < (r.width / 2 + 16)) return true;
+      ZONES.forEach(z => {
+        for (let bx = z.x + 25; bx < z.x + z.w - 20; bx += 48) {
+          for (let bz = z.y + 25; bz < z.y + z.h - 20; bz += 48) {
+            if (nearRoadOrRiver(bx, bz)) continue;
+            const style = Math.abs(bx + bz) % 3;
+            const floors = style === 2 ? 3 : (1 + (Math.abs(bz) % 2));
+            buildRealisticHouse(bx, bz, style, floors);
+          }
         }
-        return false;
-      }
+      });
 
-      for (let x = -380; x <= 320; x += 44) {
-        for (let z = -300; z <= 320; z += 44) {
-          if (nearRoadOrLandmark(x, z)) continue;
-          const style = Math.abs(x + z) % 3;
-          const floors = style === 2 ? 3 + (Math.abs(x) % 2) : (1 + (Math.abs(z) % 2));
-          buildRealisticHouse(x, z, style, floors);
-        }
-      }
-
-      for (let i = 0; i < 85; i++) {
-        const tx = (Math.random() - 0.5) * 700, tz = (Math.random() - 0.5) * 650;
-        if (nearRoadOrLandmark(tx, tz)) continue;
+      for (let i = 0; i < 95; i++) {
+        const tx = 60 + Math.random() * 1050;
+        const tz = 40 + Math.random() * 1180;
+        if (nearRoadOrRiver(tx, tz)) continue;
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.6, 6), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
         trunk.position.set(tx, 1.8, tz);
         const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 1), new THREE.MeshStandardMaterial({ color: 0x15803d }));
@@ -1251,63 +926,19 @@
         cityGroup.add(trunk, leaf);
       }
 
-      const pedestrians = [];
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b66, roughness: 0.7 });
-      const shirtCols = [0xef4444, 0x3b82f6, 0xfacc15, 0x10b981, 0xf97316, 0xec4899, 0xffffff];
-      const pantMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
-
-      function spawnPedestrians() {
-        const paths = [
-          { x1: 20, z1: -175, x2: 20, z2: -35 },
-          { x1: 20, z1: 35, x2: 20, z2: 180 },
-          { x1: -20, z1: -175, x2: -20, z2: -35 },
-          { x1: 5, z1: -62, x2: 140, z2: -86 },
-          { x1: 65, z1: -45, x2: 130, z2: -45 }
-        ];
-        for (let i = 0; i < 24; i++) {
-          const p = paths[i % paths.length];
-          const pg = new THREE.Group();
-          const sMat = new THREE.MeshStandardMaterial({ color: shirtCols[i % shirtCols.length] });
-
-          const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), skinMat);
-          head.position.y = 1.62;
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.26), sMat);
-          body.position.y = 1.12; body.castShadow = true;
-          const legL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), pantMat);
-          legL.position.set(-0.12, 0.42, 0);
-          const legR = legL.clone(); legR.position.x = 0.12;
-          const armL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.16), sMat);
-          armL.position.set(-0.32, 1.12, 0);
-          const armR = armL.clone(); armR.position.x = 0.32;
-
-          pg.add(head, body, legL, legR, armL, armR);
-          cityGroup.add(pg);
-          pedestrians.push({
-            mesh: pg, legL, legR, armL, armR,
-            x1: p.x1, z1: p.z1, x2: p.x2, z2: p.z2,
-            t: Math.random(), dir: Math.random() > 0.5 ? 1 : -1, speed: 0.03 + Math.random() * 0.025
-          });
-        }
-      }
-      spawnPedestrians();
-
-      const KOTA_TASKS = [
-        { title: "Ghode Wala Chauraha pahuncho", x: 0, z: 0 },
-        { title: "KST Pal Sunset Road pahuncho", x: 96, z: -92 },
-        { title: "Seven Wonders Park visit karo", x: 64, z: -58 },
-        { title: "Car Circle (Gumanpura) pahuncho", x: 185, z: -30 },
-        { title: "Vigyan Nagar Circle pahuncho", x: 145, z: 170 },
-        { title: "Talwandi Circle pahuncho", x: -135, z: 210 },
-        { title: "Statue of Liberty Circle pahuncho", x: -165, z: 15 },
-        { title: "Chambal Hanging Bridge cross karo", x: brMidX, z: brMidZ }
-      ];
+      // Tasks mapped directly to your 13 Kota Zones
+      const KOTA_TASKS = ZONES.map(z => ({
+        title: `${z.name} pahuncho`,
+        x: z.x + z.w / 2,
+        z: z.y + z.h / 2
+      }));
       let currentTaskIdx = 0;
 
       const beacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(5.5, 5.5, 26, 20, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+        new THREE.CylinderGeometry(6, 6, 28, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
       );
-      beacon.position.y = 13;
+      beacon.position.y = 14;
       cityGroup.add(beacon);
 
       let playerMesh = null;
@@ -1317,14 +948,20 @@
         rivals.forEach(r => cityGroup.remove(r.mesh));
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
-        for (let i = 0; i < 8; i++) {
+        const lanes = [
+          { x1: 580, z1: 580, x2: 580, z2: 1120 },
+          { x1: 620, z1: 210, x2: 580, z2: 520 },
+          { x1: 280, z1: 580, x2: 730, z2: 640 },
+          { x1: 80, z1: 1170, x2: 970, z2: 1120 },
+          { x1: 745, z1: 350, x2: 1030, z2: 1240 }
+        ];
+        for (let i = 0; i < 6; i++) {
           const spec = CARS[(i * 2 + 1) % CARS.length];
           const m = buildCarMesh(spec, false);
-          const roadX = i % 2 === 0 ? 8.5 : -8.5;
-          m.position.set(roadX, 0, -240 + i * 65);
-          m.rotation.y = i % 2 === 0 ? 0 : Math.PI;
+          const ln = lanes[i % lanes.length];
+          m.position.set(ln.x1, 0.1, ln.z1);
           cityGroup.add(m);
-          rivals.push({ mesh: m, speed: 14 + Math.random() * 6, dir: i % 2 === 0 ? 1 : -1 });
+          rivals.push({ mesh: m, ln, t: Math.random(), dir: i % 2 === 0 ? 1 : -1, speed: 0.04 + Math.random() * 0.03 });
         }
       }
 
@@ -1344,17 +981,6 @@
             carSpeed *= 0.45;
           }
         }
-        for (const c of solidCircles) {
-          const dx = playerMesh.position.x - c.x;
-          const dz = playerMesh.position.z - c.z;
-          const minDist = c.r + carR;
-          const dist = Math.hypot(dx, dz) || 0.01;
-          if (dist < minDist) {
-            playerMesh.position.x = c.x + (dx / dist) * minDist;
-            playerMesh.position.z = c.z + (dz / dist) * minDist;
-            carSpeed *= 0.45;
-          }
-        }
         for (const r of rivals) {
           const dx = playerMesh.position.x - r.mesh.position.x;
           const dz = playerMesh.position.z - r.mesh.position.z;
@@ -1364,8 +990,6 @@
             const push = (minDist - dist) * 0.6;
             playerMesh.position.x += (dx / dist) * push;
             playerMesh.position.z += (dz / dist) * push;
-            r.mesh.position.x -= (dx / dist) * push * 0.5;
-            r.mesh.position.z -= (dz / dist) * push * 0.5;
             carSpeed *= 0.55;
           }
         }
@@ -1518,7 +1142,7 @@
 
         if (playerMesh) cityGroup.remove(playerMesh);
         playerMesh = buildCarMesh(CARS[selectedCarId], true);
-        playerMesh.position.set(8.5, 0, 55);
+        playerMesh.position.set(660, 0.1, 920); // Vigyan Nagar Spawn
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
 
@@ -1531,7 +1155,7 @@
 
       function updateTaskUI() {
         const t = KOTA_TASKS[currentTaskIdx];
-        beacon.position.set(t.x, 13, t.z);
+        beacon.position.set(t.x, 14, t.z);
         document.getElementById("taskBox").textContent = `TASK: ${t.title} (+500 🪙)`;
       }
 
@@ -1546,77 +1170,62 @@
 
       const mmCtx = document.getElementById("minimap").getContext("2d");
       function drawMinimap() {
-        const S = 156, scale = 0.17, cx = S / 2 + 8, cy = S / 2 + 6;
+        const S = 156, scale = 0.12;
         mmCtx.fillStyle = "#0b1120";
         mmCtx.fillRect(0, 0, S, S);
 
-        mmCtx.save();
-        mmCtx.translate(cx + brMidX * scale, cy + brMidZ * scale);
-        mmCtx.rotate(-brAng);
-        mmCtx.fillStyle = "#2563eb";
-        mmCtx.fillRect(-riverLen * scale / 2, -riverWidth * scale / 2, riverLen * scale, riverWidth * scale);
-        mmCtx.restore();
+        // Zones on minimap
+        ZONES.forEach(z => {
+          mmCtx.fillStyle = z.color;
+          mmCtx.globalAlpha = 0.55;
+          mmCtx.fillRect(z.x * scale + 6, z.y * scale + 4, z.w * scale, z.h * scale);
+          mmCtx.globalAlpha = 1;
+        });
 
-        mmCtx.fillStyle = "#3b82f6";
-        mmCtx.fillRect(cx + (kstX - kstW / 2) * scale, cy + (kstZ - kstD / 2) * scale, kstW * scale, kstD * scale);
+        // River on minimap
+        mmCtx.strokeStyle = "#38bdf8";
+        mmCtx.lineWidth = 5;
+        mmCtx.lineCap = "round";
+        mmCtx.beginPath();
+        mmCtx.moveTo(RIVER[0][0] * scale + 6, RIVER[0][1] * scale + 4);
+        RIVER.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
+        mmCtx.stroke();
 
-        mmCtx.strokeStyle = "#475569";
-        mmCtx.lineWidth = 3.8;
-        roadSegments.forEach(r => {
+        // Roads on minimap
+        ROADS.forEach(r => {
+          mmCtx.strokeStyle = "#475569";
+          mmCtx.lineWidth = 3;
           mmCtx.beginPath();
-          mmCtx.moveTo(cx + r.x1 * scale, cy + r.z1 * scale);
-          mmCtx.lineTo(cx + r.x2 * scale, cy + r.z2 * scale);
+          mmCtx.moveTo(r[0][0] * scale + 6, r[0][1] * scale + 4);
+          r.slice(1).forEach(p => mmCtx.lineTo(p[0] * scale + 6, p[1] * scale + 4));
+          mmCtx.stroke();
+
+          mmCtx.strokeStyle = "#fbbf24";
+          mmCtx.lineWidth = 0.7;
           mmCtx.stroke();
         });
 
-        mmCtx.save();
-        mmCtx.translate(cx + brMidX * scale, cy + brMidZ * scale);
-        mmCtx.rotate(-brAng);
-        mmCtx.fillStyle = "#cbd5e1";
-        mmCtx.fillRect(-3.5, -65 * scale, 7, 130 * scale);
-        mmCtx.restore();
-
-        mmCtx.font = "bold 7px sans-serif";
-        mmCtx.textAlign = "center";
-        Object.values(CIRCLES).forEach(c => {
-          const mx = cx + c.x * scale, my = cy + c.z * scale;
-          mmCtx.fillStyle = "#475569";
-          mmCtx.beginPath();
-          mmCtx.arc(mx, my, 4.2, 0, Math.PI * 2);
-          mmCtx.fill();
-          mmCtx.fillStyle = "#cbd5e1";
-          mmCtx.beginPath();
-          mmCtx.arc(mx, my, 2.0, 0, Math.PI * 2);
-          mmCtx.fill();
-          mmCtx.fillStyle = "#e2e8f0";
-          mmCtx.fillText(c.name, mx, my - 5);
-        });
-
-        mmCtx.fillStyle = "#7dd3fc";
-        mmCtx.fillText("KST", cx + kstX * scale, cy + kstZ * scale + 2);
-        mmCtx.fillStyle = "#86efac";
-        mmCtx.fillText("7 Wonders", cx + 96 * scale, cy - 58 * scale + 6);
-        mmCtx.fillText("Bridge", cx + brMidX * scale, cy + brMidZ * scale - 4);
-
+        // Task Beacon
         const t = KOTA_TASKS[currentTaskIdx];
         mmCtx.fillStyle = "#22c55e";
         mmCtx.beginPath();
-        mmCtx.arc(cx + t.x * scale, cy + t.z * scale, 4.2, 0, Math.PI * 2);
+        mmCtx.arc(t.x * scale + 6, t.z * scale + 4, 4.5, 0, Math.PI * 2);
         mmCtx.fill();
 
-        const px = cx + playerMesh.position.x * scale;
-        const py = cy + playerMesh.position.z * scale;
+        // Player Arrow
+        const px = playerMesh.position.x * scale + 6;
+        const py = playerMesh.position.z * scale + 4;
         mmCtx.save();
         mmCtx.translate(px, py);
         mmCtx.rotate(-carYaw);
-        mmCtx.fillStyle = "#facc15";
-        mmCtx.strokeStyle = "#000";
-        mmCtx.lineWidth = 1.2;
+        mmCtx.fillStyle = "#ef4444";
+        mmCtx.strokeStyle = "#fff";
+        mmCtx.lineWidth = 1;
         mmCtx.beginPath();
-        mmCtx.moveTo(0, -6.5);
-        mmCtx.lineTo(4.8, 5.2);
-        mmCtx.lineTo(0, 2.5);
-        mmCtx.lineTo(-4.8, 5.2);
+        mmCtx.moveTo(0, -5.5);
+        mmCtx.lineTo(4.2, 4.5);
+        mmCtx.lineTo(0, 2);
+        mmCtx.lineTo(-4.2, 4.5);
         mmCtx.closePath();
         mmCtx.fill();
         mmCtx.stroke();
@@ -1634,25 +1243,6 @@
           camera.position.set(0, 2.7, 7.2);
           camera.lookAt(0, 0.85, 0);
         } else if (gameState === "playing" && playerMesh) {
-          refStrips.forEach((strip, idx) => {
-            strip.position.x = (kstX - 20) + Math.sin(now * 0.003 + idx * 0.6) * 2.5;
-          });
-
-          pedestrians.forEach(p => {
-            p.t += p.speed * p.dir * dt;
-            if (p.t > 1) { p.t = 1; p.dir = -1; }
-            if (p.t < 0) { p.t = 0; p.dir = 1; }
-            const px = p.x1 + (p.x2 - p.x1) * p.t;
-            const pz = p.z1 + (p.z2 - p.z1) * p.t;
-            p.mesh.position.set(px, 0, pz);
-            p.mesh.rotation.y = Math.atan2((p.x2 - p.x1) * p.dir, (p.z2 - p.z1) * p.dir);
-            const sw = Math.sin(now * 0.008 + p.t * 20) * 0.55;
-            p.legL.rotation.x = sw;
-            p.legR.rotation.x = -sw;
-            p.armL.rotation.x = -sw * 0.8;
-            p.armR.rotation.x = sw * 0.8;
-          });
-
           const spec = CARS[selectedCarId];
           const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
           if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
@@ -1682,11 +1272,11 @@
 
           playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
           playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
-          playerMesh.position.x = Math.max(-540, Math.min(540, playerMesh.position.x));
-          playerMesh.position.z = Math.max(-540, Math.min(540, playerMesh.position.z));
+          playerMesh.position.x = Math.max(-200, Math.min(1300, playerMesh.position.x));
+          playerMesh.position.z = Math.max(-200, Math.min(1400, playerMesh.position.z));
 
           resolveCollisions();
-          playerMesh.position.y = getBridgeHeight(playerMesh.position.x, playerMesh.position.z);
+          playerMesh.position.y = 0.1;
           playerMesh.rotation.y = carYaw;
 
           if (playerMesh.userData.frontWheels) {
@@ -1707,14 +1297,27 @@
           ), 0.14);
           camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.1, playerMesh.position.z);
 
+          // Update Rivals along roads
           rivals.forEach(r => {
-            r.mesh.position.z += r.speed * r.dir * dt;
-            if (r.mesh.position.z > 330) r.mesh.position.z = -310;
-            if (r.mesh.position.z < -320) r.mesh.position.z = 320;
+            r.t += r.speed * r.dir * dt;
+            if (r.t > 1) { r.t = 1; r.dir = -1; }
+            if (r.t < 0) { r.t = 0; r.dir = 1; }
+            const rx = r.ln.x1 + (r.ln.x2 - r.ln.x1) * r.t;
+            const rz = r.ln.z1 + (r.ln.z2 - r.ln.z1) * r.t;
+            r.mesh.position.set(rx, 0.1, rz);
+            r.mesh.rotation.y = Math.atan2(-(r.ln.x2 - r.ln.x1) * r.dir, -(r.ln.z2 - r.ln.z1) * r.dir);
           });
 
+          // Area detection
+          const hitZone = ZONES.find(z =>
+            playerMesh.position.x >= z.x && playerMesh.position.x <= z.x + z.w &&
+            playerMesh.position.z >= z.y && playerMesh.position.z <= z.y + z.h
+          );
+          document.getElementById("areaTxt").textContent = hitZone ? hitZone.name : "Kota Outskirts";
+
+          // Task check
           const t = KOTA_TASKS[currentTaskIdx];
-          if (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) < 18) {
+          if (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) < 22) {
             coins += 500;
             saveState();
             showToast("TASK COMPLETE! +500 Coins 🪙");
@@ -1747,7 +1350,7 @@
       const spIv = setInterval(() => {
         sp += 4;
         document.getElementById("splashBar").style.width = sp + "%";
-        document.getElementById("splashTxt").textContent = `Loading Mega Kota City 3D... ${sp}%`;
+        document.getElementById("splashTxt").textContent = `Loading Kota Map 3D... ${sp}%`;
         if (sp >= 100) {
           clearInterval(spIv);
           document.getElementById("splash").style.display = "none";
