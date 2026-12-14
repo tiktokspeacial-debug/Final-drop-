@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Smooth Ramps, Gopiya Cut & Underpass</title>
+  <title>Kota Turbo 3D - Forward Ramp Bridges & Small Circles</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -211,16 +211,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>SMOOTH RAMPS • GOPIYA ROUTE CUT • DECORATED UNDERPASS</p>
+      <p>FORWARD RAMPS • SMALL CIRCLES • GOPIYA CUT & UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v16.0 (Zero-Step Smooth Ramps + Gopiya Cut + Underpass)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v17.0 (Forward Climbing Ramps + Small Circles)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Smooth Ramps • Gopiya Circuit Cut • Underpass • KST • Junction</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Forward Bridge Ramps • Small Circles • Gopiya Cut • Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -276,8 +276,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Smooth Bridges (Bina Dhak-Dhak Ke)</b>
-          <span style="color:#94a3b8;">Single sloped ramp, plain damar top road aur smooth descent par bina jhatke drive karein!</span>
+          <b>1. Forward Climbing Bridges & Small Circles</b>
+          <span style="color:#94a3b8;">Aage badhte hue bridge ke ramp par chadhein, upar chalein, aage se utarein aur chhote circles se niklein!</span>
         </div>
         <div class="car-card">
           <b>2. Gopiya Circuit Cut & Decorated Underpass</b>
@@ -532,14 +532,14 @@
       }
 
       // =========================================================================
-      // CONTINUOUS SMOOTH RAMPS (NO STEP BLOCKS) + GOPIYA CUT + UNDERPASS
+      // FORWARD-CLIMBING RAMPS + SMALL CIRCLES + GOPIYA CUT + UNDERPASS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
       scene.add(cityGroup);
 
       const solidBoxes = [];
-      const continuousRamps = []; // Exact mathematical ramp functions for zero-step smooth y
+      const continuousRamps = [];
       const AREA_LIST = [];
       const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
@@ -603,7 +603,6 @@
         return sp;
       }
 
-      // Clean road cut helper with cut lines & intersection cutouts
       function addRoadCut(x1, z1, x2, z2, width = 38, label = "") {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
@@ -664,39 +663,33 @@
         AREA_LIST.push({ name: "Grand Kota Gate", x: 0, z: Z_GATE });
       })();
 
-      // Smooth Sloped Bridge: Single angled climb ramp + plain horizontal top deck + single angled descent ramp
-      function buildSmoothBridge(zStart, zEnd, width = 28, peakH = 6.5, label = "Bridge") {
-        const totalLen = Math.abs(zStart - zEnd);
-        const dir = zEnd < zStart ? -1 : 1; // -1 for going North (-Z)
+      // Forward-climbing Bridge: zEntry (larger Z, where car enters going -Z) climbs UP to peakH,
+      // then flat top deck, then zExit (smaller Z, ahead) slopes DOWN to ground y=0.
+      function buildForwardBridge(zEntry, zExit, width = 28, peakH = 6.5, label = "Bridge") {
+        const totalLen = Math.abs(zEntry - zExit);
         const rampLen = totalLen * 0.28;
         const flatLen = totalLen - rampLen * 2;
         const slopeAngle = Math.atan2(peakH, rampLen);
         const rampHyp = Math.hypot(rampLen, peakH);
 
-        // 1. Climb ramp (from ground y=0 to y=peakH)
-        const zClimbStart = zStart;
-        const zClimbEnd = zStart + dir * rampLen;
-        const zClimbMid = (zClimbStart + zClimbEnd) / 2;
-
+        // 1. Entry climb ramp (car enters at zEntry going toward zExit, climbing from y=0 to y=peakH)
+        const zClimbMid = zEntry - rampLen / 2;
         const climbDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
         climbDeck.scale.set(width, 0.7, rampHyp);
         climbDeck.position.set(0, peakH / 2, zClimbMid);
-        climbDeck.rotation.x = dir * slopeAngle;
+        climbDeck.rotation.x = slopeAngle; // positive rotation around +X tilts front (-Z) upward
         cityGroup.add(climbDeck);
 
         [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
           const r1 = new THREE.Mesh(unitBoxGeo, railYellowMat);
           r1.scale.set(0.8, 1.2, rampHyp);
           r1.position.set(rx, peakH / 2 + 0.7, zClimbMid);
-          r1.rotation.x = dir * slopeAngle;
+          r1.rotation.x = slopeAngle;
           cityGroup.add(r1);
         });
 
-        // 2. Plain flat top road (at y=peakH)
-        const zFlatStart = zClimbEnd;
-        const zFlatEnd = zEnd - dir * rampLen;
-        const zFlatMid = (zFlatStart + zFlatEnd) / 2;
-
+        // 2. Flat top road at y=peakH
+        const zFlatMid = (zEntry + zExit) / 2;
         const flatDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
         flatDeck.scale.set(width, 0.75, flatLen + 1.5);
         flatDeck.position.set(0, peakH, zFlatMid);
@@ -709,10 +702,9 @@
           cityGroup.add(r2);
         });
 
-        // Pillars under flat deck
         const pierCount = Math.max(2, Math.floor(flatLen / 28));
         for (let p = 0; p < pierCount; p++) {
-          const pz = zFlatStart + (zFlatEnd - zFlatStart) * ((p + 0.5) / pierCount);
+          const pz = (zEntry - rampLen) - flatLen * ((p + 0.5) / pierCount);
           [-width / 2 + 2.5, width / 2 - 2.5].forEach(px => {
             const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, peakH, 8), pillarMat);
             pier.position.set(px, peakH / 2, pz);
@@ -720,41 +712,35 @@
           });
         }
 
-        // 3. Descent ramp (from y=peakH back to ground y=0)
-        const zDescStart = zFlatEnd;
-        const zDescEnd = zEnd;
-        const zDescMid = (zDescStart + zDescEnd) / 2;
-
+        // 3. Forward exit descent ramp (from y=peakH at zExit+rampLen down to y=0 at zExit)
+        const zDescMid = zExit + rampLen / 2;
         const descDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
         descDeck.scale.set(width, 0.7, rampHyp);
         descDeck.position.set(0, peakH / 2, zDescMid);
-        descDeck.rotation.x = -dir * slopeAngle;
+        descDeck.rotation.x = -slopeAngle; // tilts front (-Z) downward toward zExit
         cityGroup.add(descDeck);
 
         [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
           const r3 = new THREE.Mesh(unitBoxGeo, railYellowMat);
           r3.scale.set(0.8, 1.2, rampHyp);
           r3.position.set(rx, peakH / 2 + 0.7, zDescMid);
-          r3.rotation.x = -dir * slopeAngle;
+          r3.rotation.x = -slopeAngle;
           cityGroup.add(r3);
         });
 
-        // Register exact continuous elevation formula (zero step/dhak-dhak!)
-        const zMin = Math.min(zStart, zEnd);
-        const zMax = Math.max(zStart, zEnd);
         continuousRamps.push({
           cx: 0,
-          zMin,
-          zMax,
+          zMin: zExit,
+          zMax: zEntry,
           halfW: width * 0.65,
           getY: (z) => {
-            const distFromStart = Math.abs(z - zStart);
-            if (distFromStart <= rampLen) {
-              return (distFromStart / rampLen) * peakH + 0.25;
+            const dEntry = zEntry - z; // 0 at entry, rampLen at top of climb
+            if (dEntry >= 0 && dEntry <= rampLen) {
+              return (dEntry / rampLen) * peakH + 0.25;
             }
-            const distFromEnd = Math.abs(z - zEnd);
-            if (distFromEnd <= rampLen) {
-              return (distFromEnd / rampLen) * peakH + 0.25;
+            const dExit = z - zExit; // 0 at exit, rampLen at start of descent
+            if (dExit >= 0 && dExit <= rampLen) {
+              return (dExit / rampLen) * peakH + 0.25;
             }
             return peakH + 0.25;
           },
@@ -766,15 +752,14 @@
         cityGroup.add(lbl);
       }
 
-      // Smooth Underpass along Z: entry slope -> plain tunnel floor -> exit slope + clean cut + decor
-      function buildSmoothUnderpassZ(zStart, zEnd, width = 28, depthY = -4.2, label = "Underpass") {
-        const totalLen = Math.abs(zStart - zEnd);
-        const midZ = (zStart + zEnd) / 2;
+      // Smooth Underpass along Z
+      function buildSmoothUnderpassZ(zEntry, zExit, width = 28, depthY = -4.2, label = "Underpass") {
+        const totalLen = Math.abs(zEntry - zExit);
+        const midZ = (zEntry + zExit) / 2;
         const rampLen = totalLen * 0.24;
         const flatLen = totalLen - rampLen * 2;
 
-        // Clean cut markers at entry & exit
-        [zStart, zEnd].forEach(cutZ => {
+        [zEntry, zExit].forEach(cutZ => {
           [-width / 2 - 1.2, width / 2 + 1.2].forEach(px => {
             const post = new THREE.Mesh(unitBoxGeo, railYellowMat);
             post.scale.set(1.6, 4.5, 2.2);
@@ -783,13 +768,11 @@
           });
         });
 
-        // Plain flat underpass floor
         const floor = new THREE.Mesh(unitBoxGeo, underpassFloorMat);
         floor.scale.set(width, 0.5, flatLen + 4);
         floor.position.set(0, depthY, midZ);
         cityGroup.add(floor);
 
-        // Decorated side walls & lights
         [-width / 2, width / 2].forEach(wx => {
           const wall = new THREE.Mesh(unitBoxGeo, tunnelWallMat);
           wall.scale.set(1.5, 7.6, flatLen);
@@ -821,18 +804,16 @@
           cityGroup.add(light);
         }
 
-        const zMin = Math.min(zStart, zEnd);
-        const zMax = Math.max(zStart, zEnd);
         continuousRamps.push({
           cx: 0,
-          zMin,
-          zMax,
+          zMin: zExit,
+          zMax: zEntry,
           halfW: width * 0.65,
           getY: (z) => {
-            const dStart = Math.abs(z - zStart);
-            if (dStart <= rampLen) return (dStart / rampLen) * depthY + 0.25;
-            const dEnd = Math.abs(z - zEnd);
-            if (dEnd <= rampLen) return (dEnd / rampLen) * depthY + 0.25;
+            const dEntry = zEntry - z;
+            if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * depthY + 0.25;
+            const dExit = z - zExit;
+            if (dExit >= 0 && dExit <= rampLen) return (dExit / rampLen) * depthY + 0.25;
             return depthY + 0.25;
           },
           tag: ` (${label})`
@@ -843,55 +824,51 @@
         cityGroup.add(lbl);
       }
 
-      // Smooth Chouraha / Circle with clear road cuts
-      function addChourahaAt(cx, cz, islandR = 14, apronR = 56, label = "Chouraha") {
-        const apron = new THREE.Mesh(new THREE.CylinderGeometry(apronR, apronR, 0.25, 28), damarMat);
+      // Small Circle helper: keeps name "सर्कल/चौराहा", small island radius (5)
+      function addSmallCircleAt(cx, cz, islandR = 5, apronR = 36, label = "सर्कल") {
+        const apron = new THREE.Mesh(new THREE.CylinderGeometry(apronR, apronR, 0.25, 24), damarMat);
         apron.position.set(cx, 0.12, cz);
         cityGroup.add(apron);
-        const kerb = new THREE.Mesh(new THREE.CylinderGeometry(islandR + 0.8, islandR + 1.2, 0.7, 28), railYellowMat);
-        kerb.position.set(cx, 0.35, cz);
-        const island = new THREE.Mesh(new THREE.CylinderGeometry(islandR - 0.4, islandR, 0.9, 28), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
-        island.position.set(cx, 0.45, cz);
+        const kerb = new THREE.Mesh(new THREE.CylinderGeometry(islandR + 0.5, islandR + 0.7, 0.6, 24), railYellowMat);
+        kerb.position.set(cx, 0.3, cz);
+        const island = new THREE.Mesh(new THREE.CylinderGeometry(islandR - 0.3, islandR, 0.8, 24), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
+        island.position.set(cx, 0.4, cz);
         cityGroup.add(kerb, island);
         solidBoxes.push({ minX: cx - islandR, maxX: cx + islandR, minZ: cz - islandR, maxZ: cz + islandR });
         const lbl = makeSpriteLabel(label, "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.position.set(cx, 11, cz);
+        lbl.position.set(cx, 10, cz);
         cityGroup.add(lbl);
         AREA_LIST.push({ name: label, x: cx, z: cz });
       }
 
-      // 1. Anantpura Pulia (10s smooth sloped bridge)
-      buildSmoothBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 28, 6.5, "अनंतपुरा पुलिया (10s)");
+      // 1. Anantpura Pulia (10s forward-climbing bridge)
+      buildForwardBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 28, 6.5, "अनंतपुरा पुलिया (10s)");
       AREA_LIST.push({ name: "अनंतपुरा पुलिया", x: 0, z: (Z_ANANTPURA_PULIA_START + Z_ANANTPURA_PULIA_END) / 2 });
 
-      // 2. Anantpura Chouraha
-      addChourahaAt(0, Z_ANANTPURA_CHOURAHA, 14, 54, "अनंतपुरा चौराहा (55s)");
+      // 2. Anantpura Circle (small)
+      addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
-      // 3. Gopiya / Gobariya Bawdi Route Cut + Dakaniya Talab -> Vishwakarma Chauraha + 10s Smooth Underpass
+      // 3. Gopiya / Gobariya Bawdi Circle + Cut + 10s Underpass
       (function buildGopiyaCutAndUnderpass() {
         const gz = Z_GOBARIYA_BAWDI;
-        addChourahaAt(0, gz, 14, 56, "गोपीया / गोबरिया बावड़ी कट (70s)");
-
-        // Gopiya circuit branch cut to Dakaniya Talab & Vishwakarma Chauraha
+        addSmallCircleAt(0, gz, 5, 38, "गोपीया सर्कल / गोबरिया बावड़ी (70s)");
         addRoadCut(18, gz, 480, gz - 140, 34, "गोपीया कट → डकनिया तालाब / विश्वकर्मा चौराहा");
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: gz - 100 });
-
-        // 10s smooth underpass
         buildSmoothUnderpassZ(Z_GOBARIYA_BAWDI, Z_GOBARIYA_UNDER_END, 28, -4.2, "गोबरिया बावड़ी 10s अंडरपास");
       })();
 
-      // 4. City Mall Bridge (10s) & 5s Bridge (both smooth sloped)
-      buildSmoothBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 28, 6.5, "सिटी मॉल ब्रिज (10s)");
+      // 4. City Mall Bridge (10s) & 5s Bridge (forward-climbing)
+      buildForwardBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 28, 6.5, "सिटी मॉल ब्रिज (10s)");
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
-      buildSmoothBridge(Z_CITY_MALL_END, Z_BRIDGE_5S_END, 26, 5.5, "5s ब्रिज");
+      buildForwardBridge(Z_CITY_MALL_END, Z_BRIDGE_5S_END, 26, 5.5, "5s ब्रिज");
 
-      // 5. Vigyan Nagar Large Bridge (15s smooth sloped)
-      buildSmoothBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 30, 7.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
+      // 5. Vigyan Nagar Large Bridge (15s forward-climbing)
+      buildForwardBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 30, 7.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      // 6. Aerodrome Bridge (5s) + Tunnel to Sanjay Nagar & Dussehra Maidan
+      // 6. Aerodrome Bridge (5s forward-climbing) + Tunnel to Sanjay Nagar & Dussehra Maidan
       (function buildAerodromeAndTunnel() {
-        buildSmoothBridge(Z_AERODROME_OVAL, Z_AERODROME_OVAL_END, 32, 6.5, "एरोड्रम ब्रिज (5s)");
+        buildForwardBridge(Z_AERODROME_OVAL, Z_AERODROME_OVAL_END, 32, 6.5, "एरोड्रम ब्रिज (5s)");
         const az = (Z_AERODROME_OVAL + Z_AERODROME_OVAL_END) / 2;
 
         const tLen = 640, tW = 24, tDepth = -4.2;
@@ -927,13 +904,13 @@
         AREA_LIST.push({ name: "दशहरा मैदान", x: 580, z: az });
       })();
 
-      // 7. Chhawani Pulia (10s smooth sloped)
-      buildSmoothBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 28, 6.5, "छावनी पुलिया (10s)");
+      // 7. Chhawani Pulia (10s forward-climbing)
+      buildForwardBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 28, 6.5, "छावनी पुलिया (10s)");
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
 
-      // 8. 5s Chouraha -> 2s -> Kotri Smooth Bridge + Crossing Underpass
-      addChourahaAt(0, Z_CHOURAHA_5S, 13, 52, "चौराहा (190s)");
-      buildSmoothBridge(Z_KOTRI_START, Z_KOTRI_END, 26, 6.5, "कोटड़ी ब्रिज (5s)");
+      // 8. Small Circle (190s) -> Kotri Forward Bridge (5s) + Crossing Underpass
+      addSmallCircleAt(0, Z_CHOURAHA_5S, 5, 36, "सर्कल (190s)");
+      buildForwardBridge(Z_KOTRI_START, Z_KOTRI_END, 26, 6.5, "कोटड़ी ब्रिज (5s)");
       (function buildKotriCrossingUnderpass() {
         const kz = (Z_KOTRI_START + Z_KOTRI_END) / 2;
         const under = new THREE.Mesh(unitBoxGeo, underpassFloorMat);
@@ -956,10 +933,10 @@
         });
       })();
 
-      // 9. KST (किशोर सागर तालाब) FULL AREA
+      // 9. KST (किशोर सागर तालाब) FULL AREA + Small Circle
       (function buildKSTFullArea() {
         const kstZ = Z_KST;
-        addChourahaAt(0, kstZ, 14, 54, "केएसटी चौराहा (207s)");
+        addSmallCircleAt(0, kstZ, 5, 36, "केएसटी सर्कल (207s)");
 
         const lakeCenterX = -165, lakeCenterZ = kstZ;
         const kstPark = new THREE.Mesh(unitBoxGeo, new THREE.MeshBasicMaterial({ color: 0x3f6212 }));
@@ -991,9 +968,9 @@
         AREA_LIST.push({ name: "KST (किशोर सागर तालाब एरिया)", x: lakeCenterX, z: lakeCenterZ });
       })();
 
-      // 10. JDB College Circle & Kota Junction Station
-      addChourahaAt(0, Z_JDB, 14, 54, "जेडीबी कॉलेज सर्कल (217s)");
-      addChourahaAt(0, Z_JUNCTION, 18, 66, "कोटा जंक्शन स्टेशन (257s)");
+      // 10. JDB Small Circle & Kota Junction Station
+      addSmallCircleAt(0, Z_JDB, 5, 36, "जेडीबी कॉलेज सर्कल (217s)");
+      addSmallCircleAt(0, Z_JUNCTION, 6, 42, "कोटा जंक्शन स्टेशन (257s)");
       const stationBld = new THREE.Mesh(unitBoxGeo, new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
       stationBld.scale.set(160, 24, 44);
       stationBld.position.set(0, 12, Z_JUNCTION - 105);
@@ -1011,7 +988,6 @@
         });
       }
 
-      // Smooth continuous elevation without any stepped blocks
       function getCarElevation(x, z) {
         for (let i = 0; i < continuousRamps.length; i++) {
           const r = continuousRamps[i];
