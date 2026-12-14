@@ -13,6 +13,21 @@
     }
     canvas { display: block; position: fixed; inset: 0; z-index: 1; }
 
+    #rotateOverlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(2, 6, 23, 0.96);
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 24px; gap: 14px;
+    }
+    #rotateOverlay button {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fff; border: 2px solid #fde047; padding: 12px 26px;
+      border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    @media (orientation: portrait) {
+      #rotateOverlay { display: flex; }
+    }
+
     #splash {
       position: fixed; inset: 0; z-index: 100;
       background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
@@ -181,6 +196,13 @@
 </head>
 <body>
 
+  <div id="rotateOverlay">
+    <div style="font-size:44px;">📱🔄</div>
+    <h2 style="color:#facc15;">Landscape Mode Required</h2>
+    <p style="color:#cbd5e1;font-size:14px;max-width:300px;">Game ko seedha landscape mein chalane ke liye neeche button dabaye ya phone rotate karein.</p>
+    <button onclick="goFullScreen()">PLAY IN LANDSCAPE</button>
+  </div>
+
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
@@ -188,7 +210,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Mega Kota City 3D... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v2.3</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v2.4</div>
   </div>
 
   <div id="matchLoad">
@@ -203,7 +225,7 @@
   <div id="lobby">
     <div class="top-bar">
       <div class="pill coin-pill">🪙 Coins: <span id="coinTxt">0</span></div>
-      <div class="pill" style="cursor:pointer;" onclick="goFullScreen()">⛶ Fullscreen</div>
+      <div class="pill" style="cursor:pointer;" onclick="goFullScreen()">⛶ Landscape Fullscreen</div>
     </div>
 
     <div class="left-menu">
@@ -365,14 +387,30 @@
         setTimeout(() => { t.style.display = "none"; }, 2200);
       }
 
-      window.goFullScreen = function() {
-        const el = document.documentElement;
-        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock("landscape").catch(() => {});
-        }
+      function updateRotatePrompt() {
+        const ro = document.getElementById("rotateOverlay");
+        if (ro) ro.style.display = window.innerHeight > window.innerWidth ? "flex" : "none";
+      }
+
+      window.goFullScreen = async function() {
+        try {
+          const el = document.documentElement;
+          if (!document.fullscreenElement && el.requestFullscreen) {
+            await el.requestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch (e) {}
+        setTimeout(() => {
+          onResize();
+          updateRotatePrompt();
+        }, 180);
       };
-      document.addEventListener("pointerdown", window.goFullScreen, { once: true });
+      document.addEventListener("pointerdown", () => {
+        if (!document.fullscreenElement) window.goFullScreen();
+      }, { passive: true });
+      updateRotatePrompt();
 
       function getViewportSize() {
         return { w: window.innerWidth, h: window.innerHeight };
@@ -692,7 +730,6 @@
         kunhadi:   { name: "Kunhadi", x: -340, z: -220, color: 0x22c55e, r: 9.0, type: "warrior" }
       };
 
-      // Chaudi Roads (width 32 - 34)
       addRoad(0, -340, 0, 360, 34, true);
       addRoad(-270, 15, 340, -30, 34, true);
       addRoad(-165, 15, -135, 210, 32, true);
@@ -702,7 +739,6 @@
       addRoad(0, -210, 185, -210, 32, true);
       addRoad(185, -210, 185, -30, 32, true);
       addRoad(-420, -220, 0, -210, 32, true);
-      // Bridge Road: Kunhadi (-340,-220) to CAD Circle (-165, 15)
       addRoad(-340, -220, -165, 15, 32, false);
 
       function buildWarriorStatue(col) {
@@ -729,7 +765,6 @@
         return sg;
       }
 
-      // 1. Kota Ghode Wala Chauraha Statue
       function buildHorseStatue() {
         const hg = new THREE.Group();
         const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
@@ -767,7 +802,6 @@
         return hg;
       }
 
-      // 2. Statue of Liberty
       function buildLibertyStatue() {
         const lg = new THREE.Group();
         const pedMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.65 });
@@ -805,7 +839,6 @@
         return lg;
       }
 
-      // 3. Car Circle Statue
       function buildCarStatue() {
         const cg = new THREE.Group();
         const pedMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.25 });
@@ -902,7 +935,6 @@
         }
       }
 
-      // Chambal River + Road-Aligned Driveable Hanging Bridge
       const brX1 = -340, brZ1 = -220, brX2 = -165, brZ2 = 15;
       const brDx = brX2 - brX1, brDz = brZ2 - brZ1;
       const brRoadLen = Math.hypot(brDx, brDz);
@@ -1053,7 +1085,6 @@
         hg.add(plinth);
 
         if (style === 0) {
-          // Modern Box House (Cantilevered box + Balcony)
           const box1 = new THREE.Mesh(new THREE.BoxGeometry(w, fh, d), wMat);
           box1.position.y = 0.5 + fh / 2; box1.castShadow = true; box1.receiveShadow = true;
           const upperBox = new THREE.Mesh(new THREE.BoxGeometry(w * 0.82, fh, d * 0.85), rMat);
@@ -1066,7 +1097,6 @@
           wideWin.position.set(w * 0.1, 0.5 + fh + fh * 0.5, d * 0.85 / 2 - d * 0.05 + 0.08);
           hg.add(box1, upperBox, balconyGlass, door, wideWin);
         } else {
-          // Classic Bungalow or Multi-story Box
           for (let f = 0; f < floors; f++) {
             const fy = 0.5 + f * fh + fh / 2;
             const body = new THREE.Mesh(new THREE.BoxGeometry(w, fh, d), wMat);
@@ -1323,4 +1353,318 @@
         const el = document.getElementById(id);
         el.addEventListener("pointerdown", (e) => { e.preventDefault(); onD(); });
         el.addEventListener("pointerup", onU);
-        el.addEventListener("pointerleave",l
+        el.addEventListener("pointerleave", onU);
+        el.addEventListener("pointercancel", onU);
+      }
+      bindBtn("btnL", () => { steerVal = 1; }, () => { if (steerVal > 0) steerVal = 0; });
+      bindBtn("btnR", () => { steerVal = -1; }, () => { if (steerVal < 0) steerVal = 0; });
+      bindBtn("btnFwd", () => { fwdOn = true; }, () => { fwdOn = false; });
+      bindBtn("btnBack", () => { backOn = true; }, () => { backOn = false; });
+      bindBtn("btnNitro", () => { nitroOn = true; }, () => { nitroOn = false; });
+
+      const joyWrap = document.getElementById("joystickWrap");
+      const joyKnob = document.getElementById("joystickKnob");
+      let joyActive = false;
+
+      function updateJoystick(e) {
+        const r = joyWrap.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        let dx = e.clientX - cx;
+        let dy = e.clientY - cy;
+        const maxR = 38;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        steerVal = -(dx / maxR);
+        joyKnob.style.left = (35 + dx) + "px";
+        joyKnob.style.top = (35 + dy) + "px";
+      }
+
+      joyWrap.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        joyActive = true;
+        joyWrap.setPointerCapture(e.pointerId);
+        updateJoystick(e);
+      });
+      joyWrap.addEventListener("pointermove", (e) => {
+        if (!joyActive) return;
+        e.preventDefault();
+        updateJoystick(e);
+      });
+      function resetJoystick() {
+        joyActive = false;
+        steerVal = 0;
+        joyKnob.style.left = "35px";
+        joyKnob.style.top = "35px";
+      }
+      joyWrap.addEventListener("pointerup", resetJoystick);
+      joyWrap.addEventListener("pointercancel", resetJoystick);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp" || e.key === "w") fwdOn = true;
+        if (e.key === "ArrowDown" || e.key === "s") backOn = true;
+        if (e.key === "ArrowLeft" || e.key === "a") steerVal = 1;
+        if (e.key === "ArrowRight" || e.key === "d") steerVal = -1;
+        if (e.key === " ") nitroOn = true;
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowUp" || e.key === "w") fwdOn = false;
+        if (e.key === "ArrowDown" || e.key === "s") backOn = false;
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ArrowRight" || e.key === "d") steerVal = 0;
+        if (e.key === " ") nitroOn = false;
+      });
+
+      window.startMatchLoading = function() {
+        window.goFullScreen();
+        document.getElementById("lobby").style.display = "none";
+        const ml = document.getElementById("matchLoad");
+        ml.style.display = "flex";
+        let p = 0;
+        const iv = setInterval(() => {
+          p += 5;
+          document.getElementById("matchBar").style.width = p + "%";
+          document.getElementById("matchTxt").textContent = p + "%";
+          if (p >= 100) {
+            clearInterval(iv);
+            ml.style.display = "none";
+            launchCity();
+          }
+        }, 45);
+      };
+
+      function launchCity() {
+        gameState = "playing";
+        showroomGroup.visible = false;
+        cityGroup.visible = true;
+        renderer.shadowMap.enabled = document.getElementById("gfxSelect").value === "high";
+
+        if (playerMesh) cityGroup.remove(playerMesh);
+        playerMesh = buildCarMesh(CARS[selectedCarId], true);
+        playerMesh.position.set(8, 0, 55);
+        cityGroup.add(playerMesh);
+        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+
+        currentTaskIdx = Math.floor(Math.random() * KOTA_TASKS.length);
+        updateTaskUI();
+        spawnRivals();
+        window.setCtrlMode(ctrlMode);
+        document.getElementById("gameHud").style.display = "block";
+      }
+
+      function updateTaskUI() {
+        const t = KOTA_TASKS[currentTaskIdx];
+        beacon.position.set(t.x, 13, t.z);
+        document.getElementById("taskBox").textContent = `TASK: ${t.title} (+500 🪙)`;
+      }
+
+      window.exitToLobby = function() {
+        gameState = "lobby";
+        cityGroup.visible = false;
+        showroomGroup.visible = true;
+        document.getElementById("gameHud").style.display = "none";
+        document.getElementById("lobby").style.display = "block";
+        refreshLobbyCar();
+      };
+
+      const mmCtx = document.getElementById("minimap").getContext("2d");
+      function drawMinimap() {
+        const S = 156, scale = 0.17, cx = S / 2 + 8, cy = S / 2 + 6;
+        mmCtx.fillStyle = "#0b1120";
+        mmCtx.fillRect(0, 0, S, S);
+
+        mmCtx.fillStyle = "#3b82f6";
+        mmCtx.fillRect(cx + (kstX - kstW / 2) * scale, cy + (kstZ - kstD / 2) * scale, kstW * scale, kstD * scale);
+
+        mmCtx.strokeStyle = "#475569";
+        mmCtx.lineWidth = 3.8;
+        roadSegments.forEach(r => {
+          mmCtx.beginPath();
+          mmCtx.moveTo(cx + r.x1 * scale, cy + r.z1 * scale);
+          mmCtx.lineTo(cx + r.x2 * scale, cy + r.z2 * scale);
+          mmCtx.stroke();
+        });
+
+        mmCtx.font = "bold 7px sans-serif";
+        mmCtx.textAlign = "center";
+        Object.values(CIRCLES).forEach(c => {
+          const mx = cx + c.x * scale, my = cy + c.z * scale;
+          mmCtx.fillStyle = "#cbd5e1";
+          mmCtx.beginPath();
+          mmCtx.arc(mx, my, 2.5, 0, Math.PI * 2);
+          mmCtx.fill();
+          mmCtx.fillStyle = "#e2e8f0";
+          mmCtx.fillText(c.name, mx, my - 4);
+        });
+
+        mmCtx.fillStyle = "#7dd3fc";
+        mmCtx.fillText("KST", cx + kstX * scale, cy + kstZ * scale + 2);
+        mmCtx.fillStyle = "#86efac";
+        mmCtx.fillText("7 Wonders", cx + 96 * scale, cy - 58 * scale + 6);
+        mmCtx.fillText("Bridge", cx + brMidX * scale, cy + brMidZ * scale - 4);
+
+        const t = KOTA_TASKS[currentTaskIdx];
+        mmCtx.fillStyle = "#22c55e";
+        mmCtx.beginPath();
+        mmCtx.arc(cx + t.x * scale, cy + t.z * scale, 4.2, 0, Math.PI * 2);
+        mmCtx.fill();
+
+        const px = cx + playerMesh.position.x * scale;
+        const py = cy + playerMesh.position.z * scale;
+        mmCtx.save();
+        mmCtx.translate(px, py);
+        mmCtx.rotate(-carYaw);
+        mmCtx.fillStyle = "#facc15";
+        mmCtx.strokeStyle = "#000";
+        mmCtx.lineWidth = 1.2;
+        mmCtx.beginPath();
+        mmCtx.moveTo(0, -6.5);
+        mmCtx.lineTo(4.8, 5.2);
+        mmCtx.lineTo(0, 2.5);
+        mmCtx.lineTo(-4.8, 5.2);
+        mmCtx.closePath();
+        mmCtx.fill();
+        mmCtx.stroke();
+        mmCtx.restore();
+      }
+
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (gameState === "lobby") {
+          showroomGroup.rotation.y += 0.55 * dt;
+          camera.position.set(0, 2.7, 7.2);
+          camera.lookAt(0, 0.85, 0);
+        } else if (gameState === "playing" && playerMesh) {
+          refStrips.forEach((strip, idx) => {
+            strip.position.x = (kstX - 20) + Math.sin(now * 0.003 + idx * 0.6) * 2.5;
+          });
+
+          pedestrians.forEach(p => {
+            p.t += p.speed * p.dir * dt;
+            if (p.t > 1) { p.t = 1; p.dir = -1; }
+            if (p.t < 0) { p.t = 0; p.dir = 1; }
+            const px = p.x1 + (p.x2 - p.x1) * p.t;
+            const pz = p.z1 + (p.z2 - p.z1) * p.t;
+            p.mesh.position.set(px, 0, pz);
+            p.mesh.rotation.y = Math.atan2((p.x2 - p.x1) * p.dir, (p.z2 - p.z1) * p.dir);
+            const sw = Math.sin(now * 0.008 + p.t * 20) * 0.55;
+            p.legL.rotation.x = sw;
+            p.legR.rotation.x = -sw;
+            p.armL.rotation.x = -sw * 0.8;
+            p.armR.rotation.x = sw * 0.8;
+          });
+
+          const spec = CARS[selectedCarId];
+          const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
+          if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
+          else nitroFuel = Math.min(100, nitroFuel + 12 * dt);
+
+          document.getElementById("nitroBarFill").style.width = nitroFuel + "%";
+          const nBtn = document.getElementById("btnNitro");
+          nBtn.classList.toggle("active", nitroActive);
+          nBtn.innerHTML = `NITRO<span>${nitroActive ? "ON" : "OFF"}</span>`;
+
+          const top = spec.top * (nitroActive ? 1.32 : 1);
+          const accel = spec.accel * (nitroActive ? 1.6 : 1);
+
+          if (fwdOn) {
+            carSpeed = Math.min(top, carSpeed + accel * dt);
+          } else if (backOn) {
+            if (carSpeed > 0.5) carSpeed = Math.max(0, carSpeed - 24 * dt);
+            else carSpeed = Math.max(-14, carSpeed - 10 * dt);
+          } else {
+            carSpeed *= Math.pow(0.45, dt);
+            if (Math.abs(carSpeed) < 0.2) carSpeed = 0;
+          }
+
+          if (Math.abs(carSpeed) > 0.3) {
+            carYaw += steerVal * 1.9 * dt * Math.sign(carSpeed);
+          }
+
+          playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
+          playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
+          playerMesh.position.x = Math.max(-540, Math.min(540, playerMesh.position.x));
+          playerMesh.position.z = Math.max(-540, Math.min(540, playerMesh.position.z));
+
+          resolveCollisions();
+          playerMesh.position.y = getBridgeHeight(playerMesh.position.x, playerMesh.position.z);
+          playerMesh.rotation.y = carYaw;
+
+          if (playerMesh.userData.frontWheels) {
+            playerMesh.userData.frontWheels.forEach(fw => { fw.rotation.y = steerVal * 0.42; });
+          }
+          if (playerMesh.userData.allWheels) {
+            playerMesh.userData.allWheels.forEach(w => { w.rotation.x -= carSpeed * dt * 2.2; });
+          }
+          if (playerMesh.userData.flames) {
+            playerMesh.userData.flames.forEach(f => { f.visible = nitroActive; });
+          }
+
+          const camDist = nitroActive ? 8.6 : 7.4;
+          camera.position.lerp(new THREE.Vector3(
+            playerMesh.position.x + Math.sin(carYaw) * camDist,
+            playerMesh.position.y + 3.6,
+            playerMesh.position.z + Math.cos(carYaw) * camDist
+          ), 0.14);
+          camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.1, playerMesh.position.z);
+
+          rivals.forEach(r => {
+            r.mesh.position.z += r.speed * r.dir * dt;
+            if (r.mesh.position.z > 330) r.mesh.position.z = -310;
+            if (r.mesh.position.z < -320) r.mesh.position.z = 320;
+          });
+
+          const t = KOTA_TASKS[currentTaskIdx];
+          if (Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) < 18) {
+            coins += 500;
+            saveState();
+            showToast("TASK COMPLETE! +500 Coins 🪙");
+            currentTaskIdx = (currentTaskIdx + 1) % KOTA_TASKS.length;
+            updateTaskUI();
+          }
+
+          document.getElementById("speedNum").textContent = Math.floor(Math.abs(carSpeed) * 3.6);
+          drawMinimap();
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      function onResize() {
+        const s = getViewportSize();
+        camera.aspect = s.w / s.h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(s.w, s.h);
+        updateRotatePrompt();
+      }
+      window.addEventListener("resize", onResize);
+      window.addEventListener("orientationchange", () => setTimeout(onResize, 220));
+
+      saveState();
+      refreshLobbyCar();
+      requestAnimationFrame(animate);
+
+      let sp = 0;
+      const spIv = setInterval(() => {
+        sp += 4;
+        document.getElementById("splashBar").style.width = sp + "%";
+        document.getElementById("splashTxt").textContent = `Loading Mega Kota City 3D... ${sp}%`;
+        if (sp >= 100) {
+          clearInterval(spIv);
+          document.getElementById("splash").style.display = "none";
+          document.getElementById("lobby").style.display = "block";
+          gameState = "lobby";
+        }
+      }, 50);
+    } catch (err) {
+      showErr("INIT ERROR: " + err.message);
+    }
+  </script>
+</body>
+</html>
