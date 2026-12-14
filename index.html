@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Marked Grass Box Removed</title>
+  <title>Kota Turbo 3D - Large Anantpura Bridge</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>MARKED GRASS BOX REMOVED • GOBARIYA UNDERPASS</p>
+      <p>LARGE ANANTPURA BRIDGE • GOBARIYA CIRCLE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v58.0 (Grass Box Inside White Circle Mark Removed)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v59.0 (Expanded Anantpura Pulia Bridge to Match Marked Span)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Clean Marked Area • Dark Green Circle Bands • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Large Anantpura Bridge • Gobariya Circle • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Clean Marked Area & Dark Green Circle Bands</b>
-          <span style="color:#94a3b8;">White circle mark ke beech ka grass box hata diya gaya hai!</span>
+          <b>1. Large Anantpura Bridge & Gobariya Circle</b>
+          <span style="color:#94a3b8;">Anantpura pulia bridge ko bada kiya gaya hai aur Gobariya circle safe hai!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // MARKED GRASS BOX REMOVED; GOBARIYA CIRCLE & UNDERPASS PRESERVED
+      // LARGE ANANTPURA PULIA BRIDGE MATCHING HIGHLIGHTED SPAN (116114.jpg)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -604,7 +604,7 @@
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
-      const Z_ANANTPURA_PULIA_END   = Z_ANANTPURA_PULIA_START - 10 * BASE_RATE;
+      const Z_ANANTPURA_PULIA_END   = Z_ANANTPURA_PULIA_START - 22 * BASE_RATE;
       const Z_ANANTPURA_CHOURAHA    = Z_ANANTPURA_PULIA_END - 5 * BASE_RATE;
       const Z_GOBARIYA_UNDER_START  = Z_ANANTPURA_CHOURAHA - 15 * BASE_RATE;
       const Z_GOBARIYA_UNDER_END    = Z_GOBARIYA_UNDER_START - 10 * BASE_RATE;
@@ -867,7 +867,6 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // Grass box inside the white circle mark has been removed
         const cScale = 0.72;
         const circleGrp = new THREE.Group();
         circleGrp.position.set(0, 0, midZ);
@@ -1218,7 +1217,7 @@
         AREA_LIST.push({ name: label, x: cx, z: cz });
       }
 
-      buildPlainBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 30, 8.5, "अनंतपुरा पुलिया (10s)");
+      buildPlainBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 34, 9.5, "अनंतपुरा पुलिया (बड़ा ब्रिज)");
       AREA_LIST.push({ name: "अनंतपुरा पुलिया", x: 0, z: (Z_ANANTPURA_PULIA_START + Z_ANANTPURA_PULIA_END) / 2 });
 
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
