@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Blue Line Grass Box at Gobariya Underpass</title>
+  <title>Kota Turbo 3D - Grass Removed From Both Sides of Circle</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>BLUE LINE GRASS BOX • GOBARIYA UNDERPASS</p>
+      <p>GRASS REMOVED FROM CIRCLE SIDES • GOBARIYA UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v52.0 (Grass Box Moved From Red Mark to Blue Line Edge)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v53.0 (Grass Removed From Both Left & Right Sides of Circle)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Blue Line Grass Box • Compact Circle • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Clean Circle Sides • Blue Line Grass Box • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Blue Line Grass Box & Compact Circle</b>
-          <span style="color:#94a3b8;">Red mark se hatakar blue line wali jagah par grass box aur compact circle!</span>
+          <b>1. Clean Circle Sides & Blue Line Grass Box</b>
+          <span style="color:#94a3b8;">Circle ke dono taraf se ghas hata di gayi hai aur blue line par grass box!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GRASS BOX MOVED FROM RED MARK TO BLUE LINE EDGE (116104.png)[span_4](start_span)[span_4](end_span)
+      // GRASS REMOVED FROM BOTH SIDES OF CIRCLE; BLUE LINE GRASS BOX KEPT
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -825,7 +825,6 @@
         return fg;
       }
 
-      // Grass box placed along the blue line edge at the underpass entry
       function buildBlueLineGrassBox(cx, cz, boxW, boxD) {
         const boxGrp = new THREE.Group();
         boxGrp.position.set(cx, 0.48, cz);
@@ -917,10 +916,9 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // Grass box placed along the blue line edge at the underpass entry
         cityGroup.add(buildBlueLineGrassBox(0, zEntry - 2, 22.5, 4.4));
 
-        // Compact scaled Gobariya Circle keeping all full design details
+        // Compact Gobariya Circle with borders, lattice & sculpture (no grass on either side of circle)
         const cScale = 0.72;
         const circleGrp = new THREE.Group();
         circleGrp.position.set(0, 0, midZ);
@@ -937,13 +935,6 @@
         outerWhiteBorder.rotation.x = -Math.PI / 2;
         outerWhiteBorder.position.set(0, 0.48, 0);
 
-        const darkGrassBaseRing = new THREE.Mesh(
-          new THREE.RingGeometry(innerWhiteR + 0.35, outerWhiteR - 0.4, 44),
-          new THREE.MeshLambertMaterial({ color: 0x14532d, side: THREE.DoubleSide })
-        );
-        darkGrassBaseRing.rotation.x = -Math.PI / 2;
-        darkGrassBaseRing.position.set(0, 0.52, 0);
-
         const innerWhiteBorder = new THREE.Mesh(
           new THREE.RingGeometry(innerWhiteR - 0.35, innerWhiteR + 0.35, 44),
           new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
@@ -951,38 +942,7 @@
         innerWhiteBorder.rotation.x = -Math.PI / 2;
         innerWhiteBorder.position.set(0, 0.50, 0);
 
-        circleGrp.add(outerWhiteBorder, darkGrassBaseRing, innerWhiteBorder);
-
-        const grassMinR = innerWhiteR + 0.5;
-        const grassMaxR = outerWhiteR - 0.55;
-        const bladeCount = 150;
-        for (let b = 0; b < bladeCount; b++) {
-          const ang = (b / bladeCount) * Math.PI * 2 + (b % 3) * 0.04;
-          const rFrac = ((b * 37) % 100) / 100;
-          const rPos = grassMinR + rFrac * (grassMaxR - grassMinR);
-          const gx = Math.cos(ang) * rPos;
-          const gz = Math.sin(ang) * rPos;
-          const bladeH = 0.9 + ((b * 13) % 4) * 0.1;
-
-          const blade = new THREE.Mesh(
-            new THREE.ConeGeometry(0.16, bladeH, 5),
-            b % 2 === 0 ? darkGrassBladeA : darkGrassBladeB
-          );
-          blade.position.set(gx, 0.52 + bladeH / 2, gz);
-          blade.rotation.z = Math.sin(ang * 3 + b) * 0.18;
-          blade.rotation.x = Math.cos(ang * 2 + b) * 0.16;
-          circleGrp.add(blade);
-        }
-
-        const grassBandMidR = (grassMinR + grassMaxR) / 2;
-        const flowerCount = 20;
-        for (let f = 0; f < flowerCount; f++) {
-          const ang = (f / flowerCount) * Math.PI * 2 + 0.14;
-          const rOff = grassBandMidR + Math.cos(f * 2.3) * 0.8;
-          const fx = Math.cos(ang) * rOff;
-          const fz = Math.sin(ang) * rOff;
-          circleGrp.add(buildSubtleLowPinkFlower(fx, 0.52, fz));
-        }
+        circleGrp.add(outerWhiteBorder, innerWhiteBorder);
 
         const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
         [0.45, -0.45].forEach(ly => {
