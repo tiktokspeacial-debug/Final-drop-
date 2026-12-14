@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Per-Car Upper Path Lock</title>
+  <title>Kota Turbo 3D - Open Diagonal Lattice Over Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>PER-CAR UPPER PATH LOCK • GOBARIYA UNDERPASS</p>
+      <p>OPEN DIAGONAL LATTICE OVER UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v41.0 (Per-Car Upper Lock Along Marked Red Path Only)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v42.0 (Open Diagonal Lattice Grid Showing Underpass Below)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Per-Car Upper Lock • Open Underpass • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Open Diagonal Lattice • Visible Underpass Below • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Per-Car Upper Path Lock & Open Underpass</b>
-          <span style="color:#94a3b8;">Jo gadi red marked upper path se jayegi usi ke liye upr ka hissa lock hoga; baaki underpass se neeche ja sakti hain!</span>
+          <b>1. Open Diagonal Lattice Over Underpass</b>
+          <span style="color:#94a3b8;">Circle ke beech tirchi jali jisme se neeche underpass ka road dikhta hai!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // PER-CAR UPPER LOCK ALONG RED-MARKED PATH ONLY
+      // OPEN DIAGONAL LATTICE GRID OVER UNDERPASS (MATCHING REFERENCE IMAGES)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -602,7 +602,7 @@
       const darkPoleMat = new THREE.MeshBasicMaterial({ color: 0x1f2937 });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
       const greenGrassMat = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
-      const gridBarMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+      const gridBarMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
@@ -782,6 +782,7 @@
         cityGroup.add(lbl);
       }
 
+      // Gobariya Bawdi with open diagonal lattice grid in center showing the underpass below[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -836,43 +837,44 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        const upperApronR = 32;
+        // Green ring & white curbs around the open diagonal lattice opening (no solid center fill so underpass shows through!)[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)
         const outerR = 9.5;
-        const gridR = 5.5;
-
-        const upperDeckRing = new THREE.Mesh(
-          new THREE.RingGeometry(gridR, upperApronR, 36),
-          new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
-        );
-        upperDeckRing.rotation.x = -Math.PI / 2;
-        upperDeckRing.position.set(0, 0.35, midZ);
-        cityGroup.add(upperDeckRing);
+        const gridR = 5.6;
 
         const outerCurb = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 0.5, outerR + 0.7, 0.55, 32), railWhiteMat);
         outerCurb.position.set(0, 0.55, midZ);
-        const greenRing = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 0.7, 32), greenGrassMat);
-        greenRing.position.set(0, 0.62, midZ);
-        const innerCurb = new THREE.Mesh(new THREE.CylinderGeometry(gridR + 0.6, gridR + 0.8, 0.8, 32), railWhiteMat);
-        innerCurb.position.set(0, 0.68, midZ);
+        const greenRing = new THREE.Mesh(
+          new THREE.RingGeometry(gridR + 0.6, outerR, 36),
+          new THREE.MeshBasicMaterial({ color: 0x4d7c0f, side: THREE.DoubleSide })
+        );
+        greenRing.rotation.x = -Math.PI / 2;
+        greenRing.position.set(0, 0.92, midZ);
+        const innerCurb = new THREE.Mesh(
+          new THREE.RingGeometry(gridR - 0.2, gridR + 0.5, 36),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        );
+        innerCurb.rotation.x = -Math.PI / 2;
+        innerCurb.position.set(0, 0.95, midZ);
         cityGroup.add(outerCurb, greenRing, innerCurb);
 
-        const barCount = 4;
-        for (let i = -barCount; i <= barCount; i++) {
-          const offset = (i / (barCount + 1)) * (gridR * 1.65);
-          const span = Math.sqrt(Math.max(0, gridR * gridR - offset * offset)) * 2;
-          if (span > 0.8) {
-            const barX = new THREE.Mesh(unitBoxGeo, gridBarMat);
-            barX.scale.set(span, 0.45, 0.45);
-            barX.position.set(0, 0.52, midZ + offset);
+        // Diagonal lattice bars (45° and -45°) with open gaps so you can see the underpass below[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)
+        const barOffsets = [-3.6, -1.8, 0, 1.8, 3.6];
+        [Math.PI / 4, -Math.PI / 4].forEach(diagAngle => {
+          barOffsets.forEach(off => {
+            const maxHalf = Math.sqrt(Math.max(0, gridR * gridR - off * off));
+            const span = maxHalf * 1.9;
+            if (span > 1.2) {
+              const bar = new THREE.Mesh(unitBoxGeo, gridBarMat);
+              bar.scale.set(0.32, 0.28, span);
+              const cosA = Math.cos(diagAngle), sinA = Math.sin(diagAngle);
+              bar.position.set(cosA * off, 0.75, midZ + sinA * off);
+              bar.rotation.y = diagAngle;
+              cityGroup.add(bar);
+            }
+          });
+        });
 
-            const barZ = new THREE.Mesh(unitBoxGeo, gridBarMat);
-            barZ.scale.set(0.45, 0.45, span);
-            barZ.position.set(offset, 0.52, midZ);
-            cityGroup.add(barX, barZ);
-          }
-        }
-
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (ऊपर) & 3-कार अंडरपास (नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (जाली से अंडरपास दृश्य)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1226,22 +1228,18 @@
         });
       }
 
-      // Per-car upper lock state: only locked for a car that drives on the red-marked upper side path
       let playerUpperLocked = false;
 
       function getCarElevationForEntity(x, z, prevY, stateObj) {
         const inGobZone = z <= Z_GOBARIYA_UNDER_START + 25 && z >= Z_GOBARIYA_UNDER_END - 25;
 
-        // If car enters the red-marked side road (|x| > 12.5) near Gobariya, lock upper level for THIS car only
         if (inGobZone && Math.abs(x) > 12.5 && prevY > -0.5) {
           stateObj.upperLocked = true;
         }
-        // Unlock once car exits the Gobariya zone
         if (!inGobZone) {
           stateObj.upperLocked = false;
         }
 
-        // If locked to upper path for this car, stay on upper level above underpass
         if (inGobZone && stateObj.upperLocked) {
           return { y: 0.45, tag: " (गोबरिया बावड़ी - ऊपर लॉक)" };
         }
