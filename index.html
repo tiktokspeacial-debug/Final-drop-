@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Clear Curved Turns Away From Bridge</title>
+  <title>Kota Turbo 3D - Gobariya Bawdi Chauraha & Open Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>SAFE CLEARANCE CURVED TURNS • WHITE-LINED BRIDGE</p>
+      <p>GOBARIYA BAWDI CENTER CHAURAHA • 3-CAR UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v36.0 (Green-Line Curved Turns Spaced Away From Bridge)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v37.0 (Gobariya Bawdi Center Chauraha + 3-Car Compact Underpass + Grass Cutout)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Clear Turn Paths Away From Bridge • White-Lined Curved Bridge • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Bawdi Center Chauraha • Open Underpass • Aerodrome Junction</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Safe-Clearance Curved Turns & White-Lined Bridge</b>
-          <span style="color:#94a3b8;">Bridge se safe doori par bane saaf curved turns aur white-lined curved bridge!</span>
+          <b>1. Gobariya Bawdi Center Chauraha & 3-Car Underpass</b>
+          <span style="color:#94a3b8;">Upar center circle chauraha jisme dono side ki roads milti hain, aur neeche khula 3-car underpass!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // SAFE-CLEARANCE CURVED TURNS AWAY FROM THE CURVED BRIDGE
+      // GOBARIYA BAWDI CENTER CHAURAHA + 3-CAR COMPACT UNDERPASS + GRASS CUTOUT[span_6](start_span)[span_6](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -630,30 +630,37 @@
       const Z_JDB                   = Z_KST - 10 * BASE_RATE;
       const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE;
 
-      const trenchHalfZ = 31;
-      const trenchHalfX = 222;
-      const zSouthEdge = Z_AERODROME_CENTER + trenchHalfZ;
-      const zNorthEdge = Z_AERODROME_CENTER - trenchHalfZ;
+      // Ground mesh segmented with clean cutouts over BOTH Gobariya Bawdi Underpass (Z) & Aerodrome Underpass (X)
+      const gobUnderHalfX = 11.5; // 3-car width (23 units) open trench above Gobariya underpass[span_7](start_span)[span_7](end_span)
+      const gobZMax = Z_GOBARIYA_UNDER_START;
+      const gobZMin = Z_GOBARIYA_UNDER_END;
 
-      const groundSouth = new THREE.Mesh(new THREE.PlaneGeometry(5200, 4000 - zSouthEdge), groundMat);
-      groundSouth.rotation.x = -Math.PI / 2;
-      groundSouth.position.set(0, 0, (4000 + zSouthEdge) / 2);
-      cityGroup.add(groundSouth);
+      const aeroTrenchHalfZ = 31;
+      const aeroTrenchHalfX = 222;
+      const zAeroSouth = Z_AERODROME_CENTER + aeroTrenchHalfZ;
+      const zAeroNorth = Z_AERODROME_CENTER - aeroTrenchHalfZ;
 
-      const groundNorth = new THREE.Mesh(new THREE.PlaneGeometry(5200, zNorthEdge - (-7200)), groundMat);
-      groundNorth.rotation.x = -Math.PI / 2;
-      groundNorth.position.set(0, 0, (zNorthEdge + (-7200)) / 2);
-      cityGroup.add(groundNorth);
+      function addGroundPatch(xMin, xMax, zMin, zMax) {
+        const w = xMax - xMin, d = zMax - zMin;
+        if (w <= 0 || d <= 0) return;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), groundMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set((xMin + xMax) / 2, 0, (zMin + zMax) / 2);
+        cityGroup.add(m);
+      }
 
-      const groundWestWing = new THREE.Mesh(new THREE.PlaneGeometry(2600 - trenchHalfX, trenchHalfZ * 2), groundMat);
-      groundWestWing.rotation.x = -Math.PI / 2;
-      groundWestWing.position.set(-(2600 + trenchHalfX) / 2, 0, Z_AERODROME_CENTER);
-      cityGroup.add(groundWestWing);
-
-      const groundEastWing = new THREE.Mesh(new THREE.PlaneGeometry(2600 - trenchHalfX, trenchHalfZ * 2), groundMat);
-      groundEastWing.rotation.x = -Math.PI / 2;
-      groundEastWing.position.set((2600 + trenchHalfX) / 2, 0, Z_AERODROME_CENTER);
-      cityGroup.add(groundEastWing);
+      // 1. South of Gobariya Underpass
+      addGroundPatch(-2600, 2600, gobZMax, 4000);
+      // 2. Gobariya Underpass Band (left & right wings outside the 3-car underpass opening)[span_8](start_span)[span_8](end_span)
+      addGroundPatch(-2600, -gobUnderHalfX, gobZMin, gobZMax);
+      addGroundPatch(gobUnderHalfX, 2600, gobZMin, gobZMax);
+      // 3. Between Gobariya Underpass and Aerodrome Underpass
+      addGroundPatch(-2600, 2600, zAeroSouth, gobZMin);
+      // 4. Aerodrome Underpass Band (left & right wings)
+      addGroundPatch(-2600, -aeroTrenchHalfX, zAeroNorth, zAeroSouth);
+      addGroundPatch(aeroTrenchHalfX, 2600, zAeroNorth, zAeroSouth);
+      // 5. North of Aerodrome Underpass
+      addGroundPatch(-2600, 2600, -7200, zAeroNorth);
 
       function makeSpriteLabel(text, bg = "rgba(15,23,42,0.92)", fg = "#fde047") {
         const c = document.createElement("canvas");
@@ -693,6 +700,7 @@
         }
       }
 
+      // Main Corridor South & North
       addPlainRoad(0, Z_GATE + 160, 0, Z_GOBARIYA_UNDER_START + 2, 42, "Main Kota Corridor (South)");
       addPlainRoad(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_AERODROME_CENTER + 190, 42, "");
       addPlainRoad(0, Z_AERODROME_CENTER - 190, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
@@ -780,7 +788,11 @@
         cityGroup.add(lbl);
       }
 
-      function buildSmoothUnderpassSlabZ(zEntry, zExit, width = 36, depthY = -8.5, label = "अंडरपास", withUpperCircle = false) {
+      // Gobariya Bawdi:
+      // 1) Compact 3-car wide underpass (width = 22) with grass removed so underpass is visible from above[span_9](start_span)[span_9](end_span)
+      // 2) Two side service roads (red lines in reference image) meeting the Center Chauraha Circle on top[span_10](start_span)[span_10](end_span)
+      // 3) Center Chauraha Circle directly at (0, midZ) intersecting the Dakaniya Talab cross road[span_11](start_span)[span_11](end_span)
+      function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
         const rampLen = totalLen * 0.28;
@@ -788,6 +800,7 @@
         const slopeAngle = Math.atan2(Math.abs(depthY), rampLen);
         const rampHyp = Math.hypot(rampLen, Math.abs(depthY));
 
+        // 1. 3-car wide concrete underpass slabs[span_12](start_span)[span_12](end_span)
         const entrySlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
         entrySlab.scale.set(width, 0.55, rampHyp + 2);
         entrySlab.position.set(0, depthY / 2, zEntry - rampLen / 2);
@@ -813,6 +826,7 @@
           return depthY;
         };
 
+        // Retaining side walls along the 3-car underpass trench
         const steps = 24;
         const stepLen = totalLen / steps;
         for (let i = 0; i <= steps; i++) {
@@ -822,65 +836,108 @@
           [-width / 2 - 0.5, width / 2 + 0.5].forEach(wx => {
             const wallH = Math.max(1.2, 0.2 - y);
             const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-            wall.scale.set(1.2, wallH, stepLen + 0.6);
+            wall.scale.set(1.0, wallH, stepLen + 0.6);
             wall.position.set(wx, y + wallH / 2, z);
             cityGroup.add(wall);
           });
+        }
 
-          if (i % 4 === 0 && Math.abs(z - midZ) > 42) {
-            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 7.5, 8), darkPoleMat);
-            pole.position.set(0, y + 4.1, z);
-            cityGroup.add(pole);
+        // 2. Two parallel upper service roads (the 2 red lines on the sides of the underpass)
+        // connecting directly from South & North main road into the Center Chauraha Circle[span_13](start_span)[span_13](end_span)!
+        [-21, 21].forEach(sx => {
+          addPlainRoad(sx, zEntry + 12, sx, zExit - 12, 16, "");
+        });
 
-            [[-0.75, 0], [0.75, 0], [0, -0.65], [0, 0.65]].forEach(([bx, bz]) => {
-              const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), warmLampMat);
-              bulb.position.set(bx, y + 7.7, z + bz);
-              cityGroup.add(bulb);
-            });
+        // 3. Cross road intersecting at the Center Chauraha Circle (Dakaniya Talab / Vishwakarma Chauraha + West side)[span_14](start_span)[span_14](end_span)
+        addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
+
+        // 4. Center Chauraha Roundabout Circle right at (0, midZ) above the underpass[span_15](start_span)[span_15](end_span)
+        const upperApronR = 32;
+        const outerR = 9.5;
+        const gridR = 5.5;
+
+        const upperDeckRing = new THREE.Mesh(
+          new THREE.RingGeometry(gridR, upperApronR, 36),
+          new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
+        );
+        upperDeckRing.rotation.x = -Math.PI / 2;
+        upperDeckRing.position.set(0, 0.35, midZ);
+        cityGroup.add(upperDeckRing);
+
+        const outerCurb = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 0.5, outerR + 0.7, 0.55, 32), railWhiteMat);
+        outerCurb.position.set(0, 0.55, midZ);
+        const greenRing = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 0.7, 32), greenGrassMat);
+        greenRing.position.set(0, 0.62, midZ);
+        const innerCurb = new THREE.Mesh(new THREE.CylinderGeometry(gridR + 0.6, gridR + 0.8, 0.8, 32), railWhiteMat);
+        innerCurb.position.set(0, 0.68, midZ);
+        cityGroup.add(outerCurb, greenRing, innerCurb);
+
+        const barCount = 4;
+        for (let i = -barCount; i <= barCount; i++) {
+          const offset = (i / (barCount + 1)) * (gridR * 1.65);
+          const span = Math.sqrt(Math.max(0, gridR * gridR - offset * offset)) * 2;
+          if (span > 0.8) {
+            const barX = new THREE.Mesh(unitBoxGeo, gridBarMat);
+            barX.scale.set(span, 0.45, 0.45);
+            barX.position.set(0, 0.52, midZ + offset);
+
+            const barZ = new THREE.Mesh(unitBoxGeo, gridBarMat);
+            barZ.scale.set(0.45, 0.45, span);
+            barZ.position.set(offset, 0.52, midZ);
+            cityGroup.add(barX, barZ);
           }
         }
 
-        if (withUpperCircle) {
-          const upperApronR = 32;
-          const outerR = 10.5;
-          const gridR = 6.0;
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (ऊपर) & 3-कार अंडरपास (नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.position.set(0, 14, midZ);
+        cityGroup.add(lbl);
 
-          const upperDeckRing = new THREE.Mesh(
-            new THREE.RingGeometry(gridR, upperApronR, 36),
-            new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
-          );
-          upperDeckRing.rotation.x = -Math.PI / 2;
-          upperDeckRing.position.set(0, 0.35, midZ);
-          cityGroup.add(upperDeckRing);
+        AREA_LIST.push({ name: "गोबरिया बावड़ी चौराहा (सेंटर)", x: 0, z: midZ });
+        AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ });
 
-          const outerCurb = new THREE.Mesh(new THREE.CylinderGeometry(outerR + 0.5, outerR + 0.7, 0.55, 32), railWhiteMat);
-          outerCurb.position.set(0, 0.55, midZ);
-          const greenRing = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 0.7, 32), greenGrassMat);
-          greenRing.position.set(0, 0.62, midZ);
-          const innerCurb = new THREE.Mesh(new THREE.CylinderGeometry(gridR + 0.6, gridR + 0.8, 0.8, 32), railWhiteMat);
-          innerCurb.position.set(0, 0.68, midZ);
-          cityGroup.add(outerCurb, greenRing, innerCurb);
+        // Register underpass elevation ONLY inside the 3-car underpass width (|x| <= width * 0.52)[span_16](start_span)[span_16](end_span)
+        continuousRamps.push({
+          cx: 0,
+          zMin: zExit,
+          zMax: zEntry,
+          halfW: width * 0.52,
+          getY: (z) => getUnderY(z) + 0.32,
+          tag: " (गोबरिया बावड़ी अंडरपास)"
+        });
+      }
 
-          const barCount = 4;
-          for (let i = -barCount; i <= barCount; i++) {
-            const offset = (i / (barCount + 1)) * (gridR * 1.65);
-            const span = Math.sqrt(Math.max(0, gridR * gridR - offset * offset)) * 2;
-            if (span > 0.8) {
-              const barX = new THREE.Mesh(unitBoxGeo, gridBarMat);
-              barX.scale.set(span, 0.45, 0.45);
-              barX.position.set(0, 0.52, midZ + offset);
+      // Simple underpass slab helper for Kotri crossing
+      function buildKotriUnderpassSlab(zEntry, zExit, width = 32, depthY = -7.2) {
+        const totalLen = Math.abs(zEntry - zExit);
+        const midZ = (zEntry + zExit) / 2;
+        const rampLen = totalLen * 0.28;
+        const flatLen = totalLen - rampLen * 2;
+        const slopeAngle = Math.atan2(Math.abs(depthY), rampLen);
+        const rampHyp = Math.hypot(rampLen, Math.abs(depthY));
 
-              const barZ = new THREE.Mesh(unitBoxGeo, gridBarMat);
-              barZ.scale.set(0.45, 0.45, span);
-              barZ.position.set(offset, 0.52, midZ);
-              cityGroup.add(barX, barZ);
-            }
-          }
+        const entrySlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        entrySlab.scale.set(width, 0.55, rampHyp + 2);
+        entrySlab.position.set(0, depthY / 2, zEntry - rampLen / 2);
+        entrySlab.rotation.x = -slopeAngle;
 
-          addPlainRoad(-260, midZ, 480, midZ - 110, 32, "गोबरिया बावड़ी ऊपरी रोड → डकनिया तालाब / विश्वकर्मा चौराहा");
-          AREA_LIST.push({ name: "गोबरिया बावड़ी सर्कल (ऊपर)", x: 0, z: midZ });
-          AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ - 80 });
-        }
+        const flatSlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        flatSlab.scale.set(width, 0.55, flatLen + 2);
+        flatSlab.position.set(0, depthY, midZ);
+
+        const exitSlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        exitSlab.scale.set(width, 0.55, rampHyp + 2);
+        exitSlab.position.set(0, depthY / 2, zExit + rampLen / 2);
+        exitSlab.rotation.x = slopeAngle;
+
+        cityGroup.add(entrySlab, flatSlab, exitSlab);
+
+        const getUnderY = (z) => {
+          const dEntry = zEntry - z;
+          if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * depthY;
+          const dExit = z - zExit;
+          if (dExit >= 0 && dExit <= rampLen) return (dExit / rampLen) * depthY;
+          return depthY;
+        };
 
         continuousRamps.push({
           cx: 0,
@@ -888,11 +945,11 @@
           zMax: zEntry,
           halfW: width * 0.58,
           getY: (z) => getUnderY(z) + 0.32,
-          tag: ` (${label})`
+          tag: " (कोटड़ी अंडरपास स्लैब)"
         });
       }
 
-      // Aerodrome Junction with well-spaced green-line curved turns away from the bridge
+      // Aerodrome Junction
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -903,30 +960,25 @@
         const uW = 58;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        // Curved turn roads routed wide outside the bridge deck (x around ±58 to ±135) for clean turning clearance
         const greenLineRoads = [
-          // South-Left wide-clearance turn
           [
             new THREE.Vector3(-14, 0.25, cz + 205),
             new THREE.Vector3(-62, 0.25, cz + 145),
             new THREE.Vector3(-135, 0.25, cz + 68),
             new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 26)
           ],
-          // South-Right wide-clearance turn
           [
             new THREE.Vector3(14, 0.25, cz + 205),
             new THREE.Vector3(62, 0.25, cz + 145),
             new THREE.Vector3(135, 0.25, cz + 68),
             new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 26)
           ],
-          // North-Left wide-clearance turn
           [
             new THREE.Vector3(-14, 0.25, cz - 205),
             new THREE.Vector3(-62, 0.25, cz - 145),
             new THREE.Vector3(-135, 0.25, cz - 68),
             new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 26)
           ],
-          // North-Right wide-clearance turn
           [
             new THREE.Vector3(14, 0.25, cz - 205),
             new THREE.Vector3(62, 0.25, cz - 145),
@@ -951,7 +1003,6 @@
           }
         });
 
-        // White-Lined Curved Overbridge on Left & Right of the Orange Base
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1013,7 +1064,6 @@
           });
         });
 
-        // Underpass & Cross Road (uW = 58)
         const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
         const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
 
@@ -1071,7 +1121,6 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        // Orange Circle Base + Minar Statue
         const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 1.4, 32), orangeBaseMat);
         orangeBase.position.set(0, 1.0, cz);
         cityGroup.add(orangeBase);
@@ -1121,7 +1170,8 @@
 
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
-      buildSmoothUnderpassSlabZ(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 36, -8.5, "गोबरिया बावड़ी अंडरपास", true);
+      // Gobariya Bawdi: Center Chauraha + 3-Car Compact Underpass + Grass Cutout[span_17](start_span)[span_17](end_span)
+      buildGobariyaChaurahaAndUnderpass(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 22, -8.2);
 
       buildPlainBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 30, 8.5, "सिटी मॉल ब्रिज (10s)");
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
@@ -1137,7 +1187,7 @@
 
       addSmallCircleAt(0, Z_CHOURAHA_5S, 5, 36, "सर्कल (190s)");
       buildPlainBridge(Z_KOTRI_START, Z_KOTRI_END, 28, 8.5, "कोटड़ी ब्रिज (5s)");
-      buildSmoothUnderpassSlabZ(Z_KOTRI_START, Z_KOTRI_END, 32, -7.2, "कोटड़ी अंडरपास स्लैब", false);
+      buildKotriUnderpassSlab(Z_KOTRI_START, Z_KOTRI_END, 32, -7.2);
 
       (function buildKSTFullArea() {
         const kstZ = Z_KST;
@@ -1194,8 +1244,9 @@
       }
 
       function getCarElevation(x, z, prevY) {
-        if (prevY > -1.0 && Math.abs(z - Z_GOBARIYA_CENTER) < 30 && Math.abs(x) > 18) {
-          return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
+        // Upper level at Gobariya Bawdi Chauraha when driving on side service roads (|x| > 11.5) or cross road
+        if (prevY > -1.0 && z >= Z_GOBARIYA_UNDER_END - 12 && z <= Z_GOBARIYA_UNDER_START + 12 && Math.abs(x) > 11.5) {
+          return { y: 0.45, tag: " (गोबरिया बावड़ी चौराहा - ऊपर)" };
         }
         for (let i = 0; i < crossRamps.length; i++) {
           const cr = crossRamps[i];
@@ -1255,8 +1306,8 @@
           const dxG = playerMesh.position.x - 0;
           const dzG = playerMesh.position.z - Z_GOBARIYA_CENTER;
           const distG = Math.hypot(dxG, dzG);
-          if (distG < 11.5 && distG > 0.01) {
-            const push = 11.5 - distG;
+          if (distG < 10.5 && distG > 0.01) {
+            const push = 10.5 - distG;
             playerMesh.position.x += (dxG / distG) * push;
             playerMesh.position.z += (dzG / distG) * push;
             carSpeed *= 0.45;
