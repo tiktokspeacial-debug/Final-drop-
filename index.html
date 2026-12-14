@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Ramp-Snapped Underpass & Connected Red Bridge</title>
+  <title>Kota Turbo 3D - Aerodrome Underpass Ground Cutout</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>RAMP-SNAPPED UNDERPASS • CONNECTED RED BRIDGE • 2X SPEED</p>
+      <p>OPEN UNDERPASS TRENCH • VISIBLE UNDERPASS ROAD • 2X SPEED</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v29.0 (Ramp-Snapped Underpass Descent + Connected Red Bridge)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v30.0 (Ground Cutout Over Aerodrome Underpass so Underpass Road is Fully Visible)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Smooth Ramp Descent • Connected Red Bridge • 2x Car Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Open Underpass Trench • Clear Underpass Road • 2x Car Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Ramp-Snapped Underpass & Connected Red Bridge</b>
-          <span style="color:#94a3b8;">Rैंप की ढलान पर सीधे नीचे उतरें, अंडरपास पार करें और जुड़े हुए रेड ब्रिज पर चलें!</span>
+          <b>1. Open Underpass Cutout & Connected Red Bridge</b>
+          <span style="color:#94a3b8;">Upar se bhi underpass ka poora road saaf dikhta hai aur neeche smooth ramp se car aati-jaati hai!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // RAMP-SNAPPED UNDERPASS DESCENT + CONNECTED RED BRIDGE
+      // GROUND CUTOUT OVER AERODROME UNDERPASS SO UNDERPASS ROAD IS FULLY VISIBLE
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -602,6 +602,7 @@
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
       const greenGrassMat = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
       const gridBarMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+      const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -627,13 +628,31 @@
       const Z_JDB                   = Z_KST - 10 * BASE_RATE;
       const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE;
 
-      const groundMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(5200, 10500),
-        new THREE.MeshBasicMaterial({ color: 0x4b5e43 })
-      );
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.position.set(0, 0, -1700);
-      cityGroup.add(groundMesh);
+      // Ground Split into South & North halves + Left & Right wings so the Aerodrome Underpass trench (white marked area) is completely open!
+      const trenchHalfZ = 18;
+      const trenchHalfX = 222;
+      const zSouthEdge = Z_AERODROME_CENTER + trenchHalfZ;
+      const zNorthEdge = Z_AERODROME_CENTER - trenchHalfZ;
+
+      const groundSouth = new THREE.Mesh(new THREE.PlaneGeometry(5200, 4000 - zSouthEdge), groundMat);
+      groundSouth.rotation.x = -Math.PI / 2;
+      groundSouth.position.set(0, 0, (4000 + zSouthEdge) / 2);
+      cityGroup.add(groundSouth);
+
+      const groundNorth = new THREE.Mesh(new THREE.PlaneGeometry(5200, zNorthEdge - (-7200)), groundMat);
+      groundNorth.rotation.x = -Math.PI / 2;
+      groundNorth.position.set(0, 0, (zNorthEdge + (-7200)) / 2);
+      cityGroup.add(groundNorth);
+
+      const groundWestWing = new THREE.Mesh(new THREE.PlaneGeometry(2600 - trenchHalfX, trenchHalfZ * 2), groundMat);
+      groundWestWing.rotation.x = -Math.PI / 2;
+      groundWestWing.position.set(-(2600 + trenchHalfX) / 2, 0, Z_AERODROME_CENTER);
+      cityGroup.add(groundWestWing);
+
+      const groundEastWing = new THREE.Mesh(new THREE.PlaneGeometry(2600 - trenchHalfX, trenchHalfZ * 2), groundMat);
+      groundEastWing.rotation.x = -Math.PI / 2;
+      groundEastWing.position.set((2600 + trenchHalfX) / 2, 0, Z_AERODROME_CENTER);
+      cityGroup.add(groundEastWing);
 
       function makeSpriteLabel(text, bg = "rgba(15,23,42,0.92)", fg = "#fde047") {
         const c = document.createElement("canvas");
@@ -872,7 +891,7 @@
         });
       }
 
-      // Aerodrome Junction with direct ramp-snapped underpass & connected red bridge
+      // Aerodrome Junction with open ground cutout over underpass
       function buildRampSnappedAerodromeJunction(cz) {
         const peakH = 8.5;
         const splitOffsetX = 32;
@@ -905,6 +924,7 @@
           }
         });
 
+        // Side roads on West & East wings (outside the open underpass trench)
         addPlainRoad(-240, cz + 145, -240, cz - 145, 24, "");
         addPlainRoad(240, cz + 145, 240, cz - 145, 24, "");
 
@@ -958,7 +978,7 @@
           });
         });
 
-        // 3. Underpass with exact ramp-snapped slope formula (car stays glued to ramp slab)
+        // 3. Underpass Road inside the open ground cutout (fully visible from above!)
         const uDepth = -7.5;
         const uFlatHalf = 110;
         const uRampLen = 110;
@@ -971,36 +991,38 @@
         uFloor.position.set(0, uDepth, cz);
         cityGroup.add(uFloor);
 
-        // West ramp: x goes from -(uFlatHalf + uRampLen) [y=0] to -uFlatHalf [y=uDepth]
         const wRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
         wRamp.scale.set(uRampHyp + 3, 0.55, uW);
         wRamp.position.set(-(uFlatHalf + uRampLen / 2), uDepth / 2, cz);
         wRamp.rotation.z = -uSlopeAng;
         cityGroup.add(wRamp);
 
-        // East ramp: x goes from +uFlatHalf [y=uDepth] to +(uFlatHalf + uRampLen) [y=0]
         const eRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
         eRamp.scale.set(uRampHyp + 3, 0.55, uW);
         eRamp.position.set(uFlatHalf + uRampLen / 2, uDepth / 2, cz);
         eRamp.rotation.z = uSlopeAng;
         cityGroup.add(eRamp);
 
+        // Center yellow stripe on the visible underpass road
+        const uStripe = new THREE.Mesh(unitBoxGeo, railYellowMat);
+        uStripe.scale.set(uFlatHalf * 2, 0.58, 0.6);
+        uStripe.position.set(0, uDepth, cz);
+        cityGroup.add(uStripe);
+
         [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + uRampLen * 1.4, 6.5, 1.0);
-          wall.position.set(0, uDepth + 3.25, cz + wz);
+          wall.scale.set(uFlatHalf * 2 + uRampLen * 2, 7.8, 1.0);
+          wall.position.set(0, uDepth + 3.9, cz + wz);
           cityGroup.add(wall);
         });
 
         const getUnderpassSlabY = (x) => {
           if (x <= -(uFlatHalf + uRampLen) || x >= (uFlatHalf + uRampLen)) return 0.3;
           if (x < -uFlatHalf) {
-            // progress 0 at outer edge -(uFlatHalf+uRampLen) -> 1 at inner edge -uFlatHalf
             const p = (x - (-(uFlatHalf + uRampLen))) / uRampLen;
             return p * uDepth + 0.3;
           }
           if (x > uFlatHalf) {
-            // progress 1 at inner edge +uFlatHalf -> 0 at outer edge +(uFlatHalf+uRampLen)
             const p = ((uFlatHalf + uRampLen) - x) / uRampLen;
             return p * uDepth + 0.3;
           }
@@ -1038,7 +1060,7 @@
           cityGroup.add(miniTower, dome);
         });
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (रेड ब्रिज • येलो लेन • रैंप अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (रेड ब्रिज • येलो लेन • खुला अंडरपास रोड)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(72, 11.5, 1);
         lbl.position.set(0, 50, cz);
         cityGroup.add(lbl);
@@ -1141,7 +1163,6 @@
         });
       }
 
-      // Snap car elevation directly to active ramp/road surface so car never floats in mid-air
       function getCarElevation(x, z, prevY) {
         if (prevY > -1.0 && Math.abs(z - Z_GOBARIYA_CENTER) < 30 && Math.abs(x) > 18) {
           return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
