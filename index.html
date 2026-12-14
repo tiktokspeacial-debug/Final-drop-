@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Unblocked Gobariya Circle & Underpass</title>
+  <title>Kota Turbo 3D - Gobariya Underpass Pass-Through & Upper Circle Lock</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>UNBLOCKED GOBARIYA CIRCLE & UNDERPASS</p>
+      <p>GOBARIYA UNDERPASS PASS-THROUGH • UPPER CIRCLE LOCK</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v39.0 (Removed Blocking Deck; Clean Upper & Lower Paths)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v40.0 (Smooth Underpass Pass-Through + Upper Circle Lock)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Open Underpass • Clean Circle • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Smooth Underpass Pass-Through • Upper Circle Lock • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Unblocked Gobariya Circle & Underpass</b>
-          <span style="color:#94a3b8;">Upar wale raste se upar hi gujrein aur neeche wale underpass se neeche hi niklein!</span>
+          <b>1. Gobariya Underpass & Upper Circle</b>
+          <span style="color:#94a3b8;">Niche underpass se gadi aaram se aaye-jaye aur upr circle ke upar se upr hi chale!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // UNBLOCKED GOBARIYA CIRCLE + UNDERPASS + TARGETED RED-ZONE LEVEL LOCK
+      // GOBARIYA UNDERPASS PASS-THROUGH + UPPER CIRCLE LOCK
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -782,7 +782,6 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi with unblocked circle & open underpass
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -880,6 +879,7 @@
         AREA_LIST.push({ name: "गोबरिया बावड़ी चौराहा (सेंटर)", x: 0, z: midZ });
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ });
 
+        // Underpass ramp smoothly guides cars down and back up along the underpass
         continuousRamps.push({
           cx: 0,
           zMin: zExit,
@@ -1227,12 +1227,9 @@
         });
       }
 
-      // Upper circle zone (red-marked circle area) stays above underpass; underpass stays open below
+      // Cars coming along the underpass ramp pass cleanly beneath the circle;
+      // cars already driving on the upper level stay locked above the underpass.
       function getCarElevation(x, z, prevY) {
-        const distGobCircle = Math.hypot(x, z - Z_GOBARIYA_CENTER);
-        if (distGobCircle < 16.5 && prevY > -1.0) {
-          return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
-        }
         for (let i = 0; i < crossRamps.length; i++) {
           const cr = crossRamps[i];
           if (Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax && prevY < 2.0) {
@@ -1242,7 +1239,10 @@
         for (let i = 0; i < continuousRamps.length; i++) {
           const r = continuousRamps[i];
           if (Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
-            if (r.level === "underpass" && prevY > -0.4) continue;
+            // If car is already on upper cross-road near Gobariya circle, stay locked above
+            if (r.level === "underpass" && Math.abs(z - Z_GOBARIYA_CENTER) < 16 && prevY > 0.15) {
+              return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
+            }
             return { y: r.getY(z, x), tag: r.tag };
           }
         }
