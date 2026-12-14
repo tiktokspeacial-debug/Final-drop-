@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Top & Underpass Ceiling Lattice</title>
+  <title>Kota Turbo 3D - Gobariya Circle Green Dots Removed</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA TOP & UNDERPASS CEILING LATTICE</p>
+      <p>GOBARIYA CIRCLE GREEN DOTS REMOVED • OPEN UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v45.0 (Top View Lattice + Underpass Ceiling Steel Lattice Matching Reference Images)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v46.0 (Green Dots Inside Gobariya Circle Removed So Underpass Is Visible)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Lattice Top & Underpass View • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Open Underpass View • Clean Lattice Circle • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Circle Top & Underpass Ceiling Lattice</b>
-          <span style="color:#94a3b8;">Upar se bhi aur neeche underpass ke andar se bhi steel lattice jali dikhegi!</span>
+          <b>1. Open Underpass Through Gobariya Lattice</b>
+          <span style="color:#94a3b8;">Circle ke andar ke green dots hata kar niche underpass ka saaf view!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GOBARIYA TOP & UNDERPASS CEILING LATTICE (MATCHING REFERENCE IMAGES)[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span)
+      // GOBARIYA CIRCLE WITH GREEN DOTS REMOVED SO UNDERPASS IS VISIBLE[span_3](start_span)[span_3](end_span)
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -779,7 +779,7 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi with both Top View Lattice & Underpass Ceiling Steel Lattice[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span)
+      // Gobariya Bawdi with green dots inside circle removed so underpass shows clearly[span_4](start_span)[span_4](end_span)
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -834,10 +834,9 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // 1. Top View Circle Rings & Open Diagonal Lattice (matching 3rd image)[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)
+        // Outer border & open steel lattice grid (green dots removed so underpass is visible)[span_5](start_span)[span_5](end_span)
         const outerR = 10.6;
-        const midGreenInnerR = 7.6;
-        const gridR = 6.6;
+        const gridR = 6.8;
 
         const outerBorder = new THREE.Mesh(
           new THREE.RingGeometry(outerR - 0.35, outerR + 0.45, 40),
@@ -845,25 +844,8 @@
         );
         outerBorder.rotation.x = -Math.PI / 2;
         outerBorder.position.set(0, 0.45, midZ);
+        cityGroup.add(outerBorder);
 
-        const outerGreenRing = new THREE.Mesh(
-          new THREE.RingGeometry(midGreenInnerR + 0.5, outerR - 0.35, 40),
-          new THREE.MeshBasicMaterial({ color: 0x4d7c0f, side: THREE.DoubleSide })
-        );
-        outerGreenRing.rotation.x = -Math.PI / 2;
-        outerGreenRing.position.set(0, 0.48, midZ);
-
-        const innerSteelRim = new THREE.Mesh(
-          new THREE.RingGeometry(gridR, midGreenInnerR + 0.5, 40),
-          new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
-        );
-        innerSteelRim.rotation.x = -Math.PI / 2;
-        innerSteelRim.position.set(0, 0.50, midZ);
-
-        cityGroup.add(outerBorder, outerGreenRing, innerSteelRim);
-
-        // 2. 3D Steel Lattice Grid spanning from top (y=0.45) down into underpass ceiling (y=-0.35)
-        // so both FULL VIEW from top AND HOOD/CHASE view inside underpass show the circular lattice[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)!
         const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
         [0.45, -0.35].forEach(ly => {
           const underRing = new THREE.Mesh(
