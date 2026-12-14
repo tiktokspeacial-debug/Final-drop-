@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Bawdi Chauraha & Open Underpass</title>
+  <title>Kota Turbo 3D - Strict Over/Under Level Lock</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA BAWDI CENTER CHAURAHA • 3-CAR UNDERPASS</p>
+      <p>STRICT OVER/UNDER LEVEL LOCK • GOBARIYA CHAURAHA</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v37.0 (Gobariya Bawdi Center Chauraha + 3-Car Compact Underpass + Grass Cutout)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v38.0 (Upper Circle Stays Above Underpass; Underpass Stays Below)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Bawdi Center Chauraha • Open Underpass • Aerodrome Junction</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Upper Circle Above • Underpass Below • Zero Level Mix-Up</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Bawdi Center Chauraha & 3-Car Underpass</b>
-          <span style="color:#94a3b8;">Upar center circle chauraha jisme dono side ki roads milti hain, aur neeche khula 3-car underpass!</span>
+          <b>1. Gobariya Bawdi Upper Circle & Lower Underpass</b>
+          <span style="color:#94a3b8;">Upar wale raste se upar hi gujrein aur neeche wale underpass se neeche hi niklein!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // GOBARIYA BAWDI CENTER CHAURAHA + 3-CAR COMPACT UNDERPASS + GRASS CUTOUT[span_6](start_span)[span_6](end_span)
+      // STRICT OVER / UNDER LEVEL LOCK AT GOBARIYA BAWDI & AERODROME
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -630,8 +630,7 @@
       const Z_JDB                   = Z_KST - 10 * BASE_RATE;
       const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE;
 
-      // Ground mesh segmented with clean cutouts over BOTH Gobariya Bawdi Underpass (Z) & Aerodrome Underpass (X)
-      const gobUnderHalfX = 11.5; // 3-car width (23 units) open trench above Gobariya underpass[span_7](start_span)[span_7](end_span)
+      const gobUnderHalfX = 11.5;
       const gobZMax = Z_GOBARIYA_UNDER_START;
       const gobZMin = Z_GOBARIYA_UNDER_END;
 
@@ -649,17 +648,12 @@
         cityGroup.add(m);
       }
 
-      // 1. South of Gobariya Underpass
       addGroundPatch(-2600, 2600, gobZMax, 4000);
-      // 2. Gobariya Underpass Band (left & right wings outside the 3-car underpass opening)[span_8](start_span)[span_8](end_span)
       addGroundPatch(-2600, -gobUnderHalfX, gobZMin, gobZMax);
       addGroundPatch(gobUnderHalfX, 2600, gobZMin, gobZMax);
-      // 3. Between Gobariya Underpass and Aerodrome Underpass
       addGroundPatch(-2600, 2600, zAeroSouth, gobZMin);
-      // 4. Aerodrome Underpass Band (left & right wings)
       addGroundPatch(-2600, -aeroTrenchHalfX, zAeroNorth, zAeroSouth);
       addGroundPatch(aeroTrenchHalfX, 2600, zAeroNorth, zAeroSouth);
-      // 5. North of Aerodrome Underpass
       addGroundPatch(-2600, 2600, -7200, zAeroNorth);
 
       function makeSpriteLabel(text, bg = "rgba(15,23,42,0.92)", fg = "#fde047") {
@@ -700,7 +694,6 @@
         }
       }
 
-      // Main Corridor South & North
       addPlainRoad(0, Z_GATE + 160, 0, Z_GOBARIYA_UNDER_START + 2, 42, "Main Kota Corridor (South)");
       addPlainRoad(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_AERODROME_CENTER + 190, 42, "");
       addPlainRoad(0, Z_AERODROME_CENTER - 190, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
@@ -773,6 +766,7 @@
           zMin: zExit,
           zMax: zEntry,
           halfW: width * 0.65,
+          level: "upper",
           getY: (z) => {
             const dEntry = zEntry - z;
             if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * peakH + 0.35;
@@ -788,10 +782,6 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi:
-      // 1) Compact 3-car wide underpass (width = 22) with grass removed so underpass is visible from above[span_9](start_span)[span_9](end_span)
-      // 2) Two side service roads (red lines in reference image) meeting the Center Chauraha Circle on top[span_10](start_span)[span_10](end_span)
-      // 3) Center Chauraha Circle directly at (0, midZ) intersecting the Dakaniya Talab cross road[span_11](start_span)[span_11](end_span)
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -800,7 +790,6 @@
         const slopeAngle = Math.atan2(Math.abs(depthY), rampLen);
         const rampHyp = Math.hypot(rampLen, Math.abs(depthY));
 
-        // 1. 3-car wide concrete underpass slabs[span_12](start_span)[span_12](end_span)
         const entrySlab = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
         entrySlab.scale.set(width, 0.55, rampHyp + 2);
         entrySlab.position.set(0, depthY / 2, zEntry - rampLen / 2);
@@ -826,7 +815,6 @@
           return depthY;
         };
 
-        // Retaining side walls along the 3-car underpass trench
         const steps = 24;
         const stepLen = totalLen / steps;
         for (let i = 0; i <= steps; i++) {
@@ -842,16 +830,20 @@
           });
         }
 
-        // 2. Two parallel upper service roads (the 2 red lines on the sides of the underpass)
-        // connecting directly from South & North main road into the Center Chauraha Circle[span_13](start_span)[span_13](end_span)!
+        // Upper side roads meeting the Center Chauraha Circle
         [-21, 21].forEach(sx => {
           addPlainRoad(sx, zEntry + 12, sx, zExit - 12, 16, "");
         });
 
-        // 3. Cross road intersecting at the Center Chauraha Circle (Dakaniya Talab / Vishwakarma Chauraha + West side)[span_14](start_span)[span_14](end_span)
+        // Upper cross road passing over/through the Center Chauraha Circle
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        // 4. Center Chauraha Roundabout Circle right at (0, midZ) above the underpass[span_15](start_span)[span_15](end_span)
+        // Continuous upper deck over the circle cross-zone so upper cars never drop into underpass
+        const upperCrossDeck = new THREE.Mesh(unitBoxGeo, plainDamarMat);
+        upperCrossDeck.scale.set(76, 0.35, 36);
+        upperCrossDeck.position.set(0, 0.25, midZ);
+        cityGroup.add(upperCrossDeck);
+
         const upperApronR = 32;
         const outerR = 9.5;
         const gridR = 5.5;
@@ -895,18 +887,18 @@
         AREA_LIST.push({ name: "गोबरिया बावड़ी चौराहा (सेंटर)", x: 0, z: midZ });
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ });
 
-        // Register underpass elevation ONLY inside the 3-car underpass width (|x| <= width * 0.52)[span_16](start_span)[span_16](end_span)
+        // Underpass ramp ONLY activates when car is already on the underpass descent/floor (prevY < -0.4)
         continuousRamps.push({
           cx: 0,
           zMin: zExit,
           zMax: zEntry,
           halfW: width * 0.52,
+          level: "underpass",
           getY: (z) => getUnderY(z) + 0.32,
           tag: " (गोबरिया बावड़ी अंडरपास)"
         });
       }
 
-      // Simple underpass slab helper for Kotri crossing
       function buildKotriUnderpassSlab(zEntry, zExit, width = 32, depthY = -7.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -944,12 +936,12 @@
           zMin: zExit,
           zMax: zEntry,
           halfW: width * 0.58,
+          level: "underpass",
           getY: (z) => getUnderY(z) + 0.32,
           tag: " (कोटड़ी अंडरपास स्लैब)"
         });
       }
 
-      // Aerodrome Junction
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1056,6 +1048,7 @@
             zMin: zNorthConnect,
             zMax: zSouthConnect,
             halfW: 16,
+            level: "upper",
             getY: (z) => {
               const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
               return curve.getPoint(u).y + 0.35;
@@ -1170,7 +1163,6 @@
 
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
-      // Gobariya Bawdi: Center Chauraha + 3-Car Compact Underpass + Grass Cutout[span_17](start_span)[span_17](end_span)
       buildGobariyaChaurahaAndUnderpass(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 22, -8.2);
 
       buildPlainBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 30, 8.5, "सिटी मॉल ब्रिज (10s)");
@@ -1243,9 +1235,9 @@
         });
       }
 
+      // Strict level lock: cars on the upper level stay above the underpass; cars already inside the underpass stay below
       function getCarElevation(x, z, prevY) {
-        // Upper level at Gobariya Bawdi Chauraha when driving on side service roads (|x| > 11.5) or cross road
-        if (prevY > -1.0 && z >= Z_GOBARIYA_UNDER_END - 12 && z <= Z_GOBARIYA_UNDER_START + 12 && Math.abs(x) > 11.5) {
+        if (Math.abs(z - Z_GOBARIYA_CENTER) < 20 && Math.abs(x) > 11.5 && prevY > -1.0) {
           return { y: 0.45, tag: " (गोबरिया बावड़ी चौराहा - ऊपर)" };
         }
         for (let i = 0; i < crossRamps.length; i++) {
@@ -1257,10 +1249,11 @@
         for (let i = 0; i < continuousRamps.length; i++) {
           const r = continuousRamps[i];
           if (Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
+            if (r.level === "underpass" && prevY > -0.4) continue;
             return { y: r.getY(z, x), tag: r.tag };
           }
         }
-        return { y: 0.3, tag: "" };
+        return { y: prevY < -1.0 ? -8.0 : 0.3, tag: prevY < -1.0 ? " (गोबरिया बावड़ी अंडरपास)" : "" };
       }
 
       const KOTA_TASKS = AREA_LIST.map(a => ({
