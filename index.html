@@ -215,7 +215,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v14.0 (257s Calibrated Kota Corridor)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v14.1 (257s Calibrated Kota Corridor)</div>
   </div>
 
   <div id="matchLoad">
@@ -351,7 +351,6 @@
         throw new Error("Three.js CDN load nahi hua. Internet check karein.");
       }
 
-      // Base top speed = 34 units/sec so 1 second of travel = 34 units
       const BASE_RATE = 34;
       const CARS = [
         { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 34, accel: 14, cyber: true },
@@ -425,7 +424,6 @@
         return { w: Math.max(300, window.innerWidth), h: Math.max(200, window.innerHeight) };
       }
 
-      // 1. Scene, Camera & Renderer
       const vp = getViewportSize();
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x7ec8e3);
@@ -449,7 +447,6 @@
       sun.position.set(250, 450, 250);
       scene.add(sun);
 
-      // 2. Car Builder
       function buildCarMesh(spec) {
         const g = new THREE.Group();
         const paint = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.55, roughness: 0.25 });
@@ -520,7 +517,6 @@
         return g;
       }
 
-      // 3. Lobby Showroom
       const showroomGroup = new THREE.Group();
       const turntable = new THREE.Mesh(
         new THREE.CylinderGeometry(4.4, 4.9, 0.4, 32),
@@ -562,30 +558,28 @@
       const wallDecorB = new THREE.MeshBasicMaterial({ color: 0xf97316 });
       const wallDecorC = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
 
-      // Cumulative Z distances (1s = 34u) going North (-Z) from Gate at z = 2600
       const Z_GATE = 2600;
-      const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE; // 1240 (40s)
-      const Z_ANANTPURA_PULIA_END   = Z_ANANTPURA_PULIA_START - 10 * BASE_RATE; // 900 (+10s = 50s)
-      const Z_ANANTPURA_CHOURAHA    = Z_ANANTPURA_PULIA_END - 5 * BASE_RATE; // 730 (+5s = 55s)
-      const Z_GOBARIYA_BAWDI        = Z_ANANTPURA_CHOURAHA - 15 * BASE_RATE; // 220 (+15s = 70s)
-      const Z_GOBARIYA_UNDER_END    = Z_GOBARIYA_BAWDI - 10 * BASE_RATE; // -120 (+10s = 80s)
-      const Z_CITY_MALL_START       = Z_GOBARIYA_UNDER_END - 5 * BASE_RATE; // -290 (+5s = 85s)
-      const Z_CITY_MALL_END         = Z_CITY_MALL_START - 10 * BASE_RATE; // -630 (+10s = 95s)
-      const Z_BRIDGE_5S_END         = Z_CITY_MALL_END - 5 * BASE_RATE; // -800 (+5s = 100s)
-      const Z_VIGYAN_BRIDGE_START   = Z_BRIDGE_5S_END - 10 * BASE_RATE; // -1140 (+10s = 110s)
-      const Z_VIGYAN_BRIDGE_END     = Z_VIGYAN_BRIDGE_START - 15 * BASE_RATE; // -1650 (+15s = 125s)
-      const Z_AERODROME_OVAL        = Z_VIGYAN_BRIDGE_END - 40 * BASE_RATE; // -3010 (+40s = 165s)
-      const Z_AERODROME_OVAL_END    = Z_AERODROME_OVAL - 5 * BASE_RATE; // -3180 (+5s = 170s)
-      const Z_CHHAWANI_PULIA_START  = Z_AERODROME_OVAL_END - 5 * BASE_RATE; // -3350 (+5s = 175s)
-      const Z_CHHAWANI_PULIA_END    = Z_CHHAWANI_PULIA_START - 10 * BASE_RATE; // -3690 (+10s = 185s)
-      const Z_CHOURAHA_5S           = Z_CHHAWANI_PULIA_END - 5 * BASE_RATE; // -3860 (+5s = 190s)
-      const Z_KOTRI_START           = Z_CHOURAHA_5S - 2 * BASE_RATE; // -3928 (+2s = 192s)
-      const Z_KOTRI_END             = Z_KOTRI_START - 5 * BASE_RATE; // -4098 (+5s = 197s)
-      const Z_KST                   = Z_KOTRI_END - 10 * BASE_RATE; // -4438 (+10s = 207s)
-      const Z_JDB                   = Z_KST - 10 * BASE_RATE; // -4778 (+10s = 217s)
-      const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE; // -6138 (+40s = 257s)
+      const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
+      const Z_ANANTPURA_PULIA_END   = Z_ANANTPURA_PULIA_START - 10 * BASE_RATE;
+      const Z_ANANTPURA_CHOURAHA    = Z_ANANTPURA_PULIA_END - 5 * BASE_RATE;
+      const Z_GOBARIYA_BAWDI        = Z_ANANTPURA_CHOURAHA - 15 * BASE_RATE;
+      const Z_GOBARIYA_UNDER_END    = Z_GOBARIYA_BAWDI - 10 * BASE_RATE;
+      const Z_CITY_MALL_START       = Z_GOBARIYA_UNDER_END - 5 * BASE_RATE;
+      const Z_CITY_MALL_END         = Z_CITY_MALL_START - 10 * BASE_RATE;
+      const Z_BRIDGE_5S_END         = Z_CITY_MALL_END - 5 * BASE_RATE;
+      const Z_VIGYAN_BRIDGE_START   = Z_BRIDGE_5S_END - 10 * BASE_RATE;
+      const Z_VIGYAN_BRIDGE_END     = Z_VIGYAN_BRIDGE_START - 15 * BASE_RATE;
+      const Z_AERODROME_OVAL        = Z_VIGYAN_BRIDGE_END - 40 * BASE_RATE;
+      const Z_AERODROME_OVAL_END    = Z_AERODROME_OVAL - 5 * BASE_RATE;
+      const Z_CHHAWANI_PULIA_START  = Z_AERODROME_OVAL_END - 5 * BASE_RATE;
+      const Z_CHHAWANI_PULIA_END    = Z_CHHAWANI_PULIA_START - 10 * BASE_RATE;
+      const Z_CHOURAHA_5S           = Z_CHHAWANI_PULIA_END - 5 * BASE_RATE;
+      const Z_KOTRI_START           = Z_CHOURAHA_5S - 2 * BASE_RATE;
+      const Z_KOTRI_END             = Z_KOTRI_START - 5 * BASE_RATE;
+      const Z_KST                   = Z_KOTRI_END - 10 * BASE_RATE;
+      const Z_JDB                   = Z_KST - 10 * BASE_RATE;
+      const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE;
 
-      // Large Ground Terrain
       const groundMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(5200, 10500),
         new THREE.MeshBasicMaterial({ color: 0x4b5e43 })
@@ -640,10 +634,8 @@
         }
       }
 
-      // Main Corridor Spine from Grand Gate to Kota Junction
       addRoadLine(0, Z_GATE + 160, 0, Z_JUNCTION - 180, 38, "Main Kota Corridor");
 
-      // 1. GRAND 3D ENTRANCE GATE (z = 2600)
       (function buildGrandGate() {
         const gateMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
         const archMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
@@ -666,7 +658,6 @@
         AREA_LIST.push({ name: "Grand Kota Gate", x: 0, z: Z_GATE });
       })();
 
-      // Helper: Span Bridge along Z from zStart to zEnd (with ramp up, damar deck + railings, ramp down)
       function buildSpanBridgeZ(zStart, zEnd, width = 28, peakH = 6.5, label = "Bridge", oval = false) {
         const len = Math.abs(zStart - zEnd);
         const midZ = (zStart + zEnd) / 2;
@@ -674,7 +665,7 @@
         const steps = 36;
 
         for (let i = 0; i <= steps; i++) {
-          const t = i / steps; // 0 (zStart) -> 1 (zEnd)
+          const t = i / steps;
           const z = zStart + (zEnd - zStart) * t;
           let h = peakH;
           if (t < rampRatio) h = (t / rampRatio) * peakH;
@@ -711,11 +702,9 @@
         cityGroup.add(lbl);
       }
 
-      // 2. ANANTPURA PULIA (10s bridge, 40s to 50s)
       buildSpanBridgeZ(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 28, 6.0, "अनंतपुरा पुलिया (10s)");
       AREA_LIST.push({ name: "अनंतपुरा पुलिया", x: 0, z: (Z_ANANTPURA_PULIA_START + Z_ANANTPURA_PULIA_END) / 2 });
 
-      // Helper: Chouraha
       function addChourahaAt(cx, cz, islandR = 14, apronR = 54, label = "Chouraha") {
         const apron = new THREE.Mesh(new THREE.CylinderGeometry(apronR, apronR, 0.25, 28), damarMat);
         apron.position.set(cx, 0.12, cz);
@@ -733,19 +722,16 @@
         AREA_LIST.push({ name: label, x: cx, z: cz });
       }
 
-      // 3. ANANTPURA CHOURAHA (5s after pulia descent = 55s)
       addChourahaAt(0, Z_ANANTPURA_CHOURAHA, 14, 52, "अनंतपुरा चौराहा (55s)");
 
-      // 4. GOBARIYA BAWDI (70s) + DAKANIYA TALAB -> VISHWAKARMA CHOURAHA BRANCH + 10s DECORATED UNDERPASS (70s -> 80s)
+      // Gobariya Bawdi + Dakaniya Talab -> Vishwakarma Chauraha Branch + 10s Decorated Underpass
       (function buildGobariyaAnd10sUnderpass() {
         const gz = Z_GOBARIYA_BAWDI;
         addChourahaAt(0, gz, 14, 54, "गोबरिया बावड़ी (70s)");
 
-        // Dakaniya Talab -> Vishwakarma Chauraha branch road on the right (+X)
         addRoadLine(20, gz, 460, gz - 140, 32, "डकनिया तालाब → विश्वकर्मा चौराहा रोड");
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 340, z: gz - 100 });
 
-        // 10-second long decorated sub-surface underpass (z = 220 to -120)
         const uStart = Z_GOBARIYA_BAWDI;
         const uEnd = Z_GOBARIYA_UNDER_END;
         const uLen = Math.abs(uStart - uEnd);
@@ -757,7 +743,6 @@
         floor.position.set(0, uDepth, uMid);
         cityGroup.add(floor);
 
-        // Decorated colorful walls & arches inside the 10s underpass
         [-uW / 2, uW / 2].forEach(wx => {
           const wall = new THREE.Mesh(unitBoxGeo, tunnelWallMat);
           wall.scale.set(1.5, 7.8, uLen);
@@ -800,23 +785,18 @@
         cityGroup.add(uLbl);
       })();
 
-      // 5. CITY MALL BRIDGE (10s, 85s -> 95s)
       buildSpanBridgeZ(Z_CITY_MALL_START, Z_CITY_MALL_END, 28, 6.5, "सिटी मॉल ब्रिज (10s)");
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
 
-      // 6. NEXT 5s BRIDGE (95s -> 100s)
       buildSpanBridgeZ(Z_CITY_MALL_END, Z_BRIDGE_5S_END, 26, 5.5, "5s ब्रिज (चढ़ना-चलना-उतरना)");
 
-      // 7. VIGYAN NAGAR LARGE BRIDGE (15s, 110s -> 125s)
       buildSpanBridgeZ(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 30, 7.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      // 8. AERODROME OVAL BRIDGE (5s, 165s -> 170s) + UNDERPASS TUNNEL TO SANJAY NAGAR & DUSSEHRA MAIDAN
       (function buildAerodromeOvalAndTunnel() {
         buildSpanBridgeZ(Z_AERODROME_OVAL, Z_AERODROME_OVAL_END, 32, 6.5, "एरोड्रम अंडाकार ब्रिज (5s)", true);
         const az = (Z_AERODROME_OVAL + Z_AERODROME_OVAL_END) / 2;
 
-        // Underpass tunnel beneath oval bridge connecting Sanjay Nagar (-X) & Dussehra Maidan (+X)
         const tLen = 640, tW = 24, tDepth = -4.2;
         const floor = new THREE.Mesh(unitBoxGeo, underpassFloorMat);
         floor.scale.set(tLen, 0.5, tW);
@@ -843,11 +823,9 @@
         AREA_LIST.push({ name: "दशहरा मैदान", x: 580, z: az });
       })();
 
-      // 9. CHHAWANI PULIA (10s, 175s -> 185s)
       buildSpanBridgeZ(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 28, 6.5, "छावनी पुलिया (10s)");
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
 
-      // 10. 5s ROAD -> CHOURAHA (190s) -> 2s ROAD -> KOTRI OVERBRIDGE + CROSSING UNDERPASS (5s, 192s -> 197s)
       addChourahaAt(0, Z_CHOURAHA_5S, 13, 50, "चौराहा (190s)");
       buildSpanBridgeZ(Z_KOTRI_START, Z_KOTRI_END, 26, 6.5, "कोटड़ी ओवरब्रिज (5s)");
       (function buildKotriCrossingUnderpass() {
@@ -865,20 +843,14 @@
         }
       })();
 
-      // 11. KST (10s -> 207s)
       addChourahaAt(0, Z_KST, 14, 52, "केएसटी / किशोर सागर (207s)");
-
-      // 12. JDB COLLEGE CIRCLE (10s -> 217s)
       addChourahaAt(0, Z_JDB, 14, 52, "जेडीबी कॉलेज सर्कल (217s)");
-
-      // 13. KOTA JUNCTION STATION (40s -> 257s)
       addChourahaAt(0, Z_JUNCTION, 18, 64, "कोटा जंक्शन स्टेशन (257s)");
       const stationBld = new THREE.Mesh(unitBoxGeo, new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
       stationBld.scale.set(160, 24, 44);
       stationBld.position.set(0, 12, Z_JUNCTION - 105);
       cityGroup.add(stationBld);
 
-      // Colony blocks alongside main corridor
       const colMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
       for (let bz = Z_JUNCTION + 160; bz <= Z_GATE - 160; bz += 260) {
         [-115, 115].forEach(bx => {
@@ -906,7 +878,6 @@
         }
         return { y: bestY, tag };
       }
-      // =========================================================================
 
       const KOTA_TASKS = AREA_LIST.map(a => ({
         title: `${a.name} pahuncho`,
@@ -1154,7 +1125,6 @@
         mmCtx.fillStyle = "#0b1120";
         mmCtx.fillRect(0, 0, S, S);
 
-        // Main Corridor Line
         mmCtx.strokeStyle = "#475569";
         mmCtx.lineWidth = 4;
         mmCtx.beginPath();
@@ -1162,14 +1132,12 @@
         mmCtx.lineTo(ox, oy + Z_JUNCTION * scale);
         mmCtx.stroke();
 
-        // Target Task
         const t = KOTA_TASKS[currentTaskIdx];
         mmCtx.fillStyle = "#22c55e";
         mmCtx.beginPath();
         mmCtx.arc(ox + t.x * scale, oy + t.z * scale, 4.5, 0, Math.PI * 2);
         mmCtx.fill();
 
-        // Player Car
         const px = ox + playerMesh.position.x * scale;
         const py = oy + playerMesh.position.z * scale;
         mmCtx.save();
