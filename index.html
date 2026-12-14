@@ -210,7 +210,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Mega Kota City 3D... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v2.4</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v2.5</div>
   </div>
 
   <div id="matchLoad">
@@ -442,6 +442,26 @@
         }
       }, 1, 1);
 
+      const roundaboutTex = makeTex(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = "#26282e"; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 6000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.2)";
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.85)";
+        ctx.lineWidth = 6;
+        ctx.setLineDash([22, 18]);
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, w * 0.36, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, w * 0.23, 0, Math.PI * 2);
+        ctx.stroke();
+      }, 1, 1);
+
       const grassTex = makeTex(256, 256, (ctx, w, h) => {
         ctx.fillStyle = "#34462c"; ctx.fillRect(0, 0, w, h);
         for (let i = 0; i < 4500; i++) {
@@ -452,19 +472,20 @@
 
       const waterTex = makeTex(256, 256, (ctx, w, h) => {
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, "#5a6270");
-        g.addColorStop(1, "#262f3b");
+        g.addColorStop(0, "#386fa4");
+        g.addColorStop(0.5, "#264e70");
+        g.addColorStop(1, "#1b3650");
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 800; i++) {
-          ctx.fillStyle = "rgba(255, 195, 110, 0.22)";
-          ctx.fillRect(Math.random() * w, Math.random() * h, 26, 2);
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = "rgba(255, 210, 140, 0.22)";
+          ctx.fillRect(Math.random() * w, Math.random() * h, 24, 2);
         }
-      }, 8, 8);
+      }, 10, 10);
 
       const vp = getViewportSize();
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe87a48);
-      scene.fog = new THREE.FogExp2(0xe87a48, 0.0016);
+      scene.fog = new THREE.FogExp2(0xe87a48, 0.0015);
 
       const camera = new THREE.PerspectiveCamera(60, vp.w / vp.h, 0.1, 850);
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -648,12 +669,39 @@
       const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
       const flowerColors = [0xef4444, 0xfacc15, 0xec4899, 0xf97316, 0xa855f7];
 
+      const CIRCLES = {
+        aerodrome: { name: "Ghode Wala", x: 0, z: 0, color: 0xfacc15, r: 9.0, type: "horse" },
+        nayapura:  { name: "Nayapura", x: 0, z: -210, color: 0x38bdf8, r: 9.0, type: "warrior" },
+        gumanpura: { name: "Car Circle", x: 185, z: -30, color: 0x0ea5e9, r: 9.0, type: "car" },
+        cad:       { name: "Liberty", x: -165, z: 15, color: 0x2dd4bf, r: 9.0, type: "liberty" },
+        vigyan:    { name: "Vigyan Ngr", x: 145, z: 170, color: 0xec4899, r: 9.0, type: "warrior" },
+        talwandi:  { name: "Talwandi", x: -135, z: 210, color: 0xa855f7, r: 9.0, type: "warrior" },
+        kunhadi:   { name: "Kunhadi", x: -340, z: -220, color: 0x22c55e, r: 9.0, type: "warrior" }
+      };
+
+      function isNearCircle(px, pz, rad = 26) {
+        for (const c of Object.values(CIRCLES)) {
+          if (Math.hypot(px - c.x, pz - c.z) < rad) return true;
+        }
+        return false;
+      }
+
       const roadSegments = [];
       function addRoad(x1, z1, x2, z2, width = 32, hasDivider = true) {
         const dx = x2 - x1, dz = z2 - z1;
-        const len = Math.hypot(dx, dz);
+        const fullLen = Math.hypot(dx, dz);
+        if (fullLen < 5) return;
+        const ux = dx / fullLen, uz = dz / fullLen;
         const ang = Math.atan2(dx, dz);
-        const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+
+        const trimS = isNearCircle(x1, z1, 10) ? 18 : 0;
+        const trimE = isNearCircle(x2, z2, 10) ? 18 : 0;
+        const sx = x1 + ux * trimS, sz = z1 + uz * trimS;
+        const ex = x2 - ux * trimE, ez = z2 - uz * trimE;
+        const len = Math.hypot(ex - sx, ez - sz);
+        if (len < 4) return;
+
+        const mx = (sx + ex) / 2, mz = (sz + ez) / 2;
 
         const tex = asphaltTex.clone();
         tex.needsUpdate = true;
@@ -674,45 +722,54 @@
           cityGroup.add(curb);
         });
 
-        if (hasDivider && len > 68) {
-          const divLen = Math.max(10, len - 58);
-          const divCurb = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.32, divLen), curbMat);
-          divCurb.rotation.y = ang;
-          divCurb.position.set(mx, 0.16, mz);
-          const divGrass = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, divLen - 0.6), divGrassMat);
-          divGrass.rotation.y = ang;
-          divGrass.position.set(mx, 0.34, mz);
-          cityGroup.add(divCurb, divGrass);
+        if (hasDivider) {
+          const dTrimS = isNearCircle(x1, z1, 10) ? 28 : 10;
+          const dTrimE = isNearCircle(x2, z2, 10) ? 28 : 10;
+          const dsx = x1 + ux * dTrimS, dsz = z1 + uz * dTrimS;
+          const dex = x2 - ux * dTrimE, dez = z2 - uz * dTrimE;
+          const divLen = Math.hypot(dex - dsx, dez - dsz);
 
-          const stepCount = Math.floor(divLen / 11);
-          for (let k = 1; k < stepCount; k++) {
-            const t = (k / stepCount) - 0.5;
-            const px = mx + (dx / len) * t * divLen;
-            const pz = mz + (dz / len) * t * divLen;
+          if (divLen > 14 && (fullLen - dTrimS - dTrimE) > 14) {
+            const dmx = (dsx + dex) / 2, dmz = (dsz + dez) / 2;
+            const divCurb = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.32, divLen), curbMat);
+            divCurb.rotation.y = ang;
+            divCurb.position.set(dmx, 0.16, dmz);
+            const divGrass = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, divLen - 0.6), divGrassMat);
+            divGrass.rotation.y = ang;
+            divGrass.position.set(dmx, 0.34, dmz);
+            cityGroup.add(divCurb, divGrass);
 
-            const flCol = flowerColors[k % flowerColors.length];
-            const flower = new THREE.Mesh(
-              new THREE.DodecahedronGeometry(0.32, 0),
-              new THREE.MeshStandardMaterial({ color: flCol, roughness: 0.6 })
-            );
-            flower.position.set(px, 0.5, pz);
-            cityGroup.add(flower);
+            const stepCount = Math.floor(divLen / 12);
+            for (let k = 1; k < stepCount; k++) {
+              const t = k / stepCount;
+              const px = dsx + (dex - dsx) * t;
+              const pz = dsz + (dez - dsz) * t;
+              if (isNearCircle(px, pz, 27)) continue;
 
-            if (k % 3 === 0) {
-              const poleGroup = new THREE.Group();
-              poleGroup.position.set(px, 0.32, pz);
-              poleGroup.rotation.y = ang;
+              const flCol = flowerColors[k % flowerColors.length];
+              const flower = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(0.32, 0),
+                new THREE.MeshStandardMaterial({ color: flCol, roughness: 0.6 })
+              );
+              flower.position.set(px, 0.5, pz);
+              cityGroup.add(flower);
 
-              const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 6.2, 8), poleMat);
-              mast.position.y = 3.1; mast.castShadow = true;
-              const crossArm = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 0.14), poleMat);
-              crossArm.position.y = 6.1;
-              const lampL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.35), lampGlowMat);
-              lampL.position.set(-1.9, 5.98, 0);
-              const lampR = lampL.clone();
-              lampR.position.x = 1.9;
-              poleGroup.add(mast, crossArm, lampL, lampR);
-              cityGroup.add(poleGroup);
+              if (k % 3 === 0) {
+                const poleGroup = new THREE.Group();
+                poleGroup.position.set(px, 0.32, pz);
+                poleGroup.rotation.y = ang;
+
+                const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 6.2, 8), poleMat);
+                mast.position.y = 3.1; mast.castShadow = true;
+                const crossArm = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 0.14), poleMat);
+                crossArm.position.y = 6.1;
+                const lampL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.35), lampGlowMat);
+                lampL.position.set(-1.9, 5.98, 0);
+                const lampR = lampL.clone();
+                lampR.position.x = 1.9;
+                poleGroup.add(mast, crossArm, lampL, lampR);
+                cityGroup.add(poleGroup);
+              }
             }
           }
         }
@@ -720,26 +777,33 @@
         roadSegments.push({ x1, z1, x2, z2, width });
       }
 
-      const CIRCLES = {
-        aerodrome: { name: "Ghode Wala", x: 0, z: 0, color: 0xfacc15, r: 9.0, type: "horse" },
-        nayapura:  { name: "Nayapura", x: 0, z: -210, color: 0x38bdf8, r: 9.0, type: "warrior" },
-        gumanpura: { name: "Car Circle", x: 185, z: -30, color: 0x0ea5e9, r: 9.0, type: "car" },
-        cad:       { name: "Liberty", x: -165, z: 15, color: 0x2dd4bf, r: 9.0, type: "liberty" },
-        vigyan:    { name: "Vigyan Ngr", x: 145, z: 170, color: 0xec4899, r: 9.0, type: "warrior" },
-        talwandi:  { name: "Talwandi", x: -135, z: 210, color: 0xa855f7, r: 9.0, type: "warrior" },
-        kunhadi:   { name: "Kunhadi", x: -340, z: -220, color: 0x22c55e, r: 9.0, type: "warrior" }
-      };
+      const brX1 = -340, brZ1 = -220, brX2 = -165, brZ2 = 15;
+      const brDx = brX2 - brX1, brDz = brZ2 - brZ1;
+      const brRoadLen = Math.hypot(brDx, brDz);
+      const brUx = brDx / brRoadLen, brUz = brDz / brRoadLen;
+      const brAng = Math.atan2(brDx, brDz);
+      const brMidX = (brX1 + brX2) / 2, brMidZ = (brZ1 + brZ2) / 2;
 
-      addRoad(0, -340, 0, 360, 34, true);
-      addRoad(-270, 15, 340, -30, 34, true);
+      addRoad(0, -340, 0, -210, 34, true);
+      addRoad(0, -210, 0, 0, 34, true);
+      addRoad(0, 0, 0, 360, 34, true);
+
+      addRoad(-290, 15, -165, 15, 34, true);
+      addRoad(-165, 15, 0, 0, 34, true);
+      addRoad(0, 0, 185, -30, 34, true);
+      addRoad(185, -30, 340, -30, 34, true);
+
       addRoad(-165, 15, -135, 210, 32, true);
       addRoad(-135, 210, 145, 170, 32, true);
       addRoad(145, 170, 185, -30, 32, true);
       addRoad(0, 0, 145, 170, 30, true);
       addRoad(0, -210, 185, -210, 32, true);
       addRoad(185, -210, 185, -30, 32, true);
-      addRoad(-420, -220, 0, -210, 32, true);
-      addRoad(-340, -220, -165, 15, 32, false);
+      addRoad(-420, -220, -340, -220, 32, true);
+      addRoad(-340, -220, 0, -210, 32, true);
+
+      addRoad(brX1, brZ1, brMidX - brUx * 64, brMidZ - brUz * 64, 30, false);
+      addRoad(brMidX + brUx * 64, brMidZ + brUz * 64, brX2, brZ2, 30, false);
 
       function buildWarriorStatue(col) {
         const sg = new THREE.Group();
@@ -861,20 +925,24 @@
         return cg;
       }
 
-      const apronMat = new THREE.MeshStandardMaterial({ color: 0x2a2d35, roughness: 0.75 });
+      const apronMat = new THREE.MeshStandardMaterial({ map: roundaboutTex, roughness: 0.7 });
       Object.values(CIRCLES).forEach(c => {
-        const apron = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 0.06, 36), apronMat);
-        apron.position.set(c.x, 0.03, c.z);
+        const apron = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 0.08, 40), apronMat);
+        apron.position.set(c.x, 0.055, c.z);
         apron.receiveShadow = true;
 
+        const outerCurb = new THREE.Mesh(new THREE.TorusGeometry(24.2, 0.22, 8, 44), curbMat);
+        outerCurb.rotation.x = Math.PI / 2;
+        outerCurb.position.set(c.x, 0.14, c.z);
+
         const curb = new THREE.Mesh(new THREE.CylinderGeometry(c.r, c.r + 0.5, 0.5, 32), curbMat);
-        curb.position.set(c.x, 0.25, c.z);
+        curb.position.set(c.x, 0.28, c.z);
         const grassPatch = new THREE.Mesh(new THREE.CylinderGeometry(c.r - 1.1, c.r - 1.1, 0.56, 28), divGrassMat);
-        grassPatch.position.set(c.x, 0.28, c.z);
+        grassPatch.position.set(c.x, 0.31, c.z);
 
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 5) {
           const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({ color: flowerColors[Math.floor(a * 2) % flowerColors.length] }));
-          fl.position.set(c.x + Math.cos(a) * (c.r - 2.4), 0.7, c.z + Math.sin(a) * (c.r - 2.4));
+          fl.position.set(c.x + Math.cos(a) * (c.r - 2.4), 0.72, c.z + Math.sin(a) * (c.r - 2.4));
           cityGroup.add(fl);
         }
 
@@ -884,8 +952,8 @@
         else if (c.type === "car") statue = buildCarStatue();
         else statue = buildWarriorStatue(c.color);
 
-        statue.position.set(c.x, 0.5, c.z);
-        cityGroup.add(apron, curb, grassPatch, statue);
+        statue.position.set(c.x, 0.52, c.z);
+        cityGroup.add(apron, outerCurb, curb, grassPatch, statue);
         addSolidCircle(c.x, c.z, c.r + 0.4);
       });
 
@@ -935,19 +1003,21 @@
         }
       }
 
-      const brX1 = -340, brZ1 = -220, brX2 = -165, brZ2 = 15;
-      const brDx = brX2 - brX1, brDz = brZ2 - brZ1;
-      const brRoadLen = Math.hypot(brDx, brDz);
-      const brUx = brDx / brRoadLen, brUz = brDz / brRoadLen;
-      const brAng = Math.atan2(brDx, brDz);
-      const brMidX = (brX1 + brX2) / 2, brMidZ = (brZ1 + brZ2) / 2;
-
-      const chambalMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x5a6270, roughness: 0.1, metalness: 0.82 });
-      const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(78, 560), chambalMat);
+      const riverWidth = 84, riverLen = 620;
+      const chambalMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x3b82f6, roughness: 0.12, metalness: 0.72 });
+      const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(riverWidth, riverLen), chambalMat);
       riverMesh.rotation.x = -Math.PI / 2;
       riverMesh.rotation.z = brAng + Math.PI / 2;
-      riverMesh.position.set(brMidX, 0.08, brMidZ);
+      riverMesh.position.set(brMidX, 0.12, brMidZ);
       cityGroup.add(riverMesh);
+
+      const bankMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+      [-riverWidth / 2 - 2, riverWidth / 2 + 2].forEach(off => {
+        const bank = new THREE.Mesh(new THREE.BoxGeometry(4, 0.6, riverLen), bankMat);
+        bank.rotation.y = brAng + Math.PI / 2;
+        bank.position.set(brMidX + brUx * off, 0.15, brMidZ + brUz * off);
+        cityGroup.add(bank);
+      });
 
       const bridgeGroup = new THREE.Group();
       bridgeGroup.position.set(brMidX, 0, brMidZ);
@@ -1010,6 +1080,13 @@
         return 0;
       }
 
+      function isInRiver(x, z, pad = 16) {
+        const dx = x - brMidX, dz = z - brMidZ;
+        const acrossRiver = Math.abs(dx * brUx + dz * brUz);
+        const alongRiver = Math.abs(-dx * brUz + dz * brUx);
+        return acrossRiver < (riverWidth / 2 + pad) && alongRiver < (riverLen / 2 + pad);
+      }
+
       const kstX = 96, kstZ = -145;
       const kstW = 115, kstD = 76;
       const sandstoneMat = new THREE.MeshStandardMaterial({ color: 0xe7d8c3, roughness: 0.72 });
@@ -1021,7 +1098,7 @@
 
       const kstWater = new THREE.Mesh(new THREE.PlaneGeometry(kstW, kstD), chambalMat);
       kstWater.rotation.x = -Math.PI / 2;
-      kstWater.position.set(kstX, 0.08, kstZ);
+      kstWater.position.set(kstX, 0.12, kstZ);
       cityGroup.add(kstWater);
       addSolidBox(kstX, kstZ, kstW - 4, kstD - 4);
 
@@ -1030,7 +1107,7 @@
       for (let r = 0; r < 18; r++) {
         const strip = new THREE.Mesh(new THREE.PlaneGeometry(7 + r * 1.1, 1.8), refMat);
         strip.rotation.x = -Math.PI / 2;
-        strip.position.set(kstX - 20, 0.1, kstZ - kstD / 2 + 4 + r * 4);
+        strip.position.set(kstX - 20, 0.14, kstZ - kstD / 2 + 4 + r * 4);
         cityGroup.add(strip);
         refStrips.push(strip);
       }
@@ -1142,12 +1219,10 @@
       }
 
       function nearRoadOrLandmark(x, z) {
-        if (Math.abs(x - kstX) < 72 && Math.abs(z - kstZ) < 54) return true;
+        if (isInRiver(x, z, 22)) return true;
+        if (Math.abs(x - kstX) < 76 && Math.abs(z - kstZ) < 58) return true;
         if (Math.abs(x - 96) < 46 && Math.abs(z + 58) < 24) return true;
-        if (Math.hypot(x - brMidX, z - brMidZ) < 78) return true;
-        for (const c of Object.values(CIRCLES)) {
-          if (Math.hypot(x - c.x, z - c.z) < 36) return true;
-        }
+        if (isNearCircle(x, z, 38)) return true;
         for (const r of roadSegments) {
           const vx = r.x2 - r.x1, vz = r.z2 - r.z1;
           const t = Math.max(0, Math.min(1, ((x - r.x1) * vx + (z - r.z1) * vz) / (vx * vx + vz * vz)));
@@ -1183,11 +1258,11 @@
 
       function spawnPedestrians() {
         const paths = [
-          { x1: 19, z1: -50, x2: 19, z2: 180 },
-          { x1: -19, z1: -180, x2: -19, z2: 160 },
+          { x1: 20, z1: -175, x2: 20, z2: -35 },
+          { x1: 20, z1: 35, x2: 20, z2: 180 },
+          { x1: -20, z1: -175, x2: -20, z2: -35 },
           { x1: 5, z1: -62, x2: 140, z2: -86 },
-          { x1: 65, z1: -45, x2: 130, z2: -45 },
-          { x1: -120, z1: 35, x2: 140, z2: 5 }
+          { x1: 65, z1: -45, x2: 130, z2: -45 }
         ];
         for (let i = 0; i < 24; i++) {
           const p = paths[i % paths.length];
@@ -1443,7 +1518,7 @@
 
         if (playerMesh) cityGroup.remove(playerMesh);
         playerMesh = buildCarMesh(CARS[selectedCarId], true);
-        playerMesh.position.set(8, 0, 55);
+        playerMesh.position.set(8.5, 0, 55);
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
 
@@ -1475,6 +1550,13 @@
         mmCtx.fillStyle = "#0b1120";
         mmCtx.fillRect(0, 0, S, S);
 
+        mmCtx.save();
+        mmCtx.translate(cx + brMidX * scale, cy + brMidZ * scale);
+        mmCtx.rotate(-brAng);
+        mmCtx.fillStyle = "#2563eb";
+        mmCtx.fillRect(-riverLen * scale / 2, -riverWidth * scale / 2, riverLen * scale, riverWidth * scale);
+        mmCtx.restore();
+
         mmCtx.fillStyle = "#3b82f6";
         mmCtx.fillRect(cx + (kstX - kstW / 2) * scale, cy + (kstZ - kstD / 2) * scale, kstW * scale, kstD * scale);
 
@@ -1487,16 +1569,27 @@
           mmCtx.stroke();
         });
 
+        mmCtx.save();
+        mmCtx.translate(cx + brMidX * scale, cy + brMidZ * scale);
+        mmCtx.rotate(-brAng);
+        mmCtx.fillStyle = "#cbd5e1";
+        mmCtx.fillRect(-3.5, -65 * scale, 7, 130 * scale);
+        mmCtx.restore();
+
         mmCtx.font = "bold 7px sans-serif";
         mmCtx.textAlign = "center";
         Object.values(CIRCLES).forEach(c => {
           const mx = cx + c.x * scale, my = cy + c.z * scale;
+          mmCtx.fillStyle = "#475569";
+          mmCtx.beginPath();
+          mmCtx.arc(mx, my, 4.2, 0, Math.PI * 2);
+          mmCtx.fill();
           mmCtx.fillStyle = "#cbd5e1";
           mmCtx.beginPath();
-          mmCtx.arc(mx, my, 2.5, 0, Math.PI * 2);
+          mmCtx.arc(mx, my, 2.0, 0, Math.PI * 2);
           mmCtx.fill();
           mmCtx.fillStyle = "#e2e8f0";
-          mmCtx.fillText(c.name, mx, my - 4);
+          mmCtx.fillText(c.name, mx, my - 5);
         });
 
         mmCtx.fillStyle = "#7dd3fc";
