@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Exact Marked Aerodrome Junction</title>
+  <title>Kota Turbo 3D - Plain Smooth Roads & Clear Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>AERODROME SPLIT OVERBRIDGE • SIDE SLIP ROADS • UNDERPASS</p>
+      <p>PLAIN SMOOTH ROADS • CLEAR UNDERPASS • MARKED CUTS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v25.0 (Curved Side Slip Roads + Split Overbridge + Ground-Only Orange Statue Base)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v26.0 (Plain Smooth Roads + Unobstructed Straight Underpass + Marked Road Removals)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Split Overbridge • Curved Side Slip Roads • Clear Underpass Below</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Plain Smooth Roads • Straight Visible Underpass • Clean Marked Junction</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,12 +282,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Aerodrome Split Overbridge & Curved Side Slip Roads</b>
-          <span style="color:#94a3b8;">Beech se split overbridge, side se curved slip roads, orange base par minar statue (ground-only), aur niche clear underpass!</span>
+          <b>1. Plain Smooth Roads & Straight Underpass</b>
+          <span style="color:#94a3b8;">Plain smooth road aur bilkul saaf dikhne wale underpass par bina jhatke drive karein!</span>
         </div>
         <div class="car-card">
-          <b>2. 3 Camera Views (Chase, Hood & Full View)</b>
-          <span style="color:#94a3b8;">📷 CAM button dabakar Full View mein poore junction ka bird's-eye nazara dekhein (+500 Coins)!</span>
+          <b>2. Marked Junction & 3 Camera Views</b>
+          <span style="color:#94a3b8;">Marked cuts ke saath saaf junction aur 📷 CAM button se Full View dekhein (+500 Coins)!</span>
         </div>
         <div class="car-card rare">
           <b>3. Jaguar F-Type Rare Challenge</b>
@@ -450,7 +450,6 @@
       sun.position.set(250, 450, 250);
       scene.add(sun);
 
-      // 3 Camera Modes
       let camMode = 0;
       let fullViewOrbitYaw = 0;
       let fullViewHeight = 145;
@@ -577,11 +576,8 @@
       }
 
       // =========================================================================
-      // KOTA CORRIDOR + EXACT MARKED AERODROME JUNCTION:
-      // - YELLOW: 4 Curved Side Slip Roads
-      // - RED: Split Overbridge (Main Road -> Splits Left & Right around Orange Base)
-      // - ORANGE: Ground-Only Base Circle + Minar Statue (Does NOT block Underpass below)
-      // - GREEN: Deep Underpass Tunnel passing cleanly underneath
+      // PLAIN SMOOTH ROADS (NO BUMPS/BOXES ON ROAD) + UNOBSTRUCTED UNDERPASS +
+      // REMOVED ROADS AT MARKED SPOTS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -593,7 +589,7 @@
       const AREA_LIST = [];
       const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
-      const damarMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const plainDamarMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
       const bridgeDamarMat = new THREE.MeshBasicMaterial({ color: 0x263244 });
       const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xb8b2a6 });
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
@@ -660,33 +656,25 @@
         return sp;
       }
 
-      function addRoadCut(x1, z1, x2, z2, width = 42, label = "") {
+      // Plain Smooth Road Strip (single flat surface, no bump boxes on the driving lane!)
+      function addPlainRoad(x1, z1, x2, z2, width = 42, label = "") {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         const ang = Math.atan2(dx, dz);
         const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
 
-        const road = new THREE.Mesh(unitBoxGeo, damarMat);
-        road.scale.set(width, 0.35, len);
-        road.position.set(mx, 0.18, mz);
+        const road = new THREE.Mesh(unitBoxGeo, plainDamarMat);
+        road.scale.set(width, 0.25, len);
+        road.position.set(mx, 0.125, mz);
         road.rotation.y = ang;
         cityGroup.add(road);
 
-        [-width / 2, width / 2].forEach(sideOff => {
-          const cutEdge = new THREE.Mesh(unitBoxGeo, railWhiteMat);
-          cutEdge.scale.set(1.0, 0.42, len);
-          cutEdge.position.set(mx + Math.cos(ang) * sideOff, 0.22, mz - Math.sin(ang) * sideOff);
-          cutEdge.rotation.y = ang;
-          cityGroup.add(cutEdge);
-        });
-
-        for (let d = -len / 2 + 18; d < len / 2 - 18; d += 36) {
-          const dash = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          dash.scale.set(0.7, 0.4, 15);
-          dash.position.set(mx + Math.sin(ang) * d, 0.2, mz + Math.cos(ang) * d);
-          dash.rotation.y = ang;
-          cityGroup.add(dash);
-        }
+        // Single continuous center yellow stripe (flat with road)
+        const centerStripe = new THREE.Mesh(unitBoxGeo, railYellowMat);
+        centerStripe.scale.set(0.55, 0.27, len);
+        centerStripe.position.set(mx, 0.13, mz);
+        centerStripe.rotation.y = ang;
+        cityGroup.add(centerStripe);
 
         if (label) {
           const lbl = makeSpriteLabel(label);
@@ -695,10 +683,10 @@
         }
       }
 
-      // Main Corridor South & North (stopping cleanly before Aerodrome split so split bridge connects seamlessly)
-      addRoadCut(0, Z_GATE + 160, 0, Z_GOBARIYA_UNDER_START + 2, 42, "Main Kota Corridor (South)");
-      addRoadCut(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_AERODROME_CENTER + 175, 42, "");
-      addRoadCut(0, Z_AERODROME_CENTER - 175, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
+      // Main Corridor South & North (leaving Aerodrome underpass & bridge cut clean)
+      addPlainRoad(0, Z_GATE + 160, 0, Z_GOBARIYA_UNDER_START + 2, 42, "Main Kota Corridor (South)");
+      addPlainRoad(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_AERODROME_CENTER + 175, 42, "");
+      addPlainRoad(0, Z_AERODROME_CENTER - 175, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
 
       (function buildGrandGate() {
         const gateMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
@@ -722,42 +710,41 @@
         AREA_LIST.push({ name: "Grand Kota Gate", x: 0, z: Z_GATE });
       })();
 
-      function buildForwardBridge(zEntry, zExit, width = 30, peakH = 9.0, label = "Bridge") {
+      // Plain Smooth Forward Bridge (single plain climb ramp + single plain deck + single plain descent ramp)
+      function buildPlainBridge(zEntry, zExit, width = 30, peakH = 9.0, label = "Bridge") {
         const totalLen = Math.abs(zEntry - zExit);
         const rampLen = totalLen * 0.28;
         const flatLen = totalLen - rampLen * 2;
         const slopeAngle = Math.atan2(peakH, rampLen);
         const rampHyp = Math.hypot(rampLen, peakH);
 
-        const zClimbMid = zEntry - rampLen / 2;
         const climbDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-        climbDeck.scale.set(width, 0.75, rampHyp);
-        climbDeck.position.set(0, peakH / 2, zClimbMid);
+        climbDeck.scale.set(width, 0.65, rampHyp);
+        climbDeck.position.set(0, peakH / 2, zEntry - rampLen / 2);
         climbDeck.rotation.x = slopeAngle;
         cityGroup.add(climbDeck);
 
-        [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
-          const r1 = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          r1.scale.set(0.8, 1.3, rampHyp);
-          r1.position.set(rx, peakH / 2 + 0.75, zClimbMid);
-          r1.rotation.x = slopeAngle;
-          cityGroup.add(r1);
-        });
-
-        const zFlatMid = (zEntry + zExit) / 2;
         const flatDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-        flatDeck.scale.set(width, 0.8, flatLen + 1.5);
-        flatDeck.position.set(0, peakH, zFlatMid);
+        flatDeck.scale.set(width, 0.7, flatLen + 1.0);
+        flatDeck.position.set(0, peakH, (zEntry + zExit) / 2);
         cityGroup.add(flatDeck);
 
+        const descDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
+        descDeck.scale.set(width, 0.65, rampHyp);
+        descDeck.position.set(0, peakH / 2, zExit + rampLen / 2);
+        descDeck.rotation.x = -slopeAngle;
+        cityGroup.add(descDeck);
+
+        // Side guardrails
         [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
-          const r2 = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          r2.scale.set(0.8, 1.4, flatLen + 1.5);
-          r2.position.set(rx, peakH + 0.9, zFlatMid);
-          cityGroup.add(r2);
+          const rFlat = new THREE.Mesh(unitBoxGeo, railYellowMat);
+          rFlat.scale.set(0.7, 1.2, flatLen);
+          rFlat.position.set(rx, peakH + 0.8, (zEntry + zExit) / 2);
+          cityGroup.add(rFlat);
         });
 
-        const pierCount = Math.max(2, Math.floor(flatLen / 28));
+        // Pillars under flat deck
+        const pierCount = Math.max(2, Math.floor(flatLen / 30));
         for (let p = 0; p < pierCount; p++) {
           const pz = (zEntry - rampLen) - flatLen * ((p + 0.5) / pierCount);
           [-width / 2 + 2.5, width / 2 - 2.5].forEach(px => {
@@ -766,21 +753,6 @@
             cityGroup.add(pier);
           });
         }
-
-        const zDescMid = zExit + rampLen / 2;
-        const descDeck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-        descDeck.scale.set(width, 0.75, rampHyp);
-        descDeck.position.set(0, peakH / 2, zDescMid);
-        descDeck.rotation.x = -slopeAngle;
-        cityGroup.add(descDeck);
-
-        [-width / 2 + 0.4, width / 2 - 0.4].forEach(rx => {
-          const r3 = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          r3.scale.set(0.8, 1.3, rampHyp);
-          r3.position.set(rx, peakH / 2 + 0.75, zDescMid);
-          r3.rotation.x = -slopeAngle;
-          cityGroup.add(r3);
-        });
 
         continuousRamps.push({
           cx: 0,
@@ -798,11 +770,12 @@
         });
 
         const lbl = makeSpriteLabel(`▲ ${label}`, "rgba(30,58,138,0.92)", "#ffffff");
-        lbl.position.set(width / 2 + 34, peakH + 9, zFlatMid);
+        lbl.position.set(width / 2 + 34, peakH + 9, (zEntry + zExit) / 2);
         cityGroup.add(lbl);
       }
 
-      function buildDeepGobariyaUnderpassWithUpperCircle(zEntry, zExit, width = 36, depthY = -8.5) {
+      // Gobariya Bawdi Plain Smooth Underpass + Compact Grid Circle Above
+      function buildPlainGobariyaUnderpass(zEntry, zExit, width = 36, depthY = -8.5) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
         const rampLen = totalLen * 0.28;
@@ -835,34 +808,15 @@
           return depthY;
         };
 
-        const steps = 32;
+        // Side retaining walls & heritage lamps (without placing any boxes on the driving lanes)
+        const steps = 24;
         const stepLen = totalLen / steps;
         for (let i = 0; i <= steps; i++) {
           const z = zEntry - i * stepLen;
           const y = getUnderY(z);
 
-          [-1.6, 1.6].forEach(yx => {
-            const yCurb = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            yCurb.scale.set(0.4, 0.5, stepLen + 0.5);
-            yCurb.position.set(yx, y + 0.35, z);
-            cityGroup.add(yCurb);
-          });
-
-          const hedge = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 0), bushGreenMat);
-          hedge.scale.set(1.15, 0.9, stepLen * 0.55);
-          hedge.position.set(0, y + 0.9, z);
-          cityGroup.add(hedge);
-
-          [-width / 2 + 1.5, width / 2 - 1.5].forEach(fx => {
-            const foot = new THREE.Mesh(unitBoxGeo, terracottaMat);
-            foot.scale.set(2.5, 0.6, stepLen + 0.5);
-            foot.position.set(fx, y + 0.4, z);
-            cityGroup.add(foot);
-          });
-
           [-width / 2 - 0.5, width / 2 + 0.5].forEach(wx => {
-            const wallTopY = 0.2;
-            const wallH = Math.max(1.2, wallTopY - y);
+            const wallH = Math.max(1.2, 0.2 - y);
             const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
             wall.scale.set(1.2, wallH, stepLen + 0.6);
             wall.position.set(wx, y + wallH / 2, z);
@@ -882,6 +836,7 @@
           }
         }
 
+        // Compact Grid Circle directly above the underpass
         const upperApronR = 32;
         const outerR = 10.5;
         const gridR = 6.0;
@@ -918,11 +873,11 @@
           }
         }
 
-        addRoadCut(-260, midZ, 480, midZ - 110, 32, "गोबरिया बावड़ी ऊपरी रोड → डकनिया तालाब / विश्वकर्मा चौराहा");
+        addPlainRoad(-260, midZ, 480, midZ - 110, 32, "गोबरिया बावड़ी ऊपरी रोड → डकनिया तालाब / विश्वकर्मा चौराहा");
         AREA_LIST.push({ name: "गोबरिया बावड़ी सर्कल (ऊपर)", x: 0, z: midZ });
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ - 80 });
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सर्कल (ऊपर) & डीप अंडरपास (नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सर्कल (ऊपर) & अंडरपास (नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -932,156 +887,82 @@
           zMax: zEntry,
           halfW: width * 0.55,
           getY: (z) => getUnderY(z) + 0.3,
-          tag: " (गोबरिया बावड़ी डीप अंडरपास)"
+          tag: " (गोबरिया बावड़ी अंडरपास)"
         });
       }
 
       // =========================================================================
-      // EXACT MARKED AERODROME JUNCTION:
-      // 1. YELLOW LINES: 4 Curved Side Slip Roads connecting main road to left/right roads
-      // 2. RED LINES: Split Overbridge (splits from main road center to left & right of Orange Base)
-      // 3. ORANGE CIRCLE: Ground-level round base (y=0.35) with Minar Statue (does NOT extend into underpass below!)
-      // 4. GREEN LINES: Deep Underpass Tunnel passing cleanly underneath the Orange Base & Overbridges
+      // AERODROME JUNCTION WITH MARKED REMOVALS:
+      // - No road over the start of the underpass (x from -210 to +210 is open above the straight underpass!)
+      // - Removed conflicting bridge/slip segments where marked
+      // - Plain smooth decks, orange ground-only statue base + minar, straight underpass
       // =========================================================================
-      function buildExactMarkedAerodrome(cz) {
+      function buildMarkedCleanAerodrome(cz) {
         const peakH = 8.5;
-        const splitOffsetX = 32; // Left & Right overbridge deck X centers
+        const splitOffsetX = 32;
         const zSouthEntry = cz + 175;
         const zSouthSplitEnd = cz + 60;
         const zNorthSplitStart = cz - 60;
         const zNorthExit = cz - 175;
 
-        // 1. YELLOW LINES: 4 Curved Side Slip Roads (South-Left, South-Right, North-Left, North-Right)
-        const slipCurves = [
-          // South-Left curve (going to Sanjay Nagar -X)
-          [new THREE.Vector3(-14, 0.25, cz + 165), new THREE.Vector3(-34, 0.25, cz + 95), new THREE.Vector3(-85, 0.25, cz + 48), new THREE.Vector3(-190, 0.25, cz + 38)],
-          // South-Right curve (going to Dussehra Maidan +X)
-          [new THREE.Vector3(14, 0.25, cz + 165), new THREE.Vector3(34, 0.25, cz + 95), new THREE.Vector3(85, 0.25, cz + 48), new THREE.Vector3(190, 0.25, cz + 38)],
-          // North-Left curve (coming from Chhawani to Sanjay Nagar -X)
-          [new THREE.Vector3(-14, 0.25, cz - 165), new THREE.Vector3(-34, 0.25, cz - 95), new THREE.Vector3(-85, 0.25, cz - 48), new THREE.Vector3(-190, 0.25, cz - 38)],
-          // North-Right curve (coming from Chhawani to Dussehra Maidan +X)
-          [new THREE.Vector3(14, 0.25, cz - 165), new THREE.Vector3(34, 0.25, cz - 95), new THREE.Vector3(85, 0.25, cz - 48), new THREE.Vector3(190, 0.25, cz - 38)]
-        ];
+        // 1. Plain side slip roads (outside the underpass start zone)
+        addPlainRoad(-220, cz + 145, -220, cz - 145, 22, "");
+        addPlainRoad(220, cz + 145, 220, cz - 145, 22, "");
 
-        slipCurves.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 22;
-          for (let i = 0; i < segs; i++) {
-            const t1 = i / segs, t2 = (i + 1) / segs;
-            const p1 = curve.getPoint(t1), p2 = curve.getPoint(t2);
-            const len = p1.distanceTo(p2) + 1.5;
-            const ang = Math.atan2(p2.x - p1.x, p2.z - p1.z);
-            const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
-
-            const sRoad = new THREE.Mesh(unitBoxGeo, damarMat);
-            sRoad.scale.set(22, 0.34, len);
-            sRoad.position.set(mx, 0.17, mz);
-            sRoad.rotation.y = ang;
-
-            const sLine = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            sLine.scale.set(0.6, 0.4, len * 0.6);
-            sLine.position.set(mx, 0.2, mz);
-            sLine.rotation.y = ang;
-            cityGroup.add(sRoad, sLine);
-          }
-        });
-
-        // 2. RED LINES: Split Elevated Overbridge (branches smoothly from center road around the Orange Statue Base)
+        // 2. Plain Split Overbridge Decks (left & right of Orange Base, keeping center & underpass start clear)
         [-splitOffsetX, splitOffsetX].forEach(bx => {
-          // Flat middle bridge deck beside the Orange Statue Base
           const flatLen = zSouthSplitEnd - zNorthSplitStart;
           const deck = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-          deck.scale.set(22, 0.8, flatLen + 2);
+          deck.scale.set(22, 0.75, flatLen + 1.5);
           deck.position.set(bx, peakH, cz);
           cityGroup.add(deck);
 
-          [-10.5, 10.5].forEach(rx => {
-            const rail = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            rail.scale.set(0.8, 1.3, flatLen + 2);
-            rail.position.set(bx + rx, peakH + 0.9, cz);
-            cityGroup.add(rail);
-          });
+          const rampLen = zSouthEntry - zSouthSplitEnd;
+          const slopeAng = Math.atan2(peakH, rampLen);
+          const rampHyp = Math.hypot(rampLen, peakH);
 
-          // South curved ramp splitting from X = Math.sign(bx)*10 up to X = bx, Y = peakH
-          const rSteps = 20;
-          for (let i = 0; i < rSteps; i++) {
-            const t1 = i / rSteps, t2 = (i + 1) / rSteps;
-            const tm = (t1 + t2) / 2;
-            const z1 = zSouthEntry - t1 * (zSouthEntry - zSouthSplitEnd);
-            const z2 = zSouthEntry - t2 * (zSouthEntry - zSouthSplitEnd);
-            const x1 = Math.sign(bx) * 10 + t1 * (bx - Math.sign(bx) * 10);
-            const x2 = Math.sign(bx) * 10 + t2 * (bx - Math.sign(bx) * 10);
-            const ym = tm * peakH;
-            const segLen = Math.hypot(x2 - x1, z2 - z1) + 1.5;
-            const yaw = Math.atan2(x2 - x1, z2 - z1);
-            const pitch = Math.atan2((t2 - t1) * peakH, Math.hypot(x2 - x1, z2 - z1));
+          const rSouth = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
+          rSouth.scale.set(21, 0.7, rampHyp);
+          rSouth.position.set(bx, peakH / 2, (zSouthEntry + zSouthSplitEnd) / 2);
+          rSouth.rotation.x = slopeAng;
+          cityGroup.add(rSouth);
 
-            const rMesh = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-            rMesh.scale.set(21, 0.75, segLen);
-            rMesh.position.set((x1 + x2) / 2, Math.max(0.3, ym), (z1 + z2) / 2);
-            rMesh.rotation.order = "YXZ";
-            rMesh.rotation.y = yaw;
-            rMesh.rotation.x = pitch;
-            cityGroup.add(rMesh);
-          }
+          const rNorth = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
+          rNorth.scale.set(21, 0.7, rampHyp);
+          rNorth.position.set(bx, peakH / 2, (zNorthSplitStart + zNorthExit) / 2);
+          rNorth.rotation.x = -slopeAng;
+          cityGroup.add(rNorth);
 
-          // North curved ramp merging back from X = bx, Y = peakH down to X = Math.sign(bx)*10, Y = 0
-          for (let i = 0; i < rSteps; i++) {
-            const t1 = i / rSteps, t2 = (i + 1) / rSteps;
-            const tm = (t1 + t2) / 2;
-            const z1 = zNorthSplitStart - t1 * (zNorthSplitStart - zNorthExit);
-            const z2 = zNorthSplitStart - t2 * (zNorthSplitStart - zNorthExit);
-            const x1 = bx + t1 * (Math.sign(bx) * 10 - bx);
-            const x2 = bx + t2 * (Math.sign(bx) * 10 - bx);
-            const ym = (1 - tm) * peakH;
-            const segLen = Math.hypot(x2 - x1, z2 - z1) + 1.5;
-            const yaw = Math.atan2(x2 - x1, z2 - z1);
-            const pitch = -Math.atan2((t2 - t1) * peakH, Math.hypot(x2 - x1, z2 - z1));
-
-            const rMesh = new THREE.Mesh(unitBoxGeo, bridgeDamarMat);
-            rMesh.scale.set(21, 0.75, segLen);
-            rMesh.position.set((x1 + x2) / 2, Math.max(0.3, ym), (z1 + z2) / 2);
-            rMesh.rotation.order = "YXZ";
-            rMesh.rotation.y = yaw;
-            rMesh.rotation.x = pitch;
-            cityGroup.add(rMesh);
-          }
-
-          // Pillars
           [-35, 35].forEach(dz => {
             const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, peakH, 10), pillarMat);
             pier.position.set(bx, peakH / 2, cz + dz);
             cityGroup.add(pier);
           });
+
+          const zMax = zSouthEntry;
+          const zMin = zNorthExit;
+          continuousRamps.push({
+            cx: bx,
+            zMin,
+            zMax,
+            halfW: 12.5,
+            getY: (z) => {
+              if (z >= zSouthSplitEnd && z <= zSouthEntry) {
+                return ((zSouthEntry - z) / (zSouthEntry - zSouthSplitEnd)) * peakH + 0.35;
+              }
+              if (z <= zNorthSplitStart && z >= zNorthExit) {
+                return ((z - zNorthExit) / (zNorthSplitStart - zNorthExit)) * peakH + 0.35;
+              }
+              return peakH + 0.35;
+            },
+            tag: " (Aerodrome Split Overbridge)"
+          });
         });
 
-        // Smooth drivable elevation for the Red Split Overbridge
-        continuousRamps.push({
-          cx: 0,
-          zMin: zNorthExit,
-          zMax: zSouthEntry,
-          halfW: 48,
-          getY: (z, x) => {
-            // Only elevate when car is on the left or right split bridge lane (not in center statue gap)
-            if (Math.abs(x) < 12 && z < zSouthSplitEnd && z > zNorthSplitStart) return 0.35;
-            if (z >= zSouthSplitEnd && z <= zSouthEntry) {
-              const t = (zSouthEntry - z) / (zSouthEntry - zSouthSplitEnd);
-              return t * peakH + 0.35;
-            }
-            if (z <= zNorthSplitStart && z >= zNorthExit) {
-              const t = (z - zNorthExit) / (zNorthSplitStart - zNorthExit);
-              return t * peakH + 0.35;
-            }
-            return peakH + 0.35;
-          },
-          tag: " (Aerodrome Split Overbridge)"
-        });
-
-        // 3. GREEN LINES: Deep Underpass Tunnel passing cleanly underneath (y = -8.2)
-        // Because the Orange Statue Base stops at y = 0.25, the tunnel underneath is 100% clear!
+        // 3. Straight Unobstructed Underpass Road (y = -8.2) — NO road above where underpass starts!
         const uDepth = -8.2;
-        const uFlatHalf = 110;
-        const uRampLen = 100;
+        const uFlatHalf = 115;
+        const uRampLen = 95;
         const uW = 30;
         const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
         const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
@@ -1103,31 +984,19 @@
         eRamp.rotation.z = uSlopeAng;
         cityGroup.add(eRamp);
 
-        // Underpass ceiling slab at y = 0.0 (supports the Orange Statue Base above while leaving tunnel clear below!)
-        const tunnelCeiling = new THREE.Mesh(unitBoxGeo, creamWallMat);
-        tunnelCeiling.scale.set(uFlatHalf * 2, 0.6, uW + 4);
-        tunnelCeiling.position.set(0, 0.0, cz);
-        cityGroup.add(tunnelCeiling);
-
+        // Side walls along underpass (open above so straight underpass road is clearly visible)
         [-uW / 2 - 0.5, uW / 2 + 0.5].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + uRampLen * 1.4, 8.0, 1.1);
-          wall.position.set(0, uDepth + 4.0, cz + wz);
+          wall.scale.set(uFlatHalf * 2 + uRampLen * 1.4, 7.6, 1.1);
+          wall.position.set(0, uDepth + 3.6, cz + wz);
           cityGroup.add(wall);
         });
-
-        for (let tx = -90; tx <= 90; tx += 45) {
-          const lamp = new THREE.Mesh(unitBoxGeo, warmLampMat);
-          lamp.scale.set(2.5, 0.35, 10);
-          lamp.position.set(tx, -0.5, cz);
-          cityGroup.add(lamp);
-        }
 
         crossRamps.push({
           cz,
           xMin: -(uFlatHalf + uRampLen),
           xMax: uFlatHalf + uRampLen,
-          halfD: uW * 0.6,
+          halfD: uW * 0.65,
           getY: (x) => {
             const absX = Math.abs(x);
             if (absX <= uFlatHalf) return uDepth + 0.3;
@@ -1135,16 +1004,16 @@
             if (dOut >= 0 && dOut <= uRampLen) return (1 - dOut / uRampLen) * uDepth + 0.3;
             return 0.3;
           },
-          tag: " (Aerodrome Underpass: Sanjay Nagar ↔ Dussehra Maidan)"
+          tag: " (Aerodrome Straight Underpass)"
         });
 
-        // Surface continuation roads to Sanjay Nagar (-X) & Dussehra Maidan (+X)
-        addRoadCut(-(uFlatHalf + uRampLen - 2), cz, -620, cz, 34, "संजय नगर मार्ग");
-        addRoadCut(uFlatHalf + uRampLen - 2, cz, 620, cz, 34, "दशहरा मैदान मार्ग");
+        // Straight continuation roads beyond the underpass ramps (no road over the ramp start!)
+        addPlainRoad(-(uFlatHalf + uRampLen), cz, -620, cz, 34, "संजय नगर मार्ग");
+        addPlainRoad(uFlatHalf + uRampLen, cz, 620, cz, 34, "दशहरा मैदान मार्ग");
 
-        // 4. ORANGE CIRCLE BASE + MINAR STATUE (Sits strictly on ground y=0.35 above tunnel ceiling — NEVER extends down into underpass!)
+        // 4. Orange Circle Base + Minar Statue (Ground-only at y=0.35, does NOT go into underpass!)
         const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 1.4, 32), orangeBaseMat);
-        orangeBase.position.set(0, 1.0, cz); // Bottom at y=0.3, top at y=1.7 — completely above tunnel!
+        orangeBase.position.set(0, 1.0, cz);
         cityGroup.add(orangeBase);
 
         const mainSpire = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 5.2, 36, 16), sandstoneMat);
@@ -1161,15 +1030,7 @@
           cityGroup.add(miniTower, dome);
         });
 
-        // Terraced green garden on right side
-        for (let t = 0; t < 5; t++) {
-          const step = new THREE.Mesh(unitBoxGeo, t % 2 === 0 ? greenGrassMat : bushGreenMat);
-          step.scale.set(42 - t * 4, 1.4, 12);
-          step.position.set(78, 0.7 + t * 1.1, cz + 55 - t * 6);
-          cityGroup.add(step);
-        }
-
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (स्प्लिट ओवरब्रिज • साइड स्लिप रोड्स • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (प्लेन रोड • सीधा अंडरपास • मीनार बेस)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(72, 11.5, 1);
         lbl.position.set(0, 50, cz);
         cityGroup.add(lbl);
@@ -1180,7 +1041,7 @@
       }
 
       function addSmallCircleAt(cx, cz, islandR = 5, apronR = 36, label = "सर्कल") {
-        const apron = new THREE.Mesh(new THREE.CylinderGeometry(apronR, apronR, 0.25, 24), damarMat);
+        const apron = new THREE.Mesh(new THREE.CylinderGeometry(apronR, apronR, 0.25, 24), plainDamarMat);
         apron.position.set(cx, 0.12, cz);
         cityGroup.add(apron);
         const kerb = new THREE.Mesh(new THREE.CylinderGeometry(islandR + 0.5, islandR + 0.7, 0.6, 24), railYellowMat);
@@ -1195,39 +1056,33 @@
         AREA_LIST.push({ name: label, x: cx, z: cz });
       }
 
-      buildForwardBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 30, 8.5, "अनंतपुरा पुलिया (10s)");
+      buildPlainBridge(Z_ANANTPURA_PULIA_START, Z_ANANTPURA_PULIA_END, 30, 8.5, "अनंतपुरा पुलिया (10s)");
       AREA_LIST.push({ name: "अनंतपुरा पुलिया", x: 0, z: (Z_ANANTPURA_PULIA_START + Z_ANANTPURA_PULIA_END) / 2 });
 
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
-      buildDeepGobariyaUnderpassWithUpperCircle(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 36, -8.5);
+      buildPlainGobariyaUnderpass(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 36, -8.5);
 
-      buildForwardBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 30, 8.5, "सिटी मॉल ब्रिज (10s)");
+      buildPlainBridge(Z_CITY_MALL_START, Z_CITY_MALL_END, 30, 8.5, "सिटी मॉल ब्रिज (10s)");
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
-      buildForwardBridge(Z_CITY_MALL_END, Z_BRIDGE_5S_END, 28, 7.5, "5s ब्रिज");
+      buildPlainBridge(Z_CITY_MALL_END, Z_BRIDGE_5S_END, 28, 7.5, "5s ब्रिज");
 
-      buildForwardBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
+      buildPlainBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)");
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      buildExactMarkedAerodrome(Z_AERODROME_CENTER);
+      buildMarkedCleanAerodrome(Z_AERODROME_CENTER);
 
-      buildForwardBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (10s)");
+      buildPlainBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (10s)");
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
 
       addSmallCircleAt(0, Z_CHOURAHA_5S, 5, 36, "सर्कल (190s)");
-      buildForwardBridge(Z_KOTRI_START, Z_KOTRI_END, 28, 8.5, "कोटड़ी ब्रिज (5s)");
+      buildPlainBridge(Z_KOTRI_START, Z_KOTRI_END, 28, 8.5, "कोटड़ी ब्रिज (5s)");
       (function buildKotriCrossingUnderpass() {
         const kz = (Z_KOTRI_START + Z_KOTRI_END) / 2;
         const under = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
         under.scale.set(340, 0.5, 24);
         under.position.set(0, -7.2, kz);
         cityGroup.add(under);
-        for (let x = -140; x <= 140; x += 35) {
-          const strip = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          strip.scale.set(14, 0.5, 0.6);
-          strip.position.set(x, -4.8, kz + 11.5);
-          cityGroup.add(strip);
-        }
         crossRamps.push({
           cz: kz,
           xMin: -170,
@@ -1263,7 +1118,7 @@
         ringRoad.position.set(lakeCenterX, 0.18, lakeCenterZ);
         cityGroup.add(ringRoad);
 
-        addRoadCut(-18, kstZ, lakeCenterX + 45, kstZ, 30, "KST Lake Link Road");
+        addPlainRoad(-18, kstZ, lakeCenterX + 45, kstZ, 30, "KST Lake Link Road");
 
         const kLbl = makeSpriteLabel("KST — किशोर सागर तालाब पूरा एरिया", "rgba(2,132,199,0.92)", "#ffffff");
         kLbl.scale.set(68, 12, 1);
@@ -1296,7 +1151,6 @@
         if (prevY > -1.0 && Math.abs(z - Z_GOBARIYA_CENTER) < 30 && Math.abs(x) > 18) {
           return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
         }
-        // Check X-axis underpass first if car is already below ground or entering X-ramp
         for (let i = 0; i < crossRamps.length; i++) {
           const cr = crossRamps[i];
           if (Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax && prevY < 2.0) {
@@ -1351,8 +1205,6 @@
 
       function resolveCollisions() {
         if (playerMesh.position.y > 2.5) return;
-
-        // Ground-only circular collision for Gobariya Bawdi upper circle (y > -1.0)
         if (playerMesh.position.y > -1.0) {
           const dxG = playerMesh.position.x - 0;
           const dzG = playerMesh.position.z - Z_GOBARIYA_CENTER;
@@ -1364,7 +1216,6 @@
             carSpeed *= 0.45;
           }
 
-          // Ground-only circular collision for Aerodrome Orange Statue Base (y > -1.0; underpass below is 100% open!)
           const dxA = playerMesh.position.x - 0;
           const dzA = playerMesh.position.z - Z_AERODROME_CENTER;
           const distA = Math.hypot(dxA, dzA);
