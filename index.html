@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Strict Over/Under Level Lock</title>
+  <title>Kota Turbo 3D - Unblocked Gobariya Circle & Underpass</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>STRICT OVER/UNDER LEVEL LOCK • GOBARIYA CHAURAHA</p>
+      <p>UNBLOCKED GOBARIYA CIRCLE & UNDERPASS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v38.0 (Upper Circle Stays Above Underpass; Underpass Stays Below)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v39.0 (Removed Blocking Deck; Clean Upper & Lower Paths)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Upper Circle Above • Underpass Below • Zero Level Mix-Up</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Open Underpass • Clean Circle • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,7 +282,7 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Bawdi Upper Circle & Lower Underpass</b>
+          <b>1. Unblocked Gobariya Circle & Underpass</b>
           <span style="color:#94a3b8;">Upar wale raste se upar hi gujrein aur neeche wale underpass se neeche hi niklein!</span>
         </div>
         <div class="car-card">
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // STRICT OVER / UNDER LEVEL LOCK AT GOBARIYA BAWDI & AERODROME
+      // UNBLOCKED GOBARIYA CIRCLE + UNDERPASS + TARGETED RED-ZONE LEVEL LOCK
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -782,6 +782,7 @@
         cityGroup.add(lbl);
       }
 
+      // Gobariya Bawdi with unblocked circle & open underpass
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -830,19 +831,11 @@
           });
         }
 
-        // Upper side roads meeting the Center Chauraha Circle
         [-21, 21].forEach(sx => {
           addPlainRoad(sx, zEntry + 12, sx, zExit - 12, 16, "");
         });
 
-        // Upper cross road passing over/through the Center Chauraha Circle
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
-
-        // Continuous upper deck over the circle cross-zone so upper cars never drop into underpass
-        const upperCrossDeck = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-        upperCrossDeck.scale.set(76, 0.35, 36);
-        upperCrossDeck.position.set(0, 0.25, midZ);
-        cityGroup.add(upperCrossDeck);
 
         const upperApronR = 32;
         const outerR = 9.5;
@@ -887,7 +880,6 @@
         AREA_LIST.push({ name: "गोबरिया बावड़ी चौराहा (सेंटर)", x: 0, z: midZ });
         AREA_LIST.push({ name: "डकनिया तालाब - विश्वकर्मा चौराहा", x: 350, z: midZ });
 
-        // Underpass ramp ONLY activates when car is already on the underpass descent/floor (prevY < -0.4)
         continuousRamps.push({
           cx: 0,
           zMin: zExit,
@@ -1235,10 +1227,11 @@
         });
       }
 
-      // Strict level lock: cars on the upper level stay above the underpass; cars already inside the underpass stay below
+      // Upper circle zone (red-marked circle area) stays above underpass; underpass stays open below
       function getCarElevation(x, z, prevY) {
-        if (Math.abs(z - Z_GOBARIYA_CENTER) < 20 && Math.abs(x) > 11.5 && prevY > -1.0) {
-          return { y: 0.45, tag: " (गोबरिया बावड़ी चौराहा - ऊपर)" };
+        const distGobCircle = Math.hypot(x, z - Z_GOBARIYA_CENTER);
+        if (distGobCircle < 16.5 && prevY > -1.0) {
+          return { y: 0.45, tag: " (गोबरिया बावड़ी सर्कल - ऊपर)" };
         }
         for (let i = 0; i < crossRamps.length; i++) {
           const cr = crossRamps[i];
