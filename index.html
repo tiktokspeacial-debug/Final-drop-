@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - City Mall Bridge Inside Mark With Short Ramps</title>
+  <title>Kota Turbo 3D - Gobariya Underpass 3 Detailed Updates</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>CITY MALL BRIDGE INSIDE MARK • SHORT RAMPS</p>
+      <p>GOBARIYA UNDERPASS • 3 DETAILED UPDATES</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v61.0 (City Mall Bridge Fitted Inside White Mark With Short Ramps)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v62.0 (Gobariya Underpass Crossing Wall Decor, Divider Pole Lights & Ramp Relief Panels)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">City Mall Bridge • Short Ramps • 2x Speed</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Gobariya Underpass Details • Divider Pole Lights • 2x Speed</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. City Mall Bridge Inside Mark With Short Ramps</b>
-          <span style="color:#94a3b8;">White line mark ke andar city mall bridge aur chote ramps!</span>
+          <b>1. Gobariya Underpass Detailed Decor & Pillars</b>
+          <span style="color:#94a3b8;">Crossing area wall decor, center divider pole lights aur ramp panels!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,7 @@
       }
 
       // =========================================================================
-      // CITY MALL BRIDGE INSIDE WHITE MARK WITH SHORT RAMPS (116130.jpg)[span_4](start_span)[span_4](end_span)
+      // GOBARIYA UNDERPASS: CROSSING WALL DECOR + DIVIDER POLE LIGHTS + RAMP PANELS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -600,6 +600,9 @@
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x14532d, side: THREE.DoubleSide });
+      const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const planterPotMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+      const panelReliefMat = new THREE.MeshLambertMaterial({ color: 0xcba152 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
       const Z_GATE = 2600;
@@ -813,6 +816,137 @@
         return grp;
       }
 
+      // Build premium multi-arm pole light for the underpass center divider (116195.png)[span_8](start_span)[span_8](end_span)
+      function buildPremiumPoleLight(x, yBase, z) {
+        const pg = new THREE.Group();
+        pg.position.set(x, yBase, z);
+
+        const basePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.75, 8), pillarMat);
+        basePedestal.position.y = 0.375;
+        pg.add(basePedestal);
+
+        const poleH = 6.2;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.15, poleH, 8), steelRodMat);
+        shaft.position.y = 0.75 + poleH / 2;
+        pg.add(shaft);
+
+        const topBulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), warmLampMat);
+        topBulb.position.y = 0.75 + poleH + 0.2;
+        pg.add(topBulb);
+
+        // Two tiers of curved arms holding glowing lamps
+        [4.2, 5.4].forEach((armY, idx) => {
+          [-1, 1].forEach(dir => {
+            const reach = idx === 0 ? 0.85 : 0.68;
+            const arm = new THREE.Mesh(unitBoxGeo, steelRodMat);
+            arm.scale.set(reach, 0.09, 0.09);
+            arm.rotation.z = dir * 0.25;
+            arm.position.set(dir * (reach * 0.46), 0.75 + armY, 0);
+
+            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), warmLampMat);
+            lamp.position.set(dir * (reach * 0.92), 0.75 + armY + 0.18, 0);
+            pg.add(arm, lamp);
+          });
+        });
+
+        return pg;
+      }
+
+      // Build crossing-area wall decor with wave ribbon, wall lamps & planter pots (116194.png)[span_9](start_span)[span_9](end_span)
+      function buildCrossingWallDecor(wallX, yFloor, zStart, zEnd, inwardSign) {
+        const grp = new THREE.Group();
+        const spanZ = Math.abs(zStart - zEnd);
+        const midZ = (zStart + zEnd) / 2;
+
+        // Raised stone curb & decorative wave ribbon along the crossing span
+        const curb = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+        curb.scale.set(0.9, 0.65, spanZ);
+        curb.position.set(wallX + inwardSign * 0.45, yFloor + 0.325, midZ);
+        grp.add(curb);
+
+        const waveSegs = 14;
+        for (let i = 0; i < waveSegs; i++) {
+          const t = (i + 0.5) / waveSegs;
+          const wz = zStart - t * spanZ;
+          const waveY = yFloor + 2.8 + Math.sin(t * Math.PI * 2) * 0.85;
+          const ribbon = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+          ribbon.scale.set(0.35, 0.95, spanZ / waveSegs + 0.3);
+          ribbon.position.set(wallX + inwardSign * 0.55, waveY, wz);
+          grp.add(ribbon);
+
+          if (i % 2 === 0) {
+            const wLamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 6), warmLampMat);
+            wLamp.position.set(wallX + inwardSign * 0.65, yFloor + 4.4, wz);
+            grp.add(wLamp);
+          }
+        }
+
+        // Planter boxes with small plants along the wall
+        [-0.32, 0, 0.32].forEach((rel, idx) => {
+          const pz = midZ + rel * spanZ;
+          const pot = new THREE.Mesh(unitBoxGeo, planterPotMat);
+          pot.scale.set(0.85, 0.85, 0.85);
+          pot.position.set(wallX + inwardSign * 0.95, yFloor + 1.05, pz);
+
+          const shrub = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.25, 6), darkGreenBetweenMat);
+          shrub.position.set(wallX + inwardSign * 0.95, yFloor + 2.05, pz);
+          grp.add(pot, shrub);
+        });
+
+        return grp;
+      }
+
+      // Build load-bearing sloped/structural pillars from divider up to crossing road deck (116194.png)[span_10](start_span)[span_10](end_span)
+      function buildLoadBearingCrossingPillars(yFloor, zStart, zEnd) {
+        const grp = new THREE.Group();
+        const midZ = (zStart + zEnd) / 2;
+        const totalH = Math.max(2.0, 0.2 - yFloor);
+        const pillarPositions = [zStart - 16, midZ, zEnd + 16];
+
+        pillarPositions.forEach((pz, idx) => {
+          const pier = new THREE.Mesh(unitBoxGeo, pillarMat);
+          pier.scale.set(1.5, totalH, 2.2);
+          pier.position.set(0, yFloor + totalH / 2, pz);
+          pier.rotation.z = idx % 2 === 0 ? 0.08 : -0.08;
+          grp.add(pier);
+
+          // Capital collar under crossing deck
+          const cap = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+          cap.scale.set(2.3, 0.45, 2.8);
+          cap.position.set(0, 0.02, pz);
+          grp.add(cap);
+        });
+
+        return grp;
+      }
+
+      // Build rectangular raised relief boxes along left & right walls over the ramp area (116196.png)[span_11](start_span)[span_11](end_span)
+      function buildRampReliefPanels(wallX, yBase, zPos, segLen, inwardSign) {
+        const grp = new THREE.Group();
+        const wallH = Math.max(1.4, 0.25 - yBase);
+
+        // Main wall column segment
+        const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
+        wall.scale.set(1.0, wallH, segLen + 0.6);
+        wall.position.set(wallX, yBase + wallH / 2, zPos);
+        grp.add(wall);
+
+        // Raised rectangular relief box on wall face
+        const panelH = Math.max(0.9, wallH * 0.66);
+        const panel = new THREE.Mesh(unitBoxGeo, panelReliefMat);
+        panel.scale.set(0.28, panelH, segLen * 0.72);
+        panel.position.set(wallX + inwardSign * 0.52, yBase + wallH * 0.52, zPos);
+        grp.add(panel);
+
+        // Yellow trim strip along bottom of wall
+        const trim = new THREE.Mesh(unitBoxGeo, railYellowMat);
+        trim.scale.set(0.32, 0.35, segLen + 0.5);
+        trim.position.set(wallX + inwardSign * 0.54, yBase + 0.22, zPos);
+        grp.add(trim);
+
+        return grp;
+      }
+
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -846,20 +980,39 @@
           return depthY;
         };
 
+        // 3. Rectangular raised relief panels along both left & right walls over ramp span (116196.png)[span_12](start_span)[span_12](end_span)
         const steps = 24;
         const stepLen = totalLen / steps;
         for (let i = 0; i <= steps; i++) {
           const z = zEntry - i * stepLen;
           const y = getUnderY(z);
 
-          [-width / 2 - 0.5, width / 2 + 0.5].forEach(wx => {
-            const wallH = Math.max(1.2, 0.2 - y);
-            const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-            wall.scale.set(1.0, wallH, stepLen + 0.6);
-            wall.position.set(wx, y + wallH / 2, z);
-            cityGroup.add(wall);
-          });
+          cityGroup.add(buildRampReliefPanels(-width / 2 - 0.5, y, z, stepLen, 1));
+          cityGroup.add(buildRampReliefPanels(width / 2 + 0.5, y, z, stepLen, -1));
         }
+
+        // 2. Center divider with shrubs & premium pole lights throughout underpass (116195.png)[span_13](start_span)[span_13](end_span)
+        const dividerBar = new THREE.Mesh(unitBoxGeo, railYellowMat);
+        dividerBar.scale.set(0.9, 0.65, totalLen * 0.92);
+        dividerBar.position.set(0, depthY + 0.32, midZ);
+        cityGroup.add(dividerBar);
+
+        const dividerShrubs = new THREE.Mesh(unitBoxGeo, darkGreenBetweenMat);
+        dividerShrubs.scale.set(0.65, 0.85, totalLen * 0.88);
+        dividerShrubs.position.set(0, depthY + 0.72, midZ);
+        cityGroup.add(dividerShrubs);
+
+        const poleCount = 7;
+        for (let p = 0; p < poleCount; p++) {
+          const pz = (zEntry - rampLen * 0.5) - ((p + 0.5) / poleCount) * (totalLen - rampLen);
+          cityGroup.add(buildPremiumPoleLight(0, getUnderY(pz) + 0.35, pz));
+        }
+
+        // 1. Crossing road wall decor on both sides + load-bearing pillars under crossing road (116194.png)[span_14](start_span)[span_14](end_span)
+        const crossHalfSpan = 26;
+        cityGroup.add(buildCrossingWallDecor(-width / 2 - 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, 1));
+        cityGroup.add(buildCrossingWallDecor(width / 2 + 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, -1));
+        cityGroup.add(buildLoadBearingCrossingPillars(depthY, midZ + crossHalfSpan, midZ - crossHalfSpan));
 
         [-21, 21].forEach(sx => {
           addPlainRoad(sx, zEntry + 12, sx, zExit - 12, 16, "");
@@ -940,7 +1093,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (सफ़ेद पट्टियों के बीच डार्क ग्रीन)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (अंडरपास 3D डिटेल्स व जाली)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1224,11 +1377,9 @@
 
       buildGobariyaChaurahaAndUnderpass(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 22, -8.2);
 
-      // City Mall bridge fitted inside the white mark with short ramps
       buildPlainBridge(Z_CITY_MALL_START - 25, Z_CITY_MALL_END + 25, 30, 5.2, "सिटी मॉल ब्रिज", 0.08);
       AREA_LIST.push({ name: "सिटी मॉल ब्रिज", x: 0, z: (Z_CITY_MALL_START + Z_CITY_MALL_END) / 2 });
 
-      // Smaller bridge with short ramps
       buildPlainBridge(Z_CITY_MALL_END - 22, Z_BRIDGE_5S_END + 22, 28, 4.4, "छोटा ब्रिज", 0.08);
 
       buildPlainBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)", 0.10);
