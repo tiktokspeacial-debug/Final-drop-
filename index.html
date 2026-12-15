@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Upper Service Road Safety Border</title>
+  <title>Kota Turbo 3D - Clean Safety Border on Blue Marked Zones</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • UPPER SERVICE ROAD SAFETY BORDER</p>
+      <p>GOBARIYA UNDERPASS • CLEAN SAFETY BORDER ON BLUE ZONES</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v70.0 (Upper Service Road Safety Border Matched to Pink Markup & Blue Marked Zones)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v71.0 (Pink Removed, Clean Reference Border Placed Along All Blue Marked Zones)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Upper Service Road Safety Border • Gobariya Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Clean Safety Border • Gobariya Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Service Road Safety Border</b>
-          <span style="color:#94a3b8;">Safety border along the upper service road edges matching the reference border design!</span>
+          <b>1. Gobariya Clean Safety Border</b>
+          <span style="color:#94a3b8;">Clean sandstone-cream & slate-grey safety border along the blue-marked zones without pink accent!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -615,10 +615,9 @@
       const darkDrainBaseMat       = new THREE.MeshBasicMaterial({ color: 0x1e293b });
       const blackPoleMat           = new THREE.MeshBasicMaterial({ color: 0x18181b });
 
-      // Safety border materials matching the pink-marked safety border in reference image 1
+      // Clean safety border materials matching the clean reference image (no pink)
       const safetyBorderBaseMat    = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
       const safetyBorderCapMat     = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
-      const safetyBorderStripeMat  = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -1022,53 +1021,36 @@
         return grp;
       }
 
-      // Safety border along upper service road edges where blue was marked in reference image 2
-      // styled with the pink-marked border design & color combination from reference image 1[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)
-      function buildUpperServiceRoadSafetyBorder(zEntry, zExit, underpassHalfW = 11.5) {
+      // Clean safety border (no pink) placed along all blue-marked areas in the second image[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span)
+      function buildCleanSafetyBorderAlongBlueZones(zEntry, zExit, midZ, underpassHalfW = 11.5) {
         const grp = new THREE.Group();
         const totalLen = Math.abs(zEntry - zExit);
         const segs = 36;
         const segLen = totalLen / segs;
 
-        // Upper service road edge offset on both left & right sides of the underpass cut
-        const edgeXList = [-(underpassHalfW + 1.8), (underpassHalfW + 1.8)];
-
-        edgeXList.forEach((bx) => {
+        // 1. Left & right upper ramp-side service road borders
+        const sideXList = [-(underpassHalfW + 1.8), (underpassHalfW + 1.8)];
+        sideXList.forEach((bx) => {
           for (let i = 0; i < segs; i++) {
             const z1 = zEntry - i * segLen;
             const z2 = z1 - segLen;
             const zm = (z1 + z2) * 0.5;
 
-            // Main cream-sandstone safety curb block along service road edge
             const curbBlock = new THREE.Mesh(unitBoxGeo, safetyBorderBaseMat);
             curbBlock.scale.set(1.55, 1.35, segLen + 0.12);
             curbBlock.position.set(bx, 0.675, zm);
             grp.add(curbBlock);
 
-            // Top slate-grey safety cap matching reference image 1's upper ledge
             const topCap = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
             topCap.scale.set(1.75, 0.34, segLen + 0.16);
             topCap.position.set(bx, 1.48, zm);
             grp.add(topCap);
 
-            // Pink safety accent band along the inner service-road edge (matching pink markup in image 1)
-            const innerSign = bx < 0 ? 1 : -1;
-            const pinkBand = new THREE.Mesh(unitBoxGeo, safetyBorderStripeMat);
-            pinkBand.scale.set(0.24, 0.42, segLen * 0.88);
-            pinkBand.position.set(bx + innerSign * 0.82, 1.05, zm);
-            grp.add(pinkBand);
-
-            // Small safety bollard posts at regular intervals along the service road border
             if (i % 4 === 0) {
               const post = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
               post.scale.set(0.45, 0.85, 0.45);
               post.position.set(bx, 1.95, zm);
               grp.add(post);
-
-              const postPinkTip = new THREE.Mesh(unitBoxGeo, safetyBorderStripeMat);
-              postPinkTip.scale.set(0.48, 0.22, 0.48);
-              postPinkTip.position.set(bx, 2.38, zm);
-              grp.add(postPinkTip);
             }
           }
 
@@ -1077,6 +1059,37 @@
             maxX: bx + 0.9,
             minZ: Math.min(zEntry, zExit),
             maxZ: Math.max(zEntry, zExit)
+          });
+        });
+
+        // 2. North & south crossing road edge safety borders matching the blue marks in image 2[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span)
+        const crossRoadHalfW = 17.0;
+        const crossEdgeZList = [midZ + crossRoadHalfW + 1.5, midZ - crossRoadHalfW - 1.5];
+        const sideSpanHalf = 82;
+
+        crossEdgeZList.forEach((bz) => {
+          [-1, 1].forEach((dirX) => {
+            const xStart = dirX * (underpassHalfW + 2.5);
+            const xEnd = dirX * (underpassHalfW + sideSpanHalf);
+            const xMin = Math.min(xStart, xEnd);
+            const xMax = Math.max(xStart, xEnd);
+            const spanX = xMax - xStart === 0 ? sideSpanHalf - 2.5 : Math.abs(xEnd - xStart);
+            const xSegs = 16;
+            const xSegLen = spanX / xSegs;
+
+            for (let s = 0; s < xSegs; s++) {
+              const sx = (xMin + xMax) * 0.5 - spanX * 0.5 + (s + 0.5) * xSegLen;
+
+              const cBlock = new THREE.Mesh(unitBoxGeo, safetyBorderBaseMat);
+              cBlock.scale.set(xSegLen + 0.1, 1.25, 1.45);
+              cBlock.position.set(sx, 0.625, bz);
+              grp.add(cBlock);
+
+              const cCap = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
+              cCap.scale.set(xSegLen + 0.12, 0.32, 1.65);
+              cCap.position.set(sx, 1.38, bz);
+              grp.add(cCap);
+            }
           });
         });
 
@@ -1130,8 +1143,8 @@
           }
         }
 
-        // Upper service road safety border along both sides of the underpass
-        cityGroup.add(buildUpperServiceRoadSafetyBorder(zEntry, zExit, width / 2 + 0.5));
+        // Clean safety border (no pink) along all blue-marked zones[span_11](start_span)[span_11](end_span)[span_12](start_span)[span_12](end_span)
+        cityGroup.add(buildCleanSafetyBorderAlongBlueZones(zEntry, zExit, midZ, width / 2 + 0.5));
 
         const dividerSegs = 32;
         const divSegLen = totalLen / dividerSegs;
@@ -1247,7 +1260,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Service Road Safety Border)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Clean Safety Border)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
