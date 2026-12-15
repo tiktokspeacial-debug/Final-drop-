@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Jaguar F-Type Image Look & Color Customization</title>
+  <title>Kota Turbo 3D - Jaguar F-Type 360 Curved Coupe & Color Customizer</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -240,11 +240,11 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • JAGUAR F-TYPE OFFICIAL BLACK & CUSTOM COLORS</p>
+      <p>GOBARIYA UNDERPASS • JAGUAR F-TYPE 360 ROUND COUPE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v78.0 (Jaguar F-Type Image Replica + Official Black + Shop Color Customization)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v79.0 (Jaguar F-Type 360 Curved Coupe Profile + Official Black + Shop Color Customizer)</div>
   </div>
 
   <div id="matchLoad">
@@ -375,7 +375,7 @@
 
       const BASE_RATE = 34;
       const JAGUAR_COLORS = [
-        { id: "black", name: "Official Black", hex: 0x121417, css: "#121417" },
+        { id: "black", name: "Official Black", hex: 0x101216, css: "#101216" },
         { id: "red", name: "Red", hex: 0xdc2626, css: "#dc2626" },
         { id: "white", name: "White", hex: 0xf8fafc, css: "#f8fafc" },
         { id: "blue", name: "Blue", hex: 0x1d4ed8, css: "#1d4ed8" },
@@ -397,7 +397,7 @@
         { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 90, accel: 39 },
         { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 92, accel: 40 },
         { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 },
-        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x121417, top: 100, accel: 44, rare: true, jaguar: true }
+        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x101216, top: 100, accel: 44, rare: true, jaguar: true }
       ];
 
       let coins = Number(localStorage.getItem("kota_coins") || 0);
@@ -534,106 +534,134 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // Builds Jaguar F-Type matching the reference photo (sleek coupe hood & vents, silver-framed grille, LED J-blade lights, chrome trim, 5-spoke silver alloys)
+      // Rounded coupe 360 profile for Jaguar F-Type (smooth rounded nose, sloped coupe roof, rounded fender curves & silver-rimmed grille)
       function buildJaguarFTypeMesh(spec) {
         const g = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.65, roughness: 0.22 });
-        const darkTrim = new THREE.MeshStandardMaterial({ color: 0x101318, metalness: 0.3, roughness: 0.65 });
-        const grilleMeshMat = new THREE.MeshStandardMaterial({ color: 0x171a21, metalness: 0.45, roughness: 0.4 });
-        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.9, roughness: 0.15 });
-        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.12 });
+        const paintMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.7, roughness: 0.2 });
+        const darkMeshMat = new THREE.MeshStandardMaterial({ color: 0x15181e, metalness: 0.45, roughness: 0.45 });
+        const chromeTrimMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.92, roughness: 0.14 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0d131d, metalness: 0.88, roughness: 0.1 });
         const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        // Long sculpted coupe chassis & lower splitter
-        const lowerChassis = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.46, 4.82), bodyMat);
-        lowerChassis.position.set(0, 0.56, 0);
+        // Smooth rounded lower body core + rounded nose & tail caps
+        const bodyCore = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.46, 3.85), paintMat);
+        bodyCore.position.set(0, 0.58, 0.05);
 
-        const frontHood = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.24, 1.88), bodyMat);
-        frontHood.position.set(0, 0.82, -1.32);
-        frontHood.rotation.x = 0.05;
+        const roundedNose = new THREE.Mesh(new THREE.CylinderGeometry(1.01, 1.01, 0.46, 24), paintMat);
+        roundedNose.scale.set(1.0, 1.0, 0.65);
+        roundedNose.position.set(0, 0.58, -1.88);
 
-        // Twin hood heat-extractor vents matching reference image
-        [-0.48, 0.48].forEach(vx => {
-          const vent = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.58), darkTrim);
-          vent.position.set(vx, 0.94, -1.28);
-          g.add(vent);
+        const roundedTail = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.48, 24), paintMat);
+        roundedTail.scale.set(1.0, 1.0, 0.68);
+        roundedTail.position.set(0, 0.59, 1.98);
+
+        // Gently sloped Jaguar hood with twin rounded power-bulge scoops
+        const hoodDeck = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.2, 1.72), paintMat);
+        hoodDeck.position.set(0, 0.84, -1.35);
+        hoodDeck.rotation.x = 0.06;
+
+        [-0.46, 0.46].forEach(hx => {
+          const bulge = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.78, 16), paintMat);
+          bulge.rotation.x = Math.PI / 2;
+          bulge.scale.set(1.0, 1.0, 0.42);
+          bulge.position.set(hx, 0.94, -1.32);
+
+          const ventSlot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.42), darkMeshMat);
+          ventSlot.position.set(hx, 0.96, -1.32);
+          g.add(bulge, ventSlot);
         });
 
-        // Muscular rear haunches / coupe body rear
-        const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.34, 1.75), bodyMat);
-        rearDeck.position.set(0, 0.84, 1.38);
+        // Curved coupe roofline & windshield/rear glass transition
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.42, 0.92), glassMat);
+        windshield.position.set(0, 1.12, -0.52);
+        windshield.rotation.x = 0.48;
 
-        // Swept coupe cabin & fastback roof
-        const cabinGlass = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.46, 1.96), glassMat);
-        cabinGlass.position.set(0, 1.12, 0.16);
+        const coupeCabin = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.92, 1.38, 24), glassMat);
+        coupeCabin.rotation.x = Math.PI / 2;
+        coupeCabin.scale.set(1.0, 1.0, 0.52);
+        coupeCabin.position.set(0, 1.14, 0.34);
 
-        const coupeRoof = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.09, 1.56), bodyMat);
-        coupeRoof.position.set(0, 1.36, 0.24);
-        coupeRoof.rotation.x = -0.06;
+        const roofCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.84, 1.24, 24), paintMat);
+        roofCrown.rotation.x = Math.PI / 2;
+        roofCrown.scale.set(1.0, 1.0, 0.34);
+        roofCrown.position.set(0, 1.32, 0.28);
 
-        // Chrome surround along side windows
-        [-0.87, 0.87].forEach(cx => {
-          const winTrim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 1.72), chromeMat);
-          winTrim.position.set(cx, 1.33, 0.18);
-          g.add(winTrim);
+        const fastbackTail = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.34, 1.18), paintMat);
+        fastbackTail.position.set(0, 1.02, 1.32);
+        fastbackTail.rotation.x = -0.34;
+
+        // Chrome window arc trim along side profile
+        [-0.89, 0.89].forEach(cx => {
+          const winArc = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.025, 10, 24, Math.PI * 0.85), chromeTrimMat);
+          winArc.rotation.y = Math.PI / 2;
+          winArc.rotation.x = 0.14;
+          winArc.position.set(cx, 0.96, 0.26);
+          g.add(winArc);
         });
 
-        // Silver-rimmed signature Jaguar front grille + dark mesh insert
-        const grilleOuter = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.46, 0.14), chromeMat);
-        grilleOuter.position.set(0, 0.62, -2.41);
-        const grilleInner = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.36, 0.16), grilleMeshMat);
-        grilleInner.position.set(0, 0.62, -2.42);
+        // Rounded-edge Jaguar front grille with silver surround & dark mesh
+        const grilleRim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.12, 24), chromeTrimMat);
+        grilleRim.rotation.x = Math.PI / 2;
+        grilleRim.scale.set(1.02, 1.0, 0.42);
+        grilleRim.position.set(0, 0.62, -2.52);
 
-        // Lower front bumper intakes & splitter
-        const frontSplitter = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.12, 0.35), darkTrim);
-        frontSplitter.position.set(0, 0.34, -2.32);
+        const grilleFace = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.49, 0.14, 24), darkMeshMat);
+        grilleFace.rotation.x = Math.PI / 2;
+        grilleFace.scale.set(1.02, 1.0, 0.42);
+        grilleFace.position.set(0, 0.62, -2.53);
 
-        [-0.84, 0.84].forEach(ix => {
-          const sideIntake = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.14), grilleMeshMat);
-          sideIntake.position.set(ix, 0.52, -2.38);
-          g.add(sideIntake);
+        // Lower front lip & side intakes
+        const lowerLip = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 0.42), darkMeshMat);
+        lowerLip.position.set(0, 0.34, -2.36);
+
+        [-0.78, 0.78].forEach(ix => {
+          const intake = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.12), darkMeshMat);
+          intake.position.set(ix, 0.52, -2.42);
+
+          // Sleek J-blade LED headlights & rear LED taillights
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.22), ledWhiteMat);
+          hl.position.set(ix, 0.78, -2.26);
+          hl.rotation.y = ix < 0 ? 0.22 : -0.22;
+
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.08), tailRedMat);
+          tl.position.set(ix, 0.84, 2.42);
+          g.add(intake, hl, tl);
         });
 
-        // Sleek LED J-blade headlights & rear taillights
-        [-0.76, 0.76].forEach(hx => {
-          const hlBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.26), darkTrim);
-          hlBody.position.set(hx, 0.78, -2.26);
-          const drlStrip = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.06), ledWhiteMat);
-          drlStrip.position.set(hx, 0.81, -2.39);
-
-          const tlStrip = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.08), tailRedMat);
-          tlStrip.position.set(hx, 0.84, 2.38);
-          g.add(hlBody, drlStrip, tlStrip);
+        // Rounded fender wheel arches & side gills
+        [-1.03, 1.03].forEach(fx => {
+          [-1.44, 1.44].forEach(fz => {
+            const arch = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.055, 10, 20, Math.PI), paintMat);
+            arch.rotation.y = Math.PI / 2;
+            arch.position.set(fx, 0.43, fz);
+            g.add(arch);
+          });
+          const gill = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.38), chromeTrimMat);
+          gill.position.set(fx, 0.76, -1.05);
+          g.add(gill);
         });
 
-        // Side gills / fender vents with silver accent
-        [-1.09, 1.09].forEach(sx => {
-          const sideGill = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.46), chromeMat);
-          sideGill.position.set(sx, 0.78, -1.12);
-          g.add(sideGill);
-        });
-
-        g.add(lowerChassis, frontHood, rearDeck, cabinGlass, coupeRoof, grilleOuter, grilleInner, frontSplitter);
+        g.add(bodyCore, roundedNose, roundedTail, hoodDeck, windshield, coupeCabin, roofCrown, fastbackTail, grilleRim, grilleFace, lowerLip);
 
         // Nitro exhaust flames
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
         const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.38, 2.62); flameL.visible = false;
+        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.38, 2.66); flameL.visible = false;
         const flameR = flameL.clone(); flameR.position.x = 0.46;
         g.add(flameL, flameR);
         g.userData.flames = [flameL, flameR];
 
-        // 5-spoke silver alloy wheels matching reference photo
+        // 5-spoke silver alloy wheels
         const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-        const alloyMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
-        const wGeo = new THREE.CylinderGeometry(0.43, 0.43, 0.34, 18); wGeo.rotateZ(Math.PI / 2);
-        const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.36, 10); hubGeo.rotateZ(Math.PI / 2);
+        const alloyMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.86, roughness: 0.18 });
+        const wGeo = new THREE.CylinderGeometry(0.43, 0.43, 0.34, 20); wGeo.rotateZ(Math.PI / 2);
+        const hubGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.36, 12); hubGeo.rotateZ(Math.PI / 2);
         const spokeGeo = new THREE.BoxGeometry(0.37, 0.62, 0.11);
 
         const frontWheels = [];
         const allWheels = [];
-        [[-1.06, 0.43, -1.44, true], [1.06, 0.43, -1.44, true], [-1.06, 0.43, 1.44, false], [1.06, 0.43, 1.44, false]].forEach(([wx, wy, wz, isFront]) => {
+        [[-1.04, 0.43, -1.44, true], [1.04, 0.43, -1.44, true], [-1.04, 0.43, 1.44, false], [1.04, 0.43, 1.44, false]].forEach(([wx, wy, wz, isFront]) => {
           const pivot = new THREE.Group();
           pivot.position.set(wx, wy, wz);
           const wheel = new THREE.Group();
@@ -1437,7 +1465,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Solid Final Edition)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Jaguar F-Type 360 Coupe)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1845,7 +1873,7 @@
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
         for (let i = 0; i < 6; i++) {
-          const spec = CARS[(i * 2 + 1) % CARS.length];
+          const spec = getEffectiveCarSpec((i * 2 + 1) % CARS.length);
           const m = buildCarMesh(spec);
           const startZ = Z_GATE - 200 - i * 1300;
           m.position.set(i % 2 === 0 ? 7 : -7, 0.3, startZ);
@@ -2020,7 +2048,6 @@
             <span style="font-size:13px;color:#facc15;font-weight:800;">${c.price === 0 ? "FREE" : "🪙 " + c.price}</span>
           `;
 
-          // Color customization ONLY for Jaguar F-Type inside Car Shop
           if (c.jaguar) {
             const jcSpec = getJaguarColorSpec();
             const customWrap = document.createElement("div");
