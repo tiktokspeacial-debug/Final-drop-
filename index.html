@@ -244,12 +244,12 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v97.1 (Fortuner Front/Back Direction Fixed)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.0 (3-Minar 3D Structure in Aerodrome Circle)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Solid Underpass • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Solid Underpass • Aerodrome 3-Minar Circle</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -607,11 +607,9 @@
         return texture;
       }
 
-      // 3D Toyota Fortuner SUV Model oriented so forward travel (-Z) matches the front (+Z local rotated by Math.PI)
       function buildToyotaFortunerMesh(spec) {
         const root = new THREE.Group();
         const bodyShell = new THREE.Group();
-        // Rotate local model by Math.PI so its front (+Z in showroom) faces forward (-Z in driving)
         bodyShell.rotation.y = Math.PI;
         root.add(bodyShell);
 
@@ -649,17 +647,14 @@
           emissiveIntensity: 0.85
         });
 
-        // Lower Main Body
         const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 4.1), bodyMat);
         chassis.position.set(0, 0.78, 0);
         bodyShell.add(chassis);
 
-        // Clean Smooth Bonnet / Hood (Front)
         const hood = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 1.44), bodyMat);
         hood.position.set(0, 1.13, 1.33);
         bodyShell.add(hood);
 
-        // Front Nose "FORTUNER" Lettering
         const frontTextMat = new THREE.MeshStandardMaterial({
           map: createFrontTextTexture("F O R T U N E R", 46, badgeObj.textColor),
           transparent: true,
@@ -670,7 +665,6 @@
         frontTextMesh.position.set(0, 1.12, 2.056);
         bodyShell.add(frontTextMesh);
 
-        // Sleek Tinted Cabin + Roof Cap
         const cabinGeo = new THREE.CylinderGeometry(0.86, 1.05, 0.56, 4);
         cabinGeo.rotateY(Math.PI / 4);
         cabinGeo.scale(1.22, 1, 1.66);
@@ -682,19 +676,16 @@
         roofCap.position.set(0, 1.665, -0.24);
         bodyShell.add(roofCap);
 
-        // Front Grille
         const grille = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.34, 0.08), trimBlackMat);
         grille.position.set(0, 0.84, 2.05);
         bodyShell.add(grille);
 
-        // Front Logo using Badge Color
         const frontLogoGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.09, 24);
         frontLogoGeo.rotateX(Math.PI / 2);
         const frontLogo = new THREE.Mesh(frontLogoGeo, badgeMat);
         frontLogo.position.set(0, 0.86, 2.06);
         bodyShell.add(frontLogo);
 
-        // Main LED Headlights
         const hlGeo = new THREE.BoxGeometry(0.36, 0.12, 0.08);
         const hlLeft = new THREE.Mesh(hlGeo, headlightMat);
         hlLeft.position.set(-0.74, 0.90, 2.05);
@@ -702,7 +693,6 @@
         hlRight.position.set(0.74, 0.90, 2.05);
         bodyShell.add(hlLeft, hlRight);
 
-        // Lower Fog Lamps
         const fogGeo = new THREE.BoxGeometry(0.14, 0.14, 0.08);
         const fogLeft = new THREE.Mesh(fogGeo, headlightMat);
         fogLeft.position.set(-0.76, 0.62, 2.05);
@@ -710,7 +700,6 @@
         fogRight.position.set(0.76, 0.62, 2.05);
         bodyShell.add(fogLeft, fogRight);
 
-        // Front Bumper & License Plate
         const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.18), trimBlackMat);
         frontBumper.position.set(0, 0.50, 2.04);
         bodyShell.add(frontBumper);
@@ -723,12 +712,10 @@
         plate.position.set(0, 0.58, 2.13);
         bodyShell.add(plate);
 
-        // Side Skirt Step
         const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 2.1), trimBlackMat);
         skirt.position.set(0, 0.45, 0);
         bodyShell.add(skirt);
 
-        // Rear Bumper & Taillights
         const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 0.18), trimBlackMat);
         rearBumper.position.set(0, 0.52, -2.04);
         bodyShell.add(rearBumper);
@@ -740,7 +727,6 @@
         tlRight.position.set(0.7, 0.92, -2.05);
         bodyShell.add(tlLeft, tlRight);
 
-        // Rounded Side Mirrors
         const mirrorGeo = new THREE.SphereGeometry(0.13, 16, 12);
         mirrorGeo.scale(1.15, 0.72, 0.9);
         const mirrorLeft = new THREE.Mesh(mirrorGeo, bodyMat);
@@ -749,7 +735,6 @@
         mirrorRight.position.set(1.05, 1.12, 0.65);
         bodyShell.add(mirrorLeft, mirrorRight);
 
-        // Nitro Flames at true rear (+Z in root space)
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
         const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.82, 8), flameMat);
         flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.48, 2.45); flameL.visible = false;
@@ -757,7 +742,6 @@
         root.add(flameL, flameR);
         root.userData.flames = [flameL, flameR];
 
-        // Wheels & Wheel Arches positioned in root space (-Z is front, +Z is rear)
         const tireMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.85 });
         const rimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.3 });
         const hubMat = trimBlackMat;
@@ -902,15 +886,11 @@
       const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
       const plainDamarMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      const curvedBridgeMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const bridgeDamarMat = new THREE.MeshBasicMaterial({ color: 0x263244 });
       const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xbdb9b0 });
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
-      const creamWallMat = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
       const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0x8d6748 });
-      const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -1023,8 +1003,8 @@
       }
 
       addPlainRoad(0, Z_GATE + 160, 0, Z_GOBARIYA_UNDER_START + 2, 42, "Main Kota Corridor (South)");
-      addPlainRoad(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_AERODROME_CENTER + 190, 42, "");
-      addPlainRoad(0, Z_AERODROME_CENTER - 190, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
+      addPlainRoad(0, Z_GOBARIYA_UNDER_END - 2, 0, Z_AERODROME_CENTER + 160, 42, "");
+      addPlainRoad(0, Z_AERODROME_CENTER - 160, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
 
       (function buildGrandGate() {
         const gateMat = new THREE.MeshBasicMaterial({ color: 0xd97706 });
@@ -1642,204 +1622,276 @@
         });
       }
 
-      function buildWhiteLinedCurvedAerodromeJunction(cz) {
-        const peakH = 8.5;
-        const zSouthConnect = cz + 190;
-        const zNorthConnect = cz - 190;
-        const uDepth = -7.5;
-        const uFlatHalf = 110;
-        const uRampLen = 110;
-        const uW = 58;
-        const outerRoadStart = uFlatHalf + uRampLen;
+      // =========================================================================
+      // AERODROME CIRCLE KOTA WITH 3-MINAR 3D STRUCTURE
+      // =========================================================================
+      function buildAerodromeCircleKota(cz) {
+        const root = new THREE.Group();
+        root.position.set(0, 0, cz);
 
-        const greenLineRoads = [
-          [
-            new THREE.Vector3(-14, 0.25, cz + 205),
-            new THREE.Vector3(-62, 0.25, cz + 145),
-            new THREE.Vector3(-135, 0.25, cz + 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 26)
-          ],
-          [
-            new THREE.Vector3(14, 0.25, cz + 205),
-            new THREE.Vector3(62, 0.25, cz + 145),
-            new THREE.Vector3(135, 0.25, cz + 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 26)
-          ],
-          [
-            new THREE.Vector3(-14, 0.25, cz - 205),
-            new THREE.Vector3(-62, 0.25, cz - 145),
-            new THREE.Vector3(-135, 0.25, cz - 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 26)
-          ],
-          [
-            new THREE.Vector3(14, 0.25, cz - 205),
-            new THREE.Vector3(62, 0.25, cz - 145),
-            new THREE.Vector3(135, 0.25, cz - 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 26)
-          ]
+        const stoneMain = new THREE.MeshStandardMaterial({ color: 0xdfb84c, roughness: 0.65 });
+        const stoneTrim = new THREE.MeshStandardMaterial({ color: 0xb88e28, roughness: 0.7 });
+        const stoneLight = new THREE.MeshStandardMaterial({ color: 0xe6c168, roughness: 0.62 });
+        const darkArch = new THREE.MeshStandardMaterial({ color: 0x2b210a, roughness: 0.9 });
+        const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x353941, roughness: 0.86, metalness: 0.05 });
+        const laneMarkMat = new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.5 });
+        const grassMat = new THREE.MeshStandardMaterial({ color: 0x587d3e, roughness: 0.92 });
+        const darkTunnelMat = new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.95 });
+
+        const S = 2.6;
+        const deckY = 4.4 * S;
+        const innerR = 8.2 * S;
+        const outerR = 16.5 * S;
+
+        // Base Ground & Approach Roads
+        const baseGround = new THREE.Mesh(new THREE.PlaneGeometry(140 * S, 140 * S), grassMat);
+        baseGround.rotation.x = -Math.PI / 2;
+        baseGround.position.y = 0.02;
+        root.add(baseGround);
+
+        const underpassRoad = new THREE.Mesh(new THREE.PlaneGeometry(340 * S, 11 * S), asphaltMat);
+        underpassRoad.rotation.x = -Math.PI / 2;
+        underpassRoad.position.y = 0.06;
+        root.add(underpassRoad);
+
+        for (let x = -64 * S; x <= 64 * S; x += 6 * S) {
+          const dash = new THREE.Mesh(new THREE.PlaneGeometry(3 * S, 0.25 * S), laneMarkMat);
+          dash.rotation.x = -Math.PI / 2;
+          dash.position.set(x, 0.08, 0);
+          root.add(dash);
+        }
+
+        const outerGroundRoad = new THREE.Mesh(new THREE.RingGeometry(24 * S, 33 * S, 64), asphaltMat);
+        outerGroundRoad.rotation.x = -Math.PI / 2;
+        outerGroundRoad.position.y = 0.05;
+        root.add(outerGroundRoad);
+
+        // Elevated Circular Flyover / Roundabout Deck
+        const centralCore = new THREE.Mesh(new THREE.CylinderGeometry(innerR + 0.4 * S, innerR + 0.8 * S, deckY, 48), stoneTrim);
+        centralCore.position.y = deckY / 2;
+        root.add(centralCore);
+
+        const ringDeck = new THREE.Mesh(new THREE.RingGeometry(innerR, outerR, 64), asphaltMat);
+        ringDeck.rotation.x = -Math.PI / 2;
+        ringDeck.position.y = deckY + 0.04;
+        root.add(ringDeck);
+
+        const ringSlab = new THREE.Mesh(new THREE.RingGeometry(innerR, outerR, 64), stoneLight);
+        ringSlab.rotation.x = Math.PI / 2;
+        ringSlab.position.y = deckY - 0.35 * S;
+        root.add(ringSlab);
+
+        const midLaneR = (innerR + outerR) / 2;
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.24 * S, 1.5 * S), laneMarkMat);
+          mark.rotation.x = -Math.PI / 2;
+          mark.rotation.z = -a;
+          mark.position.set(Math.cos(a) * midLaneR, deckY + 0.07, Math.sin(a) * midLaneR);
+          root.add(mark);
+        }
+
+        const arcSegments = [
+          { start: 0.42, length: Math.PI - 0.84 },
+          { start: Math.PI + 0.42, length: Math.PI - 0.84 }
         ];
 
-        greenLineRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
-          const segs = 44;
-          for (let i = 0; i < segs; i++) {
-            const p1 = curve.getPoint(i / segs);
-            const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 1.5;
-            const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
-            const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(24, 0.26, len);
-            roadMesh.position.set((p1.x + p2.x) / 2, 0.14, (p1.z + p2.z) / 2);
-            roadMesh.rotation.y = yaw;
-            cityGroup.add(roadMesh);
-          }
+        arcSegments.forEach(seg => {
+          const wall = new THREE.Mesh(
+            new THREE.CylinderGeometry(outerR, outerR, deckY, 36, 1, true, seg.start, seg.length),
+            stoneMain
+          );
+          wall.position.y = deckY / 2;
+          root.add(wall);
+
+          const rail = new THREE.Mesh(
+            new THREE.CylinderGeometry(outerR + 0.12 * S, outerR + 0.12 * S, 0.85 * S, 36, 1, true, seg.start, seg.length),
+            stoneLight
+          );
+          rail.position.y = deckY + 0.42 * S;
+          root.add(rail);
         });
 
-        [-1, 1].forEach(side => {
-          const pts = [
-            new THREE.Vector3(side * 10, 0.25, zSouthConnect),
-            new THREE.Vector3(side * 34, peakH * 0.55, cz + 95),
-            new THREE.Vector3(side * 42, peakH, cz),
-            new THREE.Vector3(side * 34, peakH * 0.55, cz - 95),
-            new THREE.Vector3(side * 10, 0.25, zNorthConnect)
-          ];
-          const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 36;
-          const bWidth = 20;
+        [-1, 1].forEach(dir => {
+          const portalGroup = new THREE.Group();
+          portalGroup.position.set(dir * 12.2 * S, 0, 0);
 
-          for (let i = 0; i < segs; i++) {
-            const t1 = i / segs, t2 = (i + 1) / segs;
-            const p1 = curve.getPoint(t1), p2 = curve.getPoint(t2);
-            const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
-            const horizLen = Math.hypot(dx, dz);
-            const segLen = Math.hypot(horizLen, dy) + 1.3;
-            const yaw = Math.atan2(dx, dz);
-            const pitch = Math.atan2(dy, horizLen);
-            const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, mz = (p1.z + p2.z) / 2;
+          const tunnelBox = new THREE.Mesh(new THREE.BoxGeometry(8.5 * S, deckY - 0.35 * S, 11.2 * S), darkTunnelMat);
+          tunnelBox.position.y = (deckY - 0.35 * S) / 2;
+          portalGroup.add(tunnelBox);
 
-            const deck = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
-            deck.scale.set(bWidth, 0.65, segLen);
-            deck.position.set(mx, my, mz);
-            deck.rotation.order = "YXZ";
-            deck.rotation.y = yaw;
-            deck.rotation.x = pitch;
-            cityGroup.add(deck);
+          [-5.8 * S, 5.8 * S].forEach(zOffset => {
+            const sideWall = new THREE.Mesh(new THREE.BoxGeometry(9.2 * S, deckY, 0.7 * S), stoneMain);
+            sideWall.position.set(0, deckY / 2, zOffset);
+            portalGroup.add(sideWall);
+          });
 
-            const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
-            [-bWidth / 2 + 0.5, bWidth / 2 - 0.5].forEach(wOff => {
-              const wLine = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              wLine.scale.set(1.1, 0.75, segLen);
-              wLine.position.set(mx + perpX * wOff, my + 0.35, mz + perpZ * wOff);
-              wLine.rotation.order = "YXZ";
-              wLine.rotation.y = yaw;
-              wLine.rotation.x = pitch;
-              cityGroup.add(wLine);
-            });
+          const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.4 * S, 0.9 * S, 12.2 * S), stoneLight);
+          lintel.position.set(0, deckY + 0.1 * S, 0);
+          portalGroup.add(lintel);
 
-            if (i % 6 === 0 && my > 1.8) {
-              const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, my, 8), pillarMat);
-              pier.position.set(mx, my / 2, mz);
-              cityGroup.add(pier);
-            }
-          }
+          root.add(portalGroup);
+        });
+
+        // North-South Overbridge Ramps
+        const bridgeW = 14 * S;
+        const rampLen = 46 * S;
+        const slopeAng = Math.atan2(deckY, rampLen);
+        const rampHyp = Math.hypot(rampLen, deckY);
+
+        [1, -1].forEach(zSign => {
+          const zStart = zSign * (outerR + rampLen);
+          const zEnd = zSign * (outerR - 2);
+          const zMid = (zStart + zEnd) / 2;
+
+          const rampDeck = new THREE.Mesh(unitBoxGeo, asphaltMat);
+          rampDeck.scale.set(bridgeW, 0.6 * S, rampHyp);
+          rampDeck.position.set(0, deckY / 2, zMid);
+          rampDeck.rotation.x = zSign > 0 ? slopeAng : -slopeAng;
+          root.add(rampDeck);
+
+          [-bridgeW / 2 + 0.6, bridgeW / 2 - 0.6].forEach(rx => {
+            const rWall = new THREE.Mesh(unitBoxGeo, railYellowMat);
+            rWall.scale.set(0.8, 1.2 * S, rampHyp);
+            rWall.position.set(rx, deckY / 2 + 0.7 * S, zMid);
+            rWall.rotation.x = zSign > 0 ? slopeAng : -slopeAng;
+            root.add(rWall);
+          });
 
           continuousRamps.push({
-            cx: side * 26,
-            zMin: zNorthConnect,
-            zMax: zSouthConnect,
-            halfW: 16,
+            cx: 0,
+            zMin: cz + Math.min(zStart, zEnd),
+            zMax: cz + Math.max(zStart, zEnd),
+            halfW: bridgeW * 0.55,
             level: "upper",
             getY: (z) => {
-              const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
-              return curve.getPoint(u).y + 0.35;
+              const localZ = z - cz;
+              const t = Math.max(0, Math.min(1, (Math.abs(localZ) - (outerR - 2)) / rampLen));
+              return (1 - t) * deckY + 0.35;
             },
-            tag: " (Aerodrome White-Lined Curved Bridge)"
+            tag: " (Aerodrome Overbridge Ramp)"
           });
         });
 
-        const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
-        const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
-
-        const uFloor = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        uFloor.scale.set(uFlatHalf * 2 + 4, 0.55, uW);
-        uFloor.position.set(0, uDepth, cz);
-        cityGroup.add(uFloor);
-
-        const wRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        wRamp.scale.set(uRampHyp + 3, 0.55, uW);
-        wRamp.position.set(-(uFlatHalf + uRampLen / 2), uDepth / 2, cz);
-        wRamp.rotation.z = -uSlopeAng;
-        cityGroup.add(wRamp);
-
-        const eRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        eRamp.scale.set(uRampHyp + 3, 0.55, uW);
-        eRamp.position.set(uFlatHalf + uRampLen / 2, uDepth / 2, cz);
-        eRamp.rotation.z = uSlopeAng;
-        cityGroup.add(eRamp);
-
-        const uStripe = new THREE.Mesh(unitBoxGeo, railYellowMat);
-        uStripe.scale.set(uFlatHalf * 2, 0.58, 0.8);
-        uStripe.position.set(0, uDepth, cz);
-        cityGroup.add(uStripe);
-
-        [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
-          const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + uRampLen * 2, 7.8, 1.0);
-          wall.position.set(0, uDepth + 3.9, cz + wz);
-          cityGroup.add(wall);
+        continuousRamps.push({
+          cx: 0,
+          zMin: cz - outerR,
+          zMax: cz + outerR,
+          halfW: outerR + 2,
+          level: "upper",
+          getY: (z, x) => {
+            const dx = x || 0;
+            const dz = z - cz;
+            const r = Math.hypot(dx, dz);
+            if (r >= innerR - 1.5 && r <= outerR + 1.5) return deckY + 0.35;
+            return 0.3;
+          },
+          tag: " (Aerodrome Circle Overbridge)"
         });
-
-        const getUnderpassSlabY = (x) => {
-          if (x <= -(uFlatHalf + uRampLen) || x >= (uFlatHalf + uRampLen)) return 0.3;
-          if (x < -uFlatHalf) {
-            const p = (x - (-(uFlatHalf + uRampLen))) / uRampLen;
-            return p * uDepth + 0.3;
-          }
-          if (x > uFlatHalf) {
-            const p = ((uFlatHalf + uRampLen) - x) / uRampLen;
-            return p * uDepth + 0.3;
-          }
-          return uDepth + 0.3;
-        };
 
         crossRamps.push({
           cz,
-          xMin: -(uFlatHalf + uRampLen),
-          xMax: uFlatHalf + uRampLen,
-          halfD: uW * 0.55,
-          getY: getUnderpassSlabY,
-          tag: " (Aerodrome Wide Underpass)"
+          xMin: -170 * S,
+          xMax: 170 * S,
+          halfD: 5.5 * S,
+          getY: () => 0.3,
+          tag: " (Aerodrome Underpass)"
         });
 
-        addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
-        addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
+        // Reusable Function to Build One Minar (from 3-Minar 3D Structure)
+        function createMinar(scaleH = 1, scaleR = 1) {
+          const minar = new THREE.Group();
 
-        const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 1.4, 32), orangeBaseMat);
-        orangeBase.position.set(0, 1.0, cz);
-        cityGroup.add(orangeBase);
+          const base = new THREE.Mesh(new THREE.BoxGeometry(2.2 * scaleR, 3.6 * scaleH, 2.2 * scaleR), stoneMain);
+          base.position.y = 1.8 * scaleH;
+          minar.add(base);
 
-        const mainSpire = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 5.2, 36, 16), sandstoneMat);
-        mainSpire.position.set(0, 19.7, cz);
-        const spireFinial = new THREE.Mesh(new THREE.ConeGeometry(2.6, 8, 16), railYellowMat);
-        spireFinial.position.set(0, 41.7, cz);
-        cityGroup.add(mainSpire, spireFinial);
+          const archGeo = new THREE.BoxGeometry(1.0 * scaleR, 2.5 * scaleH, 2.26 * scaleR);
+          const arch1 = new THREE.Mesh(archGeo, darkArch);
+          arch1.position.y = 1.25 * scaleH;
+          minar.add(arch1);
 
-        [-7.2, 7.2].forEach(mx => {
-          const miniTower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.8, 16, 12), sandstoneMat);
-          miniTower.position.set(mx, 9.7, cz + 2);
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(2.0, 12, 8), creamWallMat);
-          dome.position.set(mx, 18.7, cz + 2);
-          cityGroup.add(miniTower, dome);
+          const arch2 = new THREE.Mesh(new THREE.BoxGeometry(2.26 * scaleR, 2.5 * scaleH, 1.0 * scaleR), darkArch);
+          arch2.position.y = 1.25 * scaleH;
+          minar.add(arch2);
+
+          const crown = new THREE.Mesh(new THREE.BoxGeometry(2.5 * scaleR, 0.35 * scaleH, 2.5 * scaleR), stoneTrim);
+          crown.position.y = 3.75 * scaleH;
+          minar.add(crown);
+
+          const spireGeo = new THREE.ConeGeometry(0.18 * scaleR, 0.8 * scaleH, 6);
+          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+            const spire = new THREE.Mesh(spireGeo, stoneMain);
+            spire.position.set(sx * 1.05 * scaleR, 4.3 * scaleH, sz * 1.05 * scaleR);
+            minar.add(spire);
+          });
+
+          const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.85 * scaleR, 0.92 * scaleR, 3.2 * scaleH, 16), stoneMain);
+          lowerShaft.position.y = 5.5 * scaleH;
+          minar.add(lowerShaft);
+
+          const balc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.15 * scaleR, 1.05 * scaleR, 0.35 * scaleH, 16), stoneTrim);
+          balc1.position.y = 7.2 * scaleH;
+          minar.add(balc1);
+
+          const midShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.65 * scaleR, 0.72 * scaleR, 2.5 * scaleH, 16), stoneMain);
+          midShaft.position.y = 8.6 * scaleH;
+          minar.add(midShaft);
+
+          const balc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.92 * scaleR, 0.82 * scaleR, 0.3 * scaleH, 16), stoneTrim);
+          balc2.position.y = 9.95 * scaleH;
+          minar.add(balc2);
+
+          const topShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * scaleR, 0.55 * scaleR, 2.0 * scaleH, 16), stoneMain);
+          topShaft.position.y = 11.1 * scaleH;
+          minar.add(topShaft);
+
+          const balc3 = new THREE.Mesh(new THREE.CylinderGeometry(0.72 * scaleR, 0.62 * scaleR, 0.25 * scaleH, 16), stoneTrim);
+          balc3.position.y = 12.2 * scaleH;
+          minar.add(balc3);
+
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.55 * scaleR, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), stoneMain);
+          dome.position.y = 12.35 * scaleH;
+          minar.add(dome);
+
+          const finial = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scaleR, 0.95 * scaleH, 12), stoneTrim);
+          finial.position.y = 13.3 * scaleH;
+          minar.add(finial);
+
+          return minar;
+        }
+
+        // Place 3 Minars on the central island above the elevated deck
+        const towerBaseY = deckY + 0.1;
+        const centerMinar = createMinar(1.55, 1.45);
+        centerMinar.position.set(0, towerBaseY, 0);
+        root.add(centerMinar);
+
+        const leftMinar = createMinar(1.15, 1.15);
+        leftMinar.position.set(-4.2 * S, towerBaseY, 1.2 * S);
+        root.add(leftMinar);
+
+        const rightMinar = createMinar(1.15, 1.15);
+        rightMinar.position.set(4.2 * S, towerBaseY, 1.2 * S);
+        root.add(rightMinar);
+
+        solidBoxes.push({
+          minX: -innerR,
+          maxX: innerR,
+          minZ: cz - innerR,
+          maxZ: cz + innerR
         });
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (व्हाइट-लाइन कर्व्ड ब्रिज • सेफ कर्व्ड मोड़)", "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.scale.set(72, 11.5, 1);
-        lbl.position.set(0, 50, cz);
+        cityGroup.add(root);
+
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल कोटा (3-मीनार • रिंग ओवरब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.scale.set(78, 12.5, 1);
+        lbl.position.set(0, towerBaseY + 23 * S, cz);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
-        AREA_LIST.push({ name: "संजय नगर", x: -580, z: cz });
-        AREA_LIST.push({ name: "दशहरा मैदान", x: 580, z: cz });
+        AREA_LIST.push({ name: "संजय नगर", x: -320, z: cz });
+        AREA_LIST.push({ name: "दशहरा मैदान", x: 320, z: cz });
       }
 
       function addSmallCircleAt(cx, cz, islandR = 5, apronR = 36, label = "सर्कल") {
@@ -1873,7 +1925,7 @@
       buildPlainBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)", 0.10);
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      buildWhiteLinedCurvedAerodromeJunction(Z_AERODROME_CENTER);
+      buildAerodromeCircleKota(Z_AERODROME_CENTER);
 
       buildPlainBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया (Shifted Forward)", 0.10);
       AREA_LIST.push({ name: "छावनी पुलिया", x: 0, z: (Z_CHHAWANI_PULIA_START + Z_CHHAWANI_PULIA_END) / 2 });
@@ -2066,16 +2118,6 @@
             const push = 8.0 - distG;
             playerMesh.position.x += (dxG / distG) * push;
             playerMesh.position.z += (dzG / distG) * push;
-            carSpeed *= 0.45;
-          }
-
-          const dxA = playerMesh.position.x - 0;
-          const dzA = playerMesh.position.z - Z_AERODROME_CENTER;
-          const distA = Math.hypot(dxA, dzA);
-          if (distA < 17.5 && distA > 0.01) {
-            const push = 17.5 - distA;
-            playerMesh.position.x += (dxA / distA) * push;
-            playerMesh.position.z += (dzA / distA) * push;
             carSpeed *= 0.45;
           }
 
