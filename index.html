@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Smooth Curved Finish Toyota Fortuner</title>
+  <title>Kota Turbo 3D - Toyota Fortuner 7 Colors & Customizable FORTUNER Badge</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -110,7 +110,7 @@
       background: #dc2626; color: #fff; border: none; padding: 6px 14px;
       border-radius: 8px; font-weight: 800; cursor: pointer;
     }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
     .car-card {
       background: #1e293b; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px;
       padding: 10px; display: flex; flex-direction: column; gap: 6px;
@@ -122,6 +122,29 @@
     }
     .car-card button.owned { background: #16a34a; }
     .car-card button.selected { background: #f59e0b; color: #000; }
+
+    .fort-custom-box {
+      margin-top: 4px; padding: 7px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .fort-custom-title {
+      font-size: 10px; font-weight: 800; color: #38bdf8; margin-bottom: 5px; letter-spacing: 0.4px;
+    }
+    .fort-swatches {
+      display: flex; gap: 5px; align-items: center; flex-wrap: wrap;
+    }
+    .fort-swatch {
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.45); transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .fort-swatch:active { transform: scale(0.92); }
+    .fort-swatch.active {
+      border-color: #fde047; transform: scale(1.14);
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+    }
+    .fort-color-label {
+      font-size: 10px; color: #e2e8f0; font-weight: 700; margin-top: 4px;
+    }
 
     #gameHud { position: fixed; inset: 0; z-index: 25; display: none; pointer-events: none; }
     #taskBox {
@@ -217,11 +240,11 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • SMOOTH FINISHING TOYOTA FORTUNER</p>
+      <p>GOBARIYA UNDERPASS • FORTUNER 7 COLORS & BADGE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v96.0 (Beveled Curved Contours & Smooth Finish Toyota Fortuner 3D)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v97.0 (7 Fortuner Colors + FORTUNER Front Badge & Silver-Primary Badge Color Customizer)</div>
   </div>
 
   <div id="matchLoad">
@@ -282,8 +305,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Toyota Fortuner 3D SUV Drive</b>
-          <span style="color:#fde047;">Unlock & drive the smooth curved 3D Toyota Fortuner across Kota Corridor and Gobariya Underpass!</span>
+          <b>1. Toyota Fortuner 7 Colors & FORTUNER Badge Customizer</b>
+          <span style="color:#fde047;">Choose from 7 Fortuner body colors and customize the FORTUNER badge color (Silver included) inside the Car Shop!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -352,13 +375,33 @@
 
       const BASE_RATE = 34;
 
+      const FORTUNER_BODY_COLORS = [
+        { id: "brown", name: "Phantom Brown", hex: 0x4b2c20, css: "#4b2c20" },
+        { id: "black", name: "Attitude Black", hex: 0x16181d, css: "#16181d" },
+        { id: "white", name: "Super White", hex: 0xf8fafc, css: "#f8fafc" },
+        { id: "silver", name: "Silver Metallic", hex: 0xc0c7d0, css: "#c0c7d0" },
+        { id: "bronze", name: "Avant-Garde Bronze", hex: 0x7c5838, css: "#7c5838" },
+        { id: "blue", name: "Royal Blue", hex: 0x1d4ed8, css: "#1d4ed8" },
+        { id: "crimson", name: "Crimson Red", hex: 0xb91c1c, css: "#b91c1c" }
+      ];
+
+      // Silver is primary (first option) for the FORTUNER badge
+      const FORTUNER_BADGE_COLORS = [
+        { id: "silver", name: "Silver (Primary)", hex: 0xe2e8f0, css: "#e2e8f0" },
+        { id: "gold", name: "Champagne Gold", hex: 0xfacc15, css: "#facc15" },
+        { id: "white", name: "Bright White", hex: 0xffffff, css: "#ffffff" },
+        { id: "red", name: "Sport Red", hex: 0xef4444, css: "#ef4444" },
+        { id: "skyblue", name: "Sky Blue", hex: 0x38bdf8, css: "#38bdf8" },
+        { id: "stealth", name: "Stealth Black", hex: 0x0f172a, css: "#0f172a" }
+      ];
+
       const CARS = [
         { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 68, accel: 28, cyber: true },
         { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 70, accel: 29 },
         { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 72, accel: 30 },
         { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 74, accel: 31 },
         { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 76, accel: 32 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x272b33, top: 82, accel: 35, fortuner: true },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x4b2c20, top: 82, accel: 35, fortuner: true },
         { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 80, accel: 34 },
         { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 82, accel: 35 },
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
@@ -381,16 +424,48 @@
       let selectedCarId = Number(localStorage.getItem("kota_sel") || 0);
       if (!CARS[selectedCarId]) selectedCarId = 0;
       let ctrlMode = localStorage.getItem("kota_ctrl") || "joystick";
+      let fortBodyColorId = localStorage.getItem("kota_fort_body_color") || "brown";
+      if (!FORTUNER_BODY_COLORS.some(c => c.id === fortBodyColorId)) fortBodyColorId = "brown";
+      let fortBadgeColorId = localStorage.getItem("kota_fort_badge_color") || "silver";
+      if (!FORTUNER_BADGE_COLORS.some(c => c.id === fortBadgeColorId)) fortBadgeColorId = "silver";
+
+      function getFortBodyColorSpec() {
+        return FORTUNER_BODY_COLORS.find(c => c.id === fortBodyColorId) || FORTUNER_BODY_COLORS[0];
+      }
+
+      function getFortBadgeColorSpec() {
+        return FORTUNER_BADGE_COLORS.find(c => c.id === fortBadgeColorId) || FORTUNER_BADGE_COLORS[0];
+      }
+
+      function getEffectiveCarSpec(carId) {
+        const base = CARS[carId] || CARS[0];
+        if (base.fortuner) {
+          const bc = getFortBodyColorSpec();
+          const badge = getFortBadgeColorSpec();
+          return Object.assign({}, base, {
+            color: bc.hex,
+            colorName: bc.name,
+            badgeHex: badge.hex,
+            badgeCss: badge.css,
+            badgeName: badge.name
+          });
+        }
+        return base;
+      }
 
       window.saveState = function() {
         localStorage.setItem("kota_coins", coins);
         localStorage.setItem("kota_owned", JSON.stringify(ownedCars));
         localStorage.setItem("kota_sel", selectedCarId);
         localStorage.setItem("kota_ctrl", ctrlMode);
+        localStorage.setItem("kota_fort_body_color", fortBodyColorId);
+        localStorage.setItem("kota_fort_badge_color", fortBadgeColorId);
         document.getElementById("coinTxt").textContent = coins;
         document.getElementById("hudCoins").textContent = coins;
-        const c = CARS[selectedCarId] || CARS[0];
-        const extra = c.price === 0 ? " (FREE)" : "";
+        const c = getEffectiveCarSpec(selectedCarId);
+        const extra = c.fortuner
+          ? ` • ${c.colorName} • Badge: ${c.badgeName}`
+          : (c.price === 0 ? " (FREE)" : "");
         document.getElementById("selCarName").textContent = c.name + extra;
       };
 
@@ -490,7 +565,37 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // Smooth curved & beveled 3D Toyota Fortuner SUV mesh
+      function makeFortunerBadgeSprite(textColorCss) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 96;
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, 512, 96);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(14, 14, 484, 68, 12);
+        ctx.fill();
+
+        ctx.strokeStyle = textColorCss;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(14, 14, 484, 68, 12);
+        ctx.stroke();
+
+        ctx.fillStyle = textColorCss;
+        ctx.font = "900 38px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("FORTUNER", 256, 50);
+
+        const tex = new THREE.CanvasTexture(c);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+        sp.scale.set(1.15, 0.22, 1);
+        return sp;
+      }
+
+      // Smooth curved & beveled 3D Toyota Fortuner SUV mesh with FORTUNER badge instead of front hood bulge
       function buildToyotaFortunerMesh(spec) {
         const g = new THREE.Group();
         const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.65, roughness: 0.22 });
@@ -502,7 +607,7 @@
         const fogAmberMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
         const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        // Side profile extruded with smooth rounded bevels (Z along X, Y along Y, extruded across width)
+        // Side profile extruded with smooth rounded bevels
         const sideProfile = new THREE.Shape();
         sideProfile.moveTo(-2.34, 0.42);
         sideProfile.quadraticCurveTo(-2.42, 0.68, -2.32, 0.98);
@@ -523,7 +628,6 @@
           bevelThickness: 0.12,
           curveSegments: 24
         });
-        // Rotate so shape's -X points toward -Z (front of car) and extrude depth runs along X
         bodyExtrude.rotateY(-Math.PI / 2);
         bodyExtrude.translate(0.91, 0, 0);
 
@@ -554,18 +658,10 @@
         glassCanopy.position.set(0, 0.08, 0);
         g.add(glassCanopy);
 
-        // Hood power bulge curve
-        const hoodBulgeCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 1.04, -2.26),
-          new THREE.Vector3(0, 1.15, -1.62),
-          new THREE.Vector3(0, 1.18, -0.96)
-        ]);
-        const hoodBulge = new THREE.Mesh(
-          new THREE.TubeGeometry(hoodBulgeCurve, 18, 0.44, 12, false),
-          bodyMat
-        );
-        hoodBulge.scale.set(1.0, 0.24, 1.0);
-        g.add(hoodBulge);
+        // Front FORTUNER badge mounted on the front hood/grille nose (replacing the separate front hood bulge)
+        const badgeSprite = makeFortunerBadgeSprite(spec.badgeCss || "#e2e8f0");
+        badgeSprite.position.set(0, 1.06, -2.12);
+        g.add(badgeSprite);
 
         // Rounded-edge front grille with chrome surround & horizontal slats
         const grilleArc = new THREE.CatmullRomCurve3([
@@ -776,7 +872,7 @@
       let lobbyCarMesh = null;
       function refreshLobbyCar() {
         if (lobbyCarMesh) showroomGroup.remove(lobbyCarMesh);
-        lobbyCarMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
+        lobbyCarMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
         showroomGroup.add(lobbyCarMesh);
       }
 
@@ -1470,7 +1566,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Smooth Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1878,7 +1974,7 @@
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
         for (let i = 0; i < 6; i++) {
-          const spec = CARS[(i * 2 + 1) % CARS.length];
+          const spec = getEffectiveCarSpec((i * 2 + 1) % CARS.length);
           const m = buildCarMesh(spec);
           const startZ = Z_GATE - 200 - i * 1300;
           m.position.set(i % 2 === 0 ? 7 : -7, 0.3, startZ);
@@ -2012,19 +2108,119 @@
         }
       }
 
+      function syncActivePlayerFortuner() {
+        if (gameState === "playing" && playerMesh && CARS[selectedCarId]?.fortuner) {
+          const pos = playerMesh.position.clone();
+          const rotY = playerMesh.rotation.y;
+          cityGroup.remove(playerMesh);
+          playerMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
+          playerMesh.position.copy(pos);
+          playerMesh.rotation.y = rotY;
+          cityGroup.add(playerMesh);
+        }
+      }
+
+      window.selectFortunerBodyColor = function(colorId) {
+        fortBodyColorId = colorId;
+        selectedCarId = 5;
+        if (!ownedCars.includes(5)) {
+          ownedCars.push(5);
+        }
+        saveState();
+        refreshLobbyCar();
+        syncActivePlayerFortuner();
+        renderShop();
+        const bc = getFortBodyColorSpec();
+        showToast(`Fortuner Color: ${bc.name}`);
+      };
+
+      window.selectFortunerBadgeColor = function(badgeId) {
+        fortBadgeColorId = badgeId;
+        selectedCarId = 5;
+        if (!ownedCars.includes(5)) {
+          ownedCars.push(5);
+        }
+        saveState();
+        refreshLobbyCar();
+        syncActivePlayerFortuner();
+        renderShop();
+        const badge = getFortBadgeColorSpec();
+        showToast(`FORTUNER Badge: ${badge.name}`);
+      };
+
       function renderShop() {
         const grid = document.getElementById("shopGrid");
         grid.innerHTML = "";
         CARS.forEach(c => {
           const owned = ownedCars.includes(c.id);
           const sel = selectedCarId === c.id;
+          const spec = getEffectiveCarSpec(c.id);
           const div = document.createElement("div");
-          div.className = "car-card" + (c.rare ? " rare" : "");
+          div.className = "car-card" + (c.rare || c.fortuner ? " rare" : "");
           div.innerHTML = `
             <b style="font-size:14px;">${c.name}</b>
             <span style="font-size:12px;color:#94a3b8;">Top Speed: ${Math.floor(c.top * 3.6)} KM/H</span>
             <span style="font-size:13px;color:#facc15;font-weight:800;">${c.price === 0 ? "FREE" : "🪙 " + c.price}</span>
           `;
+
+          if (c.fortuner) {
+            const bcSpec = getFortBodyColorSpec();
+            const badgeSpec = getFortBadgeColorSpec();
+
+            const bodyWrap = document.createElement("div");
+            bodyWrap.className = "fort-custom-box";
+            bodyWrap.innerHTML = `<div class="fort-custom-title">🎨 FORTUNER BODY (7 COLORS)</div>`;
+
+            const bodyRow = document.createElement("div");
+            bodyRow.className = "fort-swatches";
+            FORTUNER_BODY_COLORS.forEach(col => {
+              const sw = document.createElement("button");
+              sw.type = "button";
+              sw.className = "fort-swatch" + (col.id === fortBodyColorId ? " active" : "");
+              sw.style.background = col.css;
+              sw.title = col.name;
+              sw.onclick = (ev) => {
+                ev.stopPropagation();
+                window.selectFortunerBodyColor(col.id);
+              };
+              bodyRow.appendChild(sw);
+            });
+
+            const bodyLbl = document.createElement("div");
+            bodyLbl.className = "fort-color-label";
+            bodyLbl.textContent = `Body: ${bcSpec.name}`;
+
+            bodyWrap.appendChild(bodyRow);
+            bodyWrap.appendChild(bodyLbl);
+            div.appendChild(bodyWrap);
+
+            const badgeWrap = document.createElement("div");
+            badgeWrap.className = "fort-custom-box";
+            badgeWrap.innerHTML = `<div class="fort-custom-title">🏷️ FORTUNER BADGE COLOR</div>`;
+
+            const badgeRow = document.createElement("div");
+            badgeRow.className = "fort-swatches";
+            FORTUNER_BADGE_COLORS.forEach(bcol => {
+              const bsw = document.createElement("button");
+              bsw.type = "button";
+              bsw.className = "fort-swatch" + (bcol.id === fortBadgeColorId ? " active" : "");
+              bsw.style.background = bcol.css;
+              bsw.title = bcol.name;
+              bsw.onclick = (ev) => {
+                ev.stopPropagation();
+                window.selectFortunerBadgeColor(bcol.id);
+              };
+              badgeRow.appendChild(bsw);
+            });
+
+            const badgeLbl = document.createElement("div");
+            badgeLbl.className = "fort-color-label";
+            badgeLbl.textContent = `Badge: ${badgeSpec.name}`;
+
+            badgeWrap.appendChild(badgeRow);
+            badgeWrap.appendChild(badgeLbl);
+            div.appendChild(badgeWrap);
+          }
 
           const btn = document.createElement("button");
           if (sel) { btn.textContent = "SELECTED"; btn.className = "selected"; }
@@ -2033,13 +2229,13 @@
           btn.onclick = () => {
             if (owned) {
               selectedCarId = c.id;
-              saveState(); refreshLobbyCar(); renderShop();
+              saveState(); refreshLobbyCar(); syncActivePlayerFortuner(); renderShop();
             } else if (coins >= c.price) {
               coins -= c.price;
               ownedCars.push(c.id);
               selectedCarId = c.id;
-              saveState(); refreshLobbyCar(); renderShop();
-              showToast(`${c.name} Unlocked!`);
+              saveState(); refreshLobbyCar(); syncActivePlayerFortuner(); renderShop();
+              showToast(`${c.name} (${spec.colorName || ""}) Unlocked!`);
             } else {
               showToast(`Need ${c.price - coins} more coins!`);
             }
@@ -2158,7 +2354,7 @@
         cityGroup.visible = true;
 
         if (playerMesh) cityGroup.remove(playerMesh);
-        playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
+        playerMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
@@ -2240,7 +2436,7 @@
           camera.position.set(0, 2.7, 7.2);
           camera.lookAt(0, 0.85, 0);
         } else if (gameState === "playing" && playerMesh) {
-          const spec = CARS[selectedCarId] || CARS[0];
+          const spec = getEffectiveCarSpec(selectedCarId);
           const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
           if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
           else nitroFuel = Math.min(100, nitroFuel + 12 * dt);
