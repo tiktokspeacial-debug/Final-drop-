@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gobariya Underpass Detailed Wall Pattern & Ramp Panels</title>
+  <title>Kota Turbo 3D - Exact Gobariya Underpass Crossing & Ramp Walls</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • WHITE-CREAM CENTER PATTERN & RAMP PANEL WALLS</p>
+      <p>GOBARIYA UNDERPASS • EXACT CROSSING WAVE WALL & VERTICAL RAMP STRIPS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v64.0 (White-Cream Mix Center Crossing Pattern & Detailed Ramp Wall Panels)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v65.0 (Exact Mustard-Yellow & White-Cream Wavy Crossing Walls + Alternating Grey-White & Cream Vertical Ramp Strips)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">White-Cream Crossing Wall Art • Detailed Ramp Panels • Full Divider</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Exact Gobariya Underpass Crossing Walls & Vertical Ramp Strips</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Underpass White-Cream Pattern & Ramp Panels</b>
-          <span style="color:#94a3b8;">Sandstone-cream wall pattern with white-cream mix centerpiece & detailed ramp wall panels!</span>
+          <b>1. Gobariya Underpass Exact Real-World Wall Finish</b>
+          <span style="color:#94a3b8;">Mustard-gold & white-cream wavy crossing walls, V-cut pillars & alternating vertical ramp strips!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,7 +576,9 @@
       }
 
       // =========================================================================
-      // GOBARIYA UNDERPASS: WHITE-CREAM CENTER PATTERN & DETAILED RAMP WALL PANELS
+      // EXACT GOBARIYA UNDERPASS:
+      // 1) Crossing Walls (Image 1 & 2): Mustard-Yellow wall + White-Cream wave strip + V-cut pillars + Reddish-brown walkway curb
+      // 2) Ramp Walls (Image 3): Alternating Grey-White & Cream-Beige vertical thin strips + Black Victorian lamps + Full Ramp Divider
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -592,20 +594,30 @@
       const curvedBridgeMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
       const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const bridgeDamarMat = new THREE.MeshBasicMaterial({ color: 0x263244 });
-      const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xb8b2a6 });
-      const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      const thinYellowPillarMat = new THREE.MeshLambertMaterial({ color: 0xf3d27a });
+      const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xbdb9b0 });
+      const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
-      const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xdfb973 });
-      const whiteCreamMixMat = new THREE.MeshLambertMaterial({ color: 0xfbf5e6 });
-      const warmCreamBorderMat = new THREE.MeshLambertMaterial({ color: 0xf3e5c2 });
-      const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xcfa455 });
+      const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xd8c7a3 });
+      const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xc9a35e });
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
-      const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x14532d, side: THREE.DoubleSide });
+      const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      const planterPotMat = new THREE.MeshLambertMaterial({ color: 0xf5efe2 });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
+
+      // Exact image-matched materials for Gobariya Underpass
+      const crossingMustardWallMat = new THREE.MeshLambertMaterial({ color: 0xc9933b }); // Mustard-golden yellow wall (Image 1 & 2)
+      const whiteCreamWaveMat      = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 }); // White-cream mix wavy strip (Image 1 & 2)
+      const waveGreenBorderMat     = new THREE.MeshLambertMaterial({ color: 0x2d4a36 }); // Thin dark green edge under wave (Image 2)
+      const reddishBrownCurbMat    = new THREE.MeshLambertMaterial({ color: 0x6b2f24 }); // Reddish-brown kerb/walkway (Image 1, 2, 3)
+      const vCutPillarBeigeMat     = new THREE.MeshLambertMaterial({ color: 0xd2c3a8 }); // Beige-cream V-cut pillar (Image 1 & 2)
+      const whitePlanterMat        = new THREE.MeshLambertMaterial({ color: 0xebe8e1 }); // White-grey square planter pots (Image 1, 2, 3)
+
+      const rampGreyStripMat       = new THREE.MeshLambertMaterial({ color: 0xcfd2d4 }); // Light grey-white vertical strip (Image 3)
+      const rampCreamStripMat      = new THREE.MeshLambertMaterial({ color: 0xe3cf9d }); // Cream-pale yellow vertical strip (Image 3)
+      const rampWalkwayCreamMat    = new THREE.MeshLambertMaterial({ color: 0xd9cbb1 }); // Cream walkway ledge along ramp (Image 3)
+      const darkDrainBaseMat       = new THREE.MeshLambertMaterial({ color: 0x26292e }); // Dark drainage strip at bottom of ramp wall (Image 3)
+      const blackPoleMat           = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.5, roughness: 0.4 }); // Black Victorian pole (Image 3)
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -818,33 +830,35 @@
         return grp;
       }
 
-      function buildPremiumPoleLight(x, yBase, z) {
+      // Image 3: Black Victorian ornamental multi-lamp pole along the ramp divider
+      function buildVictorianBlackPoleLight(x, yBase, z) {
         const pg = new THREE.Group();
         pg.position.set(x, yBase, z);
 
-        const basePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.65, 8), pillarMat);
-        basePedestal.position.y = 0.325;
+        const basePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, 0.75, 8), blackPoleMat);
+        basePedestal.position.y = 0.375;
         pg.add(basePedestal);
 
         const poleH = 5.4;
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, poleH, 8), steelRodMat);
-        shaft.position.y = 0.65 + poleH / 2;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, poleH, 8), blackPoleMat);
+        shaft.position.y = 0.75 + poleH / 2;
         pg.add(shaft);
 
-        const topBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), warmLampMat);
-        topBulb.position.y = 0.65 + poleH + 0.18;
-        pg.add(topBulb);
+        const topLantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), warmLampMat);
+        topLantern.position.y = 0.75 + poleH + 0.22;
+        pg.add(topLantern);
 
-        [3.6, 4.7].forEach((armY, idx) => {
+        // Two ornamental curved brackets on each side (Image 3)
+        [3.8, 4.8].forEach((armY, idx) => {
           [-1, 1].forEach(dir => {
-            const reach = idx === 0 ? 0.78 : 0.62;
-            const arm = new THREE.Mesh(unitBoxGeo, steelRodMat);
-            arm.scale.set(reach, 0.08, 0.08);
-            arm.rotation.z = dir * 0.24;
-            arm.position.set(dir * (reach * 0.46), 0.65 + armY, 0);
+            const reach = idx === 0 ? 0.82 : 0.64;
+            const arm = new THREE.Mesh(unitBoxGeo, blackPoleMat);
+            arm.scale.set(reach, 0.07, 0.07);
+            arm.rotation.z = dir * 0.28;
+            arm.position.set(dir * (reach * 0.46), 0.75 + armY, 0);
 
-            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), warmLampMat);
-            lamp.position.set(dir * (reach * 0.92), 0.65 + armY + 0.16, 0);
+            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 8), warmLampMat);
+            lamp.position.set(dir * (reach * 0.92), 0.75 + armY + 0.14, 0);
             pg.add(arm, lamp);
           });
         });
@@ -852,165 +866,175 @@
         return pg;
       }
 
-      // Image 1: Underpass side walls near crossing with sandstone-gold base, wave bands & WHITE-CREAM MIX centerpiece pattern
+      // =========================================================================
+      // IMAGE 1 & IMAGE 2: EXACT UNDERPASS CROSSING LEFT & RIGHT WALLS
+      // Mustard-Yellow wall + White-Cream Mix wavy ribbon + warm wall lights + reddish-brown curb + white square planters
+      // =========================================================================
       function buildCrossingWallDecor(wallX, yFloor, zStart, zEnd, inwardSign) {
         const grp = new THREE.Group();
         const spanZ = Math.abs(zStart - zEnd);
         const midZ = (zStart + zEnd) / 2;
-        const wallH = Math.max(4.0, 0.15 - yFloor);
+        const wallH = Math.max(4.4, 0.15 - yFloor);
 
-        // Sandstone-gold lower dado & upper border bands matching Image 1
-        const lowerDado = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-        lowerDado.scale.set(0.32, 1.35, spanZ);
-        lowerDado.position.set(wallX + inwardSign * 0.52, yFloor + 0.68, midZ);
-        grp.add(lowerDado);
+        // 1. Full Mustard-Golden Yellow backing wall across the crossing span (Image 1 & 2)
+        const mustardWall = new THREE.Mesh(unitBoxGeo, crossingMustardWallMat);
+        mustardWall.scale.set(0.32, wallH, spanZ);
+        mustardWall.position.set(wallX + inwardSign * 0.50, yFloor + wallH / 2, midZ);
+        grp.add(mustardWall);
 
-        const topCornice = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-        topCornice.scale.set(0.36, 0.55, spanZ);
-        topCornice.position.set(wallX + inwardSign * 0.54, yFloor + wallH - 0.35, midZ);
-        grp.add(topCornice);
+        // 2. Reddish-brown walkway platform & curb at the base of the crossing wall (Image 1 & 2)
+        const brownWalkway = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
+        brownWalkway.scale.set(1.45, 0.45, spanZ);
+        brownWalkway.position.set(wallX + inwardSign * 0.95, yFloor + 0.225, midZ);
+        grp.add(brownWalkway);
 
-        // White-cream mix centerpiece frame & lattice pattern (where white markup was drawn in Image 1)
-        const centerSpanZ = spanZ * 0.44;
-        const centerFrame = new THREE.Mesh(unitBoxGeo, warmCreamBorderMat);
-        centerFrame.scale.set(0.34, wallH * 0.58, centerSpanZ);
-        centerFrame.position.set(wallX + inwardSign * 0.53, yFloor + wallH * 0.54, midZ);
-        grp.add(centerFrame);
+        // 3. Smooth flowing White-Cream Mix wavy ribbon along the wall (matching white markup in Image 2 & wave in Image 1)
+        const waveSegs = 40;
+        for (let i = 0; i < waveSegs; i++) {
+          const t = (i + 0.5) / waveSegs;
+          const wz = zStart - t * spanZ;
+          const waveY = yFloor + wallH * 0.52 + Math.sin(t * Math.PI * 3.0) * 1.05;
+          const ribbonH = 1.15 + Math.cos(t * Math.PI * 3.0) * 0.25;
 
-        const centerPanel = new THREE.Mesh(unitBoxGeo, whiteCreamMixMat);
-        centerPanel.scale.set(0.38, wallH * 0.48, centerSpanZ * 0.90);
-        centerPanel.position.set(wallX + inwardSign * 0.56, yFloor + wallH * 0.54, midZ);
-        grp.add(centerPanel);
+          const whiteCreamRibbon = new THREE.Mesh(unitBoxGeo, whiteCreamWaveMat);
+          whiteCreamRibbon.scale.set(0.38, ribbonH, (spanZ / waveSegs) + 0.25);
+          whiteCreamRibbon.position.set(wallX + inwardSign * 0.54, waveY, wz);
+          grp.add(whiteCreamRibbon);
 
-        // White-cream mix decorative geometric ribs & diamond lattice inside centerpiece
-        const subCols = 9;
-        const colSpacing = (centerSpanZ * 0.84) / subCols;
-        for (let c = 0; c <= subCols; c++) {
-          const cz = midZ - (centerSpanZ * 0.42) + c * colSpacing;
-          const vRib = new THREE.Mesh(unitBoxGeo, warmCreamBorderMat);
-          vRib.scale.set(0.42, wallH * 0.46, 0.24);
-          vRib.position.set(wallX + inwardSign * 0.58, yFloor + wallH * 0.54, cz);
-          grp.add(vRib);
+          // Thin dark green border strip hugging the lower edge of the white-cream wave (Image 2)
+          const greenEdge = new THREE.Mesh(unitBoxGeo, waveGreenBorderMat);
+          greenEdge.scale.set(0.40, 0.14, (spanZ / waveSegs) + 0.25);
+          greenEdge.position.set(wallX + inwardSign * 0.55, waveY - ribbonH / 2 - 0.06, wz);
+          grp.add(greenEdge);
 
-          if (c < subCols) {
-            const diamond = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-            diamond.scale.set(0.41, 0.55, 0.55);
-            diamond.rotation.x = Math.PI / 4;
-            diamond.position.set(wallX + inwardSign * 0.57, yFloor + wallH * 0.54, cz + colSpacing * 0.5);
-            grp.add(diamond);
+          // Warm wall lights placed on the mustard-yellow wall above and below the white-cream wave (Image 1 & 2)
+          if (i % 3 === 0) {
+            const topLamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 6), warmLampMat);
+            topLamp.position.set(wallX + inwardSign * 0.62, Math.min(yFloor + wallH - 0.55, waveY + ribbonH / 2 + 0.75), wz);
+            grp.add(topLamp);
+
+            if (waveY - ribbonH / 2 - 0.85 > yFloor + 0.95) {
+              const botLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), warmLampMat);
+              botLamp.position.set(wallX + inwardSign * 0.62, waveY - ribbonH / 2 - 0.72, wz);
+              grp.add(botLamp);
+            }
           }
         }
 
-        // Flanking wave-ribbon relief pattern & warm wall lamps on left/right sides of centerpiece
-        [-1, 1].forEach(sideDir => {
-          const wingCenterZ = midZ + sideDir * (spanZ * 0.35);
-          const wingSpanZ = spanZ * 0.24;
-          const wingSegs = 8;
-          for (let i = 0; i < wingSegs; i++) {
-            const t = (i + 0.5) / wingSegs;
-            const wz = wingCenterZ - wingSpanZ / 2 + t * wingSpanZ;
-            const waveY = yFloor + wallH * 0.52 + Math.sin(t * Math.PI * 2) * 0.65;
-
-            const waveBand = new THREE.Mesh(unitBoxGeo, whiteCreamMixMat);
-            waveBand.scale.set(0.36, 0.68, wingSpanZ / wingSegs + 0.2);
-            waveBand.position.set(wallX + inwardSign * 0.55, waveY, wz);
-            grp.add(waveBand);
-
-            if (i % 2 === 0) {
-              const wLamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), warmLampMat);
-              wLamp.position.set(wallX + inwardSign * 0.65, yFloor + wallH * 0.78, wz);
-              grp.add(wLamp);
-            }
-          }
-        });
-
-        // Planter pots with green shrubs along bottom curb
-        [-0.36, -0.14, 0.14, 0.36].forEach((rel) => {
+        // 4. White square planter pots with palm/green plants sitting on the reddish-brown curb (Image 1 & 2)
+        [-0.36, -0.12, 0.12, 0.36].forEach((rel) => {
           const pz = midZ + rel * spanZ;
-          const pot = new THREE.Mesh(unitBoxGeo, planterPotMat);
-          pot.scale.set(0.72, 0.68, 0.72);
-          pot.position.set(wallX + inwardSign * 0.86, yFloor + 0.85, pz);
+          const pot = new THREE.Mesh(unitBoxGeo, whitePlanterMat);
+          pot.scale.set(0.76, 0.72, 0.76);
+          pot.position.set(wallX + inwardSign * 1.05, yFloor + 0.81, pz);
 
-          const shrub = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.98, 6), darkGreenBetweenMat);
-          shrub.position.set(wallX + inwardSign * 0.86, yFloor + 1.65, pz);
-          grp.add(pot, shrub);
+          const palmTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.35, 6), sandstoneMat);
+          palmTrunk.position.set(wallX + inwardSign * 1.05, yFloor + 1.55, pz);
+
+          const palmCrown = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.95, 6), darkGreenBetweenMat);
+          palmCrown.position.set(wallX + inwardSign * 1.05, yFloor + 2.35, pz);
+          grp.add(pot, palmTrunk, palmCrown);
         });
 
         return grp;
       }
 
+      // Image 1 & 2: Beige-cream V-cut load-bearing crossing pillars supporting the ceiling ring
       function buildLoadBearingCrossingPillars(yFloor, zStart, zEnd) {
         const grp = new THREE.Group();
         const midZ = (zStart + zEnd) / 2;
         const totalH = Math.max(2.0, 0.2 - yFloor);
         const pillarPositions = [zStart - 16, midZ, zEnd + 16];
 
-        pillarPositions.forEach((pz, idx) => {
-          const pier = new THREE.Mesh(unitBoxGeo, pillarMat);
-          pier.scale.set(1.5, totalH, 2.2);
-          pier.position.set(0, yFloor + totalH / 2, pz);
-          pier.rotation.z = idx % 2 === 0 ? 0.08 : -0.08;
-          grp.add(pier);
+        pillarPositions.forEach((pz) => {
+          // Left and right angled legs forming the V-cut cutout in the middle (Image 1 & 2)
+          [-0.65, 0.65].forEach((zOff, legIdx) => {
+            const leg = new THREE.Mesh(unitBoxGeo, vCutPillarBeigeMat);
+            leg.scale.set(1.55, totalH, 0.72);
+            leg.position.set(0, yFloor + totalH / 2, pz + zOff);
+            leg.rotation.x = legIdx === 0 ? -0.14 : 0.14;
+            grp.add(leg);
+          });
 
-          const cap = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-          cap.scale.set(2.3, 0.45, 2.8);
-          cap.position.set(0, 0.02, pz);
-          grp.add(cap);
+          // Top bridge beam connecting both V-cut legs under ceiling
+          const topBeam = new THREE.Mesh(unitBoxGeo, vCutPillarBeigeMat);
+          topBeam.scale.set(1.65, 1.1, 2.8);
+          topBeam.position.set(0, -0.35, pz);
+          grp.add(topBeam);
+
+          // Bottom plinth on divider
+          const basePlinth = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
+          basePlinth.scale.set(1.65, 0.7, 2.5);
+          basePlinth.position.set(0, yFloor + 0.35, pz);
+          grp.add(basePlinth);
         });
 
         return grp;
       }
 
-      // Image 2: Detailed ramp wall design on both left & right sides with sandstone-cream base,
-      // thin yellow-cream vertical pillars & white-cream mix recessed relief panels
-      function buildDetailedRampWallSection(wallX, yBase, zPos, segLen, inwardSign, isPillarSlot) {
+      // =========================================================================
+      // IMAGE 3: EXACT RAMP WALL DESIGN (BOTH LEFT & RIGHT RAMPS)
+      // Alternating thin vertical strips of Light Grey-White & Cream-Beige + bottom drain + reddish-brown curb + square planters
+      // =========================================================================
+      function buildExactRampWallSection(wallX, yBase, zPos, segLen, inwardSign, stepIndex) {
         const grp = new THREE.Group();
-        const wallH = Math.max(1.4, 0.25 - yBase);
+        const wallH = Math.max(1.2, 0.25 - yBase);
 
-        // Main sandstone-cream wall backing
-        const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-        wall.scale.set(1.0, wallH, segLen + 0.6);
+        // Main backing wall
+        const wall = new THREE.Mesh(unitBoxGeo, rampGreyStripMat);
+        wall.scale.set(0.95, wallH, segLen + 0.15);
         wall.position.set(wallX, yBase + wallH / 2, zPos);
         grp.add(wall);
 
-        // Top coping cap along the ramp wall
-        const topCap = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-        topCap.scale.set(1.18, 0.26, segLen + 0.65);
-        topCap.position.set(wallX + inwardSign * 0.08, yBase + wallH - 0.12, zPos);
-        grp.add(topCap);
+        // Thin vertical alternating strips: Grey-White & Cream-Beige (Image 3)
+        const stripsPerSeg = 4;
+        const singleStripZ = segLen / stripsPerSeg;
+        for (let s = 0; s < stripsPerSeg; s++) {
+          const sz = (zPos + segLen / 2) - (s + 0.5) * singleStripZ;
+          const isCream = ((stepIndex * stripsPerSeg + s) % 2 === 1);
+          const stripMat = isCream ? rampCreamStripMat : rampGreyStripMat;
 
-        if (isPillarSlot) {
-          // Thin yellow-cream vertical pillar-type box separating wall bays
-          const pilH = Math.max(1.0, wallH * 0.88);
-          const thinPillar = new THREE.Mesh(unitBoxGeo, thinYellowPillarMat);
-          thinPillar.scale.set(0.28, pilH, Math.min(0.65, segLen * 0.55));
-          thinPillar.position.set(wallX + inwardSign * 0.54, yBase + pilH / 2 + 0.14, zPos);
-          grp.add(thinPillar);
-
-          const pilCap = new THREE.Mesh(unitBoxGeo, whiteCreamMixMat);
-          pilCap.scale.set(0.34, 0.18, Math.min(0.75, segLen * 0.62));
-          pilCap.position.set(wallX + inwardSign * 0.55, yBase + pilH + 0.14, zPos);
-          grp.add(pilCap);
-        } else if (wallH > 1.85) {
-          // White-cream mix framed panel box between pillars matching Image 2 color combination
-          const bayH = wallH * 0.62;
-          const bayY = yBase + wallH * 0.52;
-          const frameBox = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-          frameBox.scale.set(0.22, bayH, segLen * 0.86);
-          frameBox.position.set(wallX + inwardSign * 0.51, bayY, zPos);
-          grp.add(frameBox);
-
-          const innerCreamPanel = new THREE.Mesh(unitBoxGeo, whiteCreamMixMat);
-          innerCreamPanel.scale.set(0.26, bayH * 0.78, segLen * 0.72);
-          innerCreamPanel.position.set(wallX + inwardSign * 0.53, bayY, zPos);
-          grp.add(innerCreamPanel);
+          const vStrip = new THREE.Mesh(unitBoxGeo, stripMat);
+          vStrip.scale.set(0.14, Math.max(0.6, wallH - 0.55), singleStripZ * 0.94);
+          vStrip.position.set(wallX + inwardSign * 0.50, yBase + 0.45 + Math.max(0.6, wallH - 0.55) / 2, sz);
+          grp.add(vStrip);
         }
 
-        // Warm yellow-sandstone bottom curb strip
-        const baseStrip = new THREE.Mesh(unitBoxGeo, railYellowMat);
-        baseStrip.scale.set(0.28, 0.26, segLen + 0.5);
-        baseStrip.position.set(wallX + inwardSign * 0.53, yBase + 0.14, zPos);
-        grp.add(baseStrip);
+        // Top concrete coping rail along the ramp wall (Image 3)
+        const topCoping = new THREE.Mesh(unitBoxGeo, rampGreyStripMat);
+        topCoping.scale.set(1.12, 0.22, segLen + 0.2);
+        topCoping.position.set(wallX + inwardSign * 0.06, yBase + wallH - 0.1, zPos);
+        grp.add(topCoping);
+
+        // Dark drainage strip at wall base + cream walkway ledge + reddish-brown curb (Image 3)
+        const drainStrip = new THREE.Mesh(unitBoxGeo, darkDrainBaseMat);
+        drainStrip.scale.set(0.24, 0.35, segLen + 0.2);
+        drainStrip.position.set(wallX + inwardSign * 0.54, yBase + 0.25, zPos);
+        grp.add(drainStrip);
+
+        const creamLedge = new THREE.Mesh(unitBoxGeo, rampWalkwayCreamMat);
+        creamLedge.scale.set(0.95, 0.28, segLen + 0.2);
+        creamLedge.position.set(wallX + inwardSign * 0.95, yBase + 0.14, zPos);
+        grp.add(creamLedge);
+
+        const outerBrownCurb = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
+        outerBrownCurb.scale.set(0.32, 0.32, segLen + 0.2);
+        outerBrownCurb.position.set(wallX + inwardSign * 1.48, yBase + 0.16, zPos);
+        grp.add(outerBrownCurb);
+
+        // Square grey-white planter boxes with small palm plants along the ramp walkway ledge (Image 3)
+        if (stepIndex % 3 === 1 && wallH > 1.6) {
+          const pot = new THREE.Mesh(unitBoxGeo, whitePlanterMat);
+          pot.scale.set(0.62, 0.58, 0.62);
+          pot.position.set(wallX + inwardSign * 0.96, yBase + 0.56, zPos);
+
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.95, 6), sandstoneMat);
+          stem.position.set(wallX + inwardSign * 0.96, yBase + 1.15, zPos);
+
+          const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.72, 6), darkGreenBetweenMat);
+          leaves.position.set(wallX + inwardSign * 0.96, yBase + 1.72, zPos);
+          grp.add(pot, stem, leaves);
+        }
 
         return grp;
       }
@@ -1048,20 +1072,23 @@
           return depthY;
         };
 
-        // Detailed ramp wall panels & thin yellow pillars on both sides of entry & exit ramps
-        const steps = 32;
+        const crossHalfSpan = 26;
+
+        // Build exact ramp walls (Image 3) ONLY outside the crossing span so crossing walls (Image 1 & 2) remain pure and separate
+        const steps = 42;
         const stepLen = totalLen / steps;
         for (let i = 0; i <= steps; i++) {
           const z = zEntry - i * stepLen;
           const y = getUnderY(z);
-          const isPillarSlot = (i % 2 === 1);
 
-          cityGroup.add(buildDetailedRampWallSection(-width / 2 - 0.5, y, z, stepLen, 1, isPillarSlot));
-          cityGroup.add(buildDetailedRampWallSection(width / 2 + 0.5, y, z, stepLen, -1, isPillarSlot));
+          if (Math.abs(z - midZ) >= crossHalfSpan - 1.5) {
+            cityGroup.add(buildExactRampWallSection(-width / 2 - 0.5, y, z, stepLen, 1, i));
+            cityGroup.add(buildExactRampWallSection(width / 2 + 0.5, y, z, stepLen, -1, i));
+          }
         }
 
-        // Divider extending across entry ramp (downhill) and exit ramp (uphill)
-        const dividerSegs = 28;
+        // Divider extending all the way across entry ramp (downhill) and exit ramp (uphill) with yellow curbs & dense green shrubs (Image 3)
+        const dividerSegs = 32;
         const divSegLen = totalLen / dividerSegs;
         for (let i = 0; i < dividerSegs; i++) {
           const z1 = zEntry - i * divSegLen;
@@ -1074,26 +1101,26 @@
           const pitch = Math.atan2(y2 - y1, divSegLen);
 
           const divBar = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          divBar.scale.set(0.85, 0.58, dLen);
-          divBar.position.set(0, ym + 0.28, zm);
+          divBar.scale.set(0.95, 0.52, dLen);
+          divBar.position.set(0, ym + 0.26, zm);
           divBar.rotation.x = pitch;
           cityGroup.add(divBar);
 
           const divShrub = new THREE.Mesh(unitBoxGeo, darkGreenBetweenMat);
-          divShrub.scale.set(0.58, 0.72, dLen * 0.92);
-          divShrub.position.set(0, ym + 0.68, zm);
+          divShrub.scale.set(0.72, 0.85, dLen * 0.95);
+          divShrub.position.set(0, ym + 0.72, zm);
           divShrub.rotation.x = pitch;
           cityGroup.add(divShrub);
         }
 
-        // Pole lights along divider across underpass & ramp transitions
-        const poleCount = 7;
+        // Black Victorian multi-lamp poles along the divider across ramps & underpass (Image 3)
+        const poleCount = 8;
         for (let p = 0; p < poleCount; p++) {
-          const pz = (zEntry - rampLen * 0.35) - ((p + 0.5) / poleCount) * (totalLen - rampLen * 0.7);
-          cityGroup.add(buildPremiumPoleLight(0, getUnderY(pz) + 0.32, pz));
+          const pz = (zEntry - rampLen * 0.25) - ((p + 0.5) / poleCount) * (totalLen - rampLen * 0.5);
+          cityGroup.add(buildVictorianBlackPoleLight(0, getUnderY(pz) + 0.30, pz));
         }
 
-        const crossHalfSpan = 26;
+        // Exact crossing left & right walls (Image 1 & 2) + V-cut pillars
         cityGroup.add(buildCrossingWallDecor(-width / 2 - 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, 1));
         cityGroup.add(buildCrossingWallDecor(width / 2 + 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, -1));
         cityGroup.add(buildLoadBearingCrossingPillars(depthY, midZ + crossHalfSpan, midZ - crossHalfSpan));
@@ -1177,7 +1204,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (व्हाइट-क्रीम वॉल आर्ट व रैंप पैनल्स)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Exact Crossing & Ramp Walls)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
