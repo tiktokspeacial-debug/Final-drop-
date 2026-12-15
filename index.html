@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Road-Touching Grass Boxes Left & Right Corners</title>
+  <title>Kota Turbo 3D - Grass Box Between Left & Right Safety Borders</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • ROAD-TOUCHING GRASS BOXES ON BOTH SIDES</p>
+      <p>GOBARIYA UNDERPASS • GRASS BOX BETWEEN SAFETY BORDERS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v75.0 (Gap-Free Road-Touching Grass Boxes on Both Left & Right Corners)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v76.0 (Grass Boxes Spanning Between Left & Right Safety Borders on Both Sides)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Road-Touching Grass Boxes • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Grass Boxes Between Safety Borders • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Road-Touching Grass Boxes</b>
-          <span style="color:#94a3b8;">Gap-free grass boxes touching the crossing road on both left and right corners!</span>
+          <b>1. Gobariya Center Grass Boxes Between Safety Borders</b>
+          <span style="color:#94a3b8;">Grass boxes spanning between left and right safety borders on both sides above the deep underpass!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -1022,8 +1022,8 @@
         return grp;
       }
 
-      // Safety borders on service-road trench rims + road-touching grass boxes on BOTH left and right corners
-      // covering the gap along the crossing road edge while keeping the center underpass/junction open
+      // Safety borders on service-road trench rims + grass boxes spanning BETWEEN left & right safety borders
+      // on BOTH south and north sides of the crossing road (elevated at ground deck level so underpass cars pass cleanly underneath)
       function buildServiceRoadTrenchSafetyBorders(zEntry, zExit, midZ, underpassHalfW = 11.5) {
         const grp = new THREE.Group();
         const junctionClearHalfZ = 19.5;
@@ -1071,26 +1071,32 @@
           });
         });
 
-        // Road-touching grass boxes on BOTH left (-X) and right (+X) corners along the crossing road edge
-        // Extended directly to touch the crossing road edge (z = midZ + 17.0) so there is zero gap
-        const crossRoadSouthEdgeZ = midZ + 17.0;
-        const grassBoxD = 8.5;
-        const grassBoxH = 0.75;
-        const grassCenterZ = crossRoadSouthEdgeZ + grassBoxD * 0.5;
-        const cornerBoxW = 14.5;
-        const cornerCenterX = underpassHalfW + cornerBoxW * 0.5 + 1.8;
+        // Grass boxes between left safety border (-12.75) and right safety border (+12.75)
+        // touching the crossing road edge on BOTH south and north sides at surface deck height (y = 0..0.75)
+        // while the underpass road runs ~8m below so cars underneath pass freely without any obstruction
+        const spanBetweenBordersX = (underpassHalfW + 1.25) * 2;
+        const grassBoxD = 5.5;
+        const grassBoxH = 0.72;
+        const crossRoadHalfW = 17.0;
 
-        [-1, 1].forEach((sideSign) => {
-          const cx = sideSign * cornerCenterX;
+        [1, -1].forEach((sideZSign) => {
+          const gz = midZ + sideZSign * (crossRoadHalfW + grassBoxD * 0.5);
 
+          // Concrete bridge soffit base slab under the grass planter box
+          const baseDeck = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
+          baseDeck.scale.set(spanBetweenBordersX, 0.32, grassBoxD);
+          baseDeck.position.set(0, 0.16, gz);
+          grp.add(baseDeck);
+
+          // Lush green grass box spanning from left safety border to right safety border
           const gBox = new THREE.Mesh(unitBoxGeo, markedGrassBoxMat);
-          gBox.scale.set(cornerBoxW, grassBoxH, grassBoxD);
-          gBox.position.set(cx, grassBoxH * 0.5, grassCenterZ);
+          gBox.scale.set(spanBetweenBordersX - 0.6, grassBoxH, grassBoxD - 0.4);
+          gBox.position.set(0, 0.32 + grassBoxH * 0.5, gz);
           grp.add(gBox);
 
           const gTrim = new THREE.Mesh(unitBoxGeo, markedGrassTrimMat);
-          gTrim.scale.set(cornerBoxW + 0.24, 0.14, grassBoxD + 0.24);
-          gTrim.position.set(cx, grassBoxH + 0.05, grassCenterZ);
+          gTrim.scale.set(spanBetweenBordersX - 0.4, 0.12, grassBoxD - 0.2);
+          gTrim.position.set(0, 0.32 + grassBoxH + 0.04, gz);
           grp.add(gTrim);
         });
 
@@ -1260,7 +1266,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Left & Right Grass Boxes)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Grass Boxes Between Borders)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
