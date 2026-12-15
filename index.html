@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Earthy Brown-Yellow Crossing Wall & Darker Ramp Strips</title>
+  <title>Kota Turbo 3D - Smooth White Wave & Vibration Fix</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • EARTHY BROWN-YELLOW WALL & DARKER RAMP STRIPS</p>
+      <p>GOBARIYA UNDERPASS • SMOOTH WHITE WAVE & VIBRATION FIX</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v66.0 (Earthy Brown-Yellow Crossing Wall + Slightly Darker Ramp Vertical Strips)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v67.0 (Green Line Removed, Wide Smooth White Wave & Driving Vibration Fix)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Earthy Brown-Yellow Crossing Wall & Darker Ramp Vertical Strips</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Smooth White Wave • Vibration-Free Driving • Gobariya Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Underpass Earthy Tone & Ramp Strips</b>
-          <span style="color:#94a3b8;">Earthy brown-yellow crossing wall & slightly darker vertical ramp strips!</span>
+          <b>1. Gobariya Underpass Smooth White Wave</b>
+          <span style="color:#94a3b8;">Wide smooth white-cream wave without green line and smooth camera/physics!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -455,6 +455,7 @@
       let fullViewHeight = 145;
       let isOrbitDragging = false;
       let lastOrbitX = 0, lastOrbitY = 0;
+      const camLookTarget = new THREE.Vector3(0, 1.2, 0);
 
       const CAM_NAMES = ["CHASE", "HOOD", "FULL VIEW"];
       window.cycleCamera = function() {
@@ -575,9 +576,6 @@
         showroomGroup.add(lobbyCarMesh);
       }
 
-      // =========================================================================
-      // GOBARIYA UNDERPASS: EARTHY BROWN-YELLOW CROSSING WALL & DARKER RAMP STRIPS
-      // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
       scene.add(cityGroup);
@@ -603,12 +601,8 @@
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
-      // Updated colors per user request:
-      // - Crossing wall: earthy soil-brown mixed with yellow (0x8c673b)[span_6](start_span)[span_6](end_span)
-      // - Ramp vertical strips: slightly darker so the vertical strip pattern is clearly visible[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span)
       const crossingMustardWallMat = new THREE.MeshLambertMaterial({ color: 0x8c673b });
-      const whiteCreamWaveMat      = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 });
-      const waveGreenBorderMat     = new THREE.MeshLambertMaterial({ color: 0x2d4a36 });
+      const whiteCreamWaveMat      = new THREE.MeshLambertMaterial({ color: 0xf8f3e6 });
       const reddishBrownCurbMat    = new THREE.MeshLambertMaterial({ color: 0x6b2f24 });
       const vCutPillarBeigeMat     = new THREE.MeshLambertMaterial({ color: 0xc2b092 });
       const whitePlanterMat        = new THREE.MeshLambertMaterial({ color: 0xebe8e1 });
@@ -864,6 +858,7 @@
         return pg;
       }
 
+      // Smooth wide white-cream wave without green line below it[span_3](start_span)[span_3](end_span)
       function buildCrossingWallDecor(wallX, yFloor, zStart, zEnd, inwardSign) {
         const grp = new THREE.Group();
         const spanZ = Math.abs(zStart - zEnd);
@@ -880,31 +875,37 @@
         brownWalkway.position.set(wallX + inwardSign * 0.95, yFloor + 0.225, midZ);
         grp.add(brownWalkway);
 
-        const waveSegs = 40;
+        const waveSegs = 96;
+        const stepZ = spanZ / waveSegs;
         for (let i = 0; i < waveSegs; i++) {
-          const t = (i + 0.5) / waveSegs;
-          const wz = zStart - t * spanZ;
-          const waveY = yFloor + wallH * 0.52 + Math.sin(t * Math.PI * 3.0) * 1.05;
-          const ribbonH = 1.15 + Math.cos(t * Math.PI * 3.0) * 0.25;
+          const t1 = i / waveSegs;
+          const t2 = (i + 1) / waveSegs;
+          const tm = (t1 + t2) * 0.5;
+          const z1 = zStart - t1 * spanZ;
+          const z2 = zStart - t2 * spanZ;
+          const wz = (z1 + z2) * 0.5;
+
+          const y1 = yFloor + wallH * 0.52 + Math.sin(t1 * Math.PI * 3.0) * 1.05;
+          const y2 = yFloor + wallH * 0.52 + Math.sin(t2 * Math.PI * 3.0) * 1.05;
+          const waveY = (y1 + y2) * 0.5;
+          const ribbonH = 1.22 + Math.cos(tm * Math.PI * 3.0) * 0.18;
+          const segHyp = Math.hypot(stepZ, y2 - y1) + 0.08;
+          const slopePitch = Math.atan2(y2 - y1, stepZ);
 
           const whiteCreamRibbon = new THREE.Mesh(unitBoxGeo, whiteCreamWaveMat);
-          whiteCreamRibbon.scale.set(0.38, ribbonH, (spanZ / waveSegs) + 0.25);
+          whiteCreamRibbon.scale.set(0.38, ribbonH, segHyp);
           whiteCreamRibbon.position.set(wallX + inwardSign * 0.54, waveY, wz);
+          whiteCreamRibbon.rotation.x = slopePitch;
           grp.add(whiteCreamRibbon);
 
-          const greenEdge = new THREE.Mesh(unitBoxGeo, waveGreenBorderMat);
-          greenEdge.scale.set(0.40, 0.14, (spanZ / waveSegs) + 0.25);
-          greenEdge.position.set(wallX + inwardSign * 0.55, waveY - ribbonH / 2 - 0.06, wz);
-          grp.add(greenEdge);
-
-          if (i % 3 === 0) {
+          if (i % 10 === 0) {
             const topLamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 6), warmLampMat);
-            topLamp.position.set(wallX + inwardSign * 0.62, Math.min(yFloor + wallH - 0.55, waveY + ribbonH / 2 + 0.75), wz);
+            topLamp.position.set(wallX + inwardSign * 0.62, Math.min(yFloor + wallH - 0.55, waveY + ribbonH / 2 + 0.72), wz);
             grp.add(topLamp);
 
             if (waveY - ribbonH / 2 - 0.85 > yFloor + 0.95) {
               const botLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), warmLampMat);
-              botLamp.position.set(wallX + inwardSign * 0.62, waveY - ribbonH / 2 - 0.72, wz);
+              botLamp.position.set(wallX + inwardSign * 0.62, waveY - ribbonH / 2 - 0.68, wz);
               grp.add(botLamp);
             }
           }
@@ -1175,7 +1176,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Earthy Crossing & Ramp Strips)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Smooth White Wave)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1803,6 +1804,7 @@
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
         playerUpperLocked = false;
         camMode = 0;
+        camLookTarget.set(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
         document.getElementById("camBtn").textContent = "📷 CAM: CHASE";
 
         currentTaskIdx = 0;
@@ -1869,7 +1871,7 @@
       let lastTime = performance.now();
       function animate(now) {
         requestAnimationFrame(animate);
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        const dt = Math.min((now - lastTime) / 1000, 0.033);
         lastTime = now;
 
         if (gameState === "lobby" || gameState === "splash") {
@@ -1896,11 +1898,11 @@
             if (carSpeed > 0.5) carSpeed = Math.max(0, carSpeed - 48 * dt);
             else carSpeed = Math.max(-32, carSpeed - 24 * dt);
           } else {
-            carSpeed *= Math.pow(0.45, dt);
-            if (Math.abs(carSpeed) < 0.2) carSpeed = 0;
+            carSpeed *= Math.pow(0.28, dt);
+            if (Math.abs(carSpeed) < 0.08) carSpeed = 0;
           }
 
-          if (Math.abs(carSpeed) > 0.3) {
+          if (Math.abs(carSpeed) > 0.12 && Math.abs(steerVal) > 0.02) {
             carYaw += steerVal * 2.1 * dt * Math.sign(carSpeed);
           }
 
@@ -1913,7 +1915,8 @@
 
           const pState = { get upperLocked() { return playerUpperLocked; }, set upperLocked(v) { playerUpperLocked = v; } };
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
-          playerMesh.position.y = elev.y;
+          const yBlend = Math.min(1, dt * 22);
+          playerMesh.position.y += (elev.y - playerMesh.position.y) * yBlend;
           playerMesh.rotation.y = carYaw;
 
           if (playerMesh.userData.frontWheels) {
@@ -1930,12 +1933,18 @@
             const insideUnderpass = playerMesh.position.y < -1.2;
             const camDist = insideUnderpass ? 7.2 : (nitroActive ? 9.8 : 8.2);
             const camHeight = insideUnderpass ? 3.2 : 4.2;
-            camera.position.lerp(new THREE.Vector3(
+            const desiredCamPos = new THREE.Vector3(
               playerMesh.position.x + Math.sin(carYaw) * camDist,
               playerMesh.position.y + camHeight,
               playerMesh.position.z + Math.cos(carYaw) * camDist
-            ), 0.18);
-            camera.lookAt(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
+            );
+            camera.position.lerp(desiredCamPos, Math.min(1, dt * 14));
+            camLookTarget.lerp(new THREE.Vector3(
+              playerMesh.position.x,
+              playerMesh.position.y + 1.2,
+              playerMesh.position.z
+            ), Math.min(1, dt * 18));
+            camera.lookAt(camLookTarget);
           } else if (camMode === 1) {
             camera.position.set(
               playerMesh.position.x - Math.sin(carYaw) * 0.9,
@@ -1954,8 +1963,13 @@
               playerMesh.position.x + Math.sin(totalAngle) * radius,
               playerMesh.position.y + fullViewHeight,
               playerMesh.position.z + Math.cos(totalAngle) * radius
-            ), 0.14);
-            camera.lookAt(playerMesh.position.x, playerMesh.position.y + 2, playerMesh.position.z);
+            ), Math.min(1, dt * 12));
+            camLookTarget.lerp(new THREE.Vector3(
+              playerMesh.position.x,
+              playerMesh.position.y + 2,
+              playerMesh.position.z
+            ), Math.min(1, dt * 15));
+            camera.lookAt(camLookTarget);
           }
 
           rivals.forEach(r => {
