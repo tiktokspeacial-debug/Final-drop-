@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Open Junctions & Service Road Trench Safety Borders</title>
+  <title>Kota Turbo 3D - Service-Road Attached Grass Boxes Under Safety Border</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • OPEN CUTS & TRENCH EDGE SAFETY BORDERS</p>
+      <p>GOBARIYA UNDERPASS • SERVICE-ROAD ATTACHED GRASS BOXES</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v72.0 (All Road Cuts & Turns Completely Open • Safety Border Only Along Service Road Trench Edges)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v73.0 (Service-Road Attached Grass Boxes Under Safety Borders on Both Sides)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Open Junction Cuts • Service Road Safety Borders • Gobariya Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Service-Road Grass Boxes • Open Underpass • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Service Road Trench Safety Borders</b>
-          <span style="color:#94a3b8;">Safety borders placed only along the 4 service-road trench edges while keeping all junction cuts & turns wide open!</span>
+          <b>1. Gobariya Service-Road Attached Grass Boxes</b>
+          <span style="color:#94a3b8;">Grass boxes attached to the upper service road under the safety borders on both sides without blocking underpass traffic!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -615,9 +615,10 @@
       const darkDrainBaseMat       = new THREE.MeshBasicMaterial({ color: 0x1e293b });
       const blackPoleMat           = new THREE.MeshBasicMaterial({ color: 0x18181b });
 
-      // Clean safety border materials matching the reference photo
       const safetyBorderBaseMat    = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
       const safetyBorderCapMat     = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const serviceGrassBoxMat     = new THREE.MeshBasicMaterial({ color: 0x1f6b2b });
+      const serviceGrassTrimMat    = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -1021,16 +1022,16 @@
         return grp;
       }
 
-      // Safety border ONLY along the 4 service-road trench edges (left & right of south & north ramps),
-      // leaving the entire crossing junction, circle turns, and road cuts 100% open[span_6](start_span)[span_6](end_span)
+      // Safety borders on service-road trench rims + grass boxes attached to the upper service road
+      // directly under the safety border on both left & right sides (never blocking underpass or turns)
       function buildServiceRoadTrenchSafetyBorders(zEntry, zExit, midZ, underpassHalfW = 11.5) {
         const grp = new THREE.Group();
-        const junctionClearHalfZ = 19.5; // Keep full crossing road + turning radius completely open[span_7](start_span)[span_7](end_span)
+        const junctionClearHalfZ = 19.5;
         const borderXList = [-(underpassHalfW + 1.25), (underpassHalfW + 1.25)];
 
         const legs = [
-          { zStart: zEntry - 6, zEnd: midZ + junctionClearHalfZ },   // South ramp service roads (left & right trench edges)
-          { zStart: midZ - junctionClearHalfZ, zEnd: zExit + 6 }     // North ramp service roads (left & right trench edges)
+          { zStart: zEntry - 6, zEnd: midZ + junctionClearHalfZ },
+          { zStart: midZ - junctionClearHalfZ, zEnd: zExit + 6 }
         ];
 
         legs.forEach((leg) => {
@@ -1038,6 +1039,7 @@
           if (spanZ <= 4) return;
           const segs = 14;
           const segLen = spanZ / segs;
+          const legMidZ = (leg.zStart + leg.zEnd) * 0.5;
 
           borderXList.forEach((bx) => {
             for (let i = 0; i < segs; i++) {
@@ -1061,7 +1063,23 @@
               }
             }
 
-            // Solid collision ONLY along the trench rim so cars on upper service roads don't fall into the underpass pit
+            // Grass box attached to the upper service-road side (outward from the underpass trench)
+            // directly beneath/beside the safety border so it stays on service-road level and never enters the underpass
+            const outwardSign = bx < 0 ? -1 : 1;
+            const grassBoxW = 5.2;
+            const grassBoxH = 0.72;
+            const grassBoxX = bx + outwardSign * (grassBoxW * 0.5 + 0.55);
+
+            const grassBox = new THREE.Mesh(unitBoxGeo, serviceGrassBoxMat);
+            grassBox.scale.set(grassBoxW, grassBoxH, spanZ * 0.94);
+            grassBox.position.set(grassBoxX, grassBoxH * 0.5, legMidZ);
+            grp.add(grassBox);
+
+            const grassRim = new THREE.Mesh(unitBoxGeo, serviceGrassTrimMat);
+            grassRim.scale.set(grassBoxW + 0.24, 0.14, spanZ * 0.95);
+            grassRim.position.set(grassBoxX, grassBoxH + 0.05, legMidZ);
+            grp.add(grassRim);
+
             solidBoxes.push({
               minX: bx - 0.65,
               maxX: bx + 0.65,
@@ -1121,7 +1139,6 @@
           }
         }
 
-        // Safety borders ONLY on the 4 service-road trench rims; all road cuts & turns stay open[span_8](start_span)[span_8](end_span)
         cityGroup.add(buildServiceRoadTrenchSafetyBorders(zEntry, zExit, midZ, width / 2 + 0.5));
 
         const dividerSegs = 32;
@@ -1238,7 +1255,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Open Cuts & Trench Border)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Service Road Grass Boxes)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
