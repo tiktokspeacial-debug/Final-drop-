@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Exact Gobariya Underpass Crossing & Ramp Walls</title>
+  <title>Kota Turbo 3D - Earthy Brown-Yellow Crossing Wall & Darker Ramp Strips</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • EXACT CROSSING WAVE WALL & VERTICAL RAMP STRIPS</p>
+      <p>GOBARIYA UNDERPASS • EARTHY BROWN-YELLOW WALL & DARKER RAMP STRIPS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v65.0 (Exact Mustard-Yellow & White-Cream Wavy Crossing Walls + Alternating Grey-White & Cream Vertical Ramp Strips)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v66.0 (Earthy Brown-Yellow Crossing Wall + Slightly Darker Ramp Vertical Strips)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Exact Gobariya Underpass Crossing Walls & Vertical Ramp Strips</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Earthy Brown-Yellow Crossing Wall & Darker Ramp Vertical Strips</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Underpass Exact Real-World Wall Finish</b>
-          <span style="color:#94a3b8;">Mustard-gold & white-cream wavy crossing walls, V-cut pillars & alternating vertical ramp strips!</span>
+          <b>1. Gobariya Underpass Earthy Tone & Ramp Strips</b>
+          <span style="color:#94a3b8;">Earthy brown-yellow crossing wall & slightly darker vertical ramp strips!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -576,9 +576,7 @@
       }
 
       // =========================================================================
-      // EXACT GOBARIYA UNDERPASS:
-      // 1) Crossing Walls (Image 1 & 2): Mustard-Yellow wall + White-Cream wave strip + V-cut pillars + Reddish-brown walkway curb
-      // 2) Ramp Walls (Image 3): Alternating Grey-White & Cream-Beige vertical thin strips + Black Victorian lamps + Full Ramp Divider
+      // GOBARIYA UNDERPASS: EARTHY BROWN-YELLOW CROSSING WALL & DARKER RAMP STRIPS
       // =========================================================================
       const cityGroup = new THREE.Group();
       cityGroup.visible = false;
@@ -598,26 +596,28 @@
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
       const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xd8c7a3 });
-      const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0xc9a35e });
+      const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0x8d6748 });
       const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
-      // Exact image-matched materials for Gobariya Underpass
-      const crossingMustardWallMat = new THREE.MeshLambertMaterial({ color: 0xc9933b }); // Mustard-golden yellow wall (Image 1 & 2)
-      const whiteCreamWaveMat      = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 }); // White-cream mix wavy strip (Image 1 & 2)
-      const waveGreenBorderMat     = new THREE.MeshLambertMaterial({ color: 0x2d4a36 }); // Thin dark green edge under wave (Image 2)
-      const reddishBrownCurbMat    = new THREE.MeshLambertMaterial({ color: 0x6b2f24 }); // Reddish-brown kerb/walkway (Image 1, 2, 3)
-      const vCutPillarBeigeMat     = new THREE.MeshLambertMaterial({ color: 0xd2c3a8 }); // Beige-cream V-cut pillar (Image 1 & 2)
-      const whitePlanterMat        = new THREE.MeshLambertMaterial({ color: 0xebe8e1 }); // White-grey square planter pots (Image 1, 2, 3)
+      // Updated colors per user request:
+      // - Crossing wall: earthy soil-brown mixed with yellow (0x8c673b)[span_6](start_span)[span_6](end_span)
+      // - Ramp vertical strips: slightly darker so the vertical strip pattern is clearly visible[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span)
+      const crossingMustardWallMat = new THREE.MeshLambertMaterial({ color: 0x8c673b });
+      const whiteCreamWaveMat      = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 });
+      const waveGreenBorderMat     = new THREE.MeshLambertMaterial({ color: 0x2d4a36 });
+      const reddishBrownCurbMat    = new THREE.MeshLambertMaterial({ color: 0x6b2f24 });
+      const vCutPillarBeigeMat     = new THREE.MeshLambertMaterial({ color: 0xc2b092 });
+      const whitePlanterMat        = new THREE.MeshLambertMaterial({ color: 0xebe8e1 });
 
-      const rampGreyStripMat       = new THREE.MeshLambertMaterial({ color: 0xcfd2d4 }); // Light grey-white vertical strip (Image 3)
-      const rampCreamStripMat      = new THREE.MeshLambertMaterial({ color: 0xe3cf9d }); // Cream-pale yellow vertical strip (Image 3)
-      const rampWalkwayCreamMat    = new THREE.MeshLambertMaterial({ color: 0xd9cbb1 }); // Cream walkway ledge along ramp (Image 3)
-      const darkDrainBaseMat       = new THREE.MeshLambertMaterial({ color: 0x26292e }); // Dark drainage strip at bottom of ramp wall (Image 3)
-      const blackPoleMat           = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.5, roughness: 0.4 }); // Black Victorian pole (Image 3)
+      const rampGreyStripMat       = new THREE.MeshLambertMaterial({ color: 0x8c939c });
+      const rampCreamStripMat      = new THREE.MeshLambertMaterial({ color: 0xb89f74 });
+      const rampWalkwayCreamMat    = new THREE.MeshLambertMaterial({ color: 0xc5b599 });
+      const darkDrainBaseMat       = new THREE.MeshLambertMaterial({ color: 0x26292e });
+      const blackPoleMat           = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.5, roughness: 0.4 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -830,7 +830,6 @@
         return grp;
       }
 
-      // Image 3: Black Victorian ornamental multi-lamp pole along the ramp divider
       function buildVictorianBlackPoleLight(x, yBase, z) {
         const pg = new THREE.Group();
         pg.position.set(x, yBase, z);
@@ -848,7 +847,6 @@
         topLantern.position.y = 0.75 + poleH + 0.22;
         pg.add(topLantern);
 
-        // Two ornamental curved brackets on each side (Image 3)
         [3.8, 4.8].forEach((armY, idx) => {
           [-1, 1].forEach(dir => {
             const reach = idx === 0 ? 0.82 : 0.64;
@@ -866,29 +864,22 @@
         return pg;
       }
 
-      // =========================================================================
-      // IMAGE 1 & IMAGE 2: EXACT UNDERPASS CROSSING LEFT & RIGHT WALLS
-      // Mustard-Yellow wall + White-Cream Mix wavy ribbon + warm wall lights + reddish-brown curb + white square planters
-      // =========================================================================
       function buildCrossingWallDecor(wallX, yFloor, zStart, zEnd, inwardSign) {
         const grp = new THREE.Group();
         const spanZ = Math.abs(zStart - zEnd);
         const midZ = (zStart + zEnd) / 2;
         const wallH = Math.max(4.4, 0.15 - yFloor);
 
-        // 1. Full Mustard-Golden Yellow backing wall across the crossing span (Image 1 & 2)
         const mustardWall = new THREE.Mesh(unitBoxGeo, crossingMustardWallMat);
         mustardWall.scale.set(0.32, wallH, spanZ);
         mustardWall.position.set(wallX + inwardSign * 0.50, yFloor + wallH / 2, midZ);
         grp.add(mustardWall);
 
-        // 2. Reddish-brown walkway platform & curb at the base of the crossing wall (Image 1 & 2)
         const brownWalkway = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
         brownWalkway.scale.set(1.45, 0.45, spanZ);
         brownWalkway.position.set(wallX + inwardSign * 0.95, yFloor + 0.225, midZ);
         grp.add(brownWalkway);
 
-        // 3. Smooth flowing White-Cream Mix wavy ribbon along the wall (matching white markup in Image 2 & wave in Image 1)
         const waveSegs = 40;
         for (let i = 0; i < waveSegs; i++) {
           const t = (i + 0.5) / waveSegs;
@@ -901,13 +892,11 @@
           whiteCreamRibbon.position.set(wallX + inwardSign * 0.54, waveY, wz);
           grp.add(whiteCreamRibbon);
 
-          // Thin dark green border strip hugging the lower edge of the white-cream wave (Image 2)
           const greenEdge = new THREE.Mesh(unitBoxGeo, waveGreenBorderMat);
           greenEdge.scale.set(0.40, 0.14, (spanZ / waveSegs) + 0.25);
           greenEdge.position.set(wallX + inwardSign * 0.55, waveY - ribbonH / 2 - 0.06, wz);
           grp.add(greenEdge);
 
-          // Warm wall lights placed on the mustard-yellow wall above and below the white-cream wave (Image 1 & 2)
           if (i % 3 === 0) {
             const topLamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 6), warmLampMat);
             topLamp.position.set(wallX + inwardSign * 0.62, Math.min(yFloor + wallH - 0.55, waveY + ribbonH / 2 + 0.75), wz);
@@ -921,7 +910,6 @@
           }
         }
 
-        // 4. White square planter pots with palm/green plants sitting on the reddish-brown curb (Image 1 & 2)
         [-0.36, -0.12, 0.12, 0.36].forEach((rel) => {
           const pz = midZ + rel * spanZ;
           const pot = new THREE.Mesh(unitBoxGeo, whitePlanterMat);
@@ -939,7 +927,6 @@
         return grp;
       }
 
-      // Image 1 & 2: Beige-cream V-cut load-bearing crossing pillars supporting the ceiling ring
       function buildLoadBearingCrossingPillars(yFloor, zStart, zEnd) {
         const grp = new THREE.Group();
         const midZ = (zStart + zEnd) / 2;
@@ -947,7 +934,6 @@
         const pillarPositions = [zStart - 16, midZ, zEnd + 16];
 
         pillarPositions.forEach((pz) => {
-          // Left and right angled legs forming the V-cut cutout in the middle (Image 1 & 2)
           [-0.65, 0.65].forEach((zOff, legIdx) => {
             const leg = new THREE.Mesh(unitBoxGeo, vCutPillarBeigeMat);
             leg.scale.set(1.55, totalH, 0.72);
@@ -956,13 +942,11 @@
             grp.add(leg);
           });
 
-          // Top bridge beam connecting both V-cut legs under ceiling
           const topBeam = new THREE.Mesh(unitBoxGeo, vCutPillarBeigeMat);
           topBeam.scale.set(1.65, 1.1, 2.8);
           topBeam.position.set(0, -0.35, pz);
           grp.add(topBeam);
 
-          // Bottom plinth on divider
           const basePlinth = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
           basePlinth.scale.set(1.65, 0.7, 2.5);
           basePlinth.position.set(0, yFloor + 0.35, pz);
@@ -972,21 +956,15 @@
         return grp;
       }
 
-      // =========================================================================
-      // IMAGE 3: EXACT RAMP WALL DESIGN (BOTH LEFT & RIGHT RAMPS)
-      // Alternating thin vertical strips of Light Grey-White & Cream-Beige + bottom drain + reddish-brown curb + square planters
-      // =========================================================================
       function buildExactRampWallSection(wallX, yBase, zPos, segLen, inwardSign, stepIndex) {
         const grp = new THREE.Group();
         const wallH = Math.max(1.2, 0.25 - yBase);
 
-        // Main backing wall
         const wall = new THREE.Mesh(unitBoxGeo, rampGreyStripMat);
         wall.scale.set(0.95, wallH, segLen + 0.15);
         wall.position.set(wallX, yBase + wallH / 2, zPos);
         grp.add(wall);
 
-        // Thin vertical alternating strips: Grey-White & Cream-Beige (Image 3)
         const stripsPerSeg = 4;
         const singleStripZ = segLen / stripsPerSeg;
         for (let s = 0; s < stripsPerSeg; s++) {
@@ -1000,13 +978,11 @@
           grp.add(vStrip);
         }
 
-        // Top concrete coping rail along the ramp wall (Image 3)
         const topCoping = new THREE.Mesh(unitBoxGeo, rampGreyStripMat);
         topCoping.scale.set(1.12, 0.22, segLen + 0.2);
         topCoping.position.set(wallX + inwardSign * 0.06, yBase + wallH - 0.1, zPos);
         grp.add(topCoping);
 
-        // Dark drainage strip at wall base + cream walkway ledge + reddish-brown curb (Image 3)
         const drainStrip = new THREE.Mesh(unitBoxGeo, darkDrainBaseMat);
         drainStrip.scale.set(0.24, 0.35, segLen + 0.2);
         drainStrip.position.set(wallX + inwardSign * 0.54, yBase + 0.25, zPos);
@@ -1022,7 +998,6 @@
         outerBrownCurb.position.set(wallX + inwardSign * 1.48, yBase + 0.16, zPos);
         grp.add(outerBrownCurb);
 
-        // Square grey-white planter boxes with small palm plants along the ramp walkway ledge (Image 3)
         if (stepIndex % 3 === 1 && wallH > 1.6) {
           const pot = new THREE.Mesh(unitBoxGeo, whitePlanterMat);
           pot.scale.set(0.62, 0.58, 0.62);
@@ -1074,7 +1049,6 @@
 
         const crossHalfSpan = 26;
 
-        // Build exact ramp walls (Image 3) ONLY outside the crossing span so crossing walls (Image 1 & 2) remain pure and separate
         const steps = 42;
         const stepLen = totalLen / steps;
         for (let i = 0; i <= steps; i++) {
@@ -1087,7 +1061,6 @@
           }
         }
 
-        // Divider extending all the way across entry ramp (downhill) and exit ramp (uphill) with yellow curbs & dense green shrubs (Image 3)
         const dividerSegs = 32;
         const divSegLen = totalLen / dividerSegs;
         for (let i = 0; i < dividerSegs; i++) {
@@ -1113,14 +1086,12 @@
           cityGroup.add(divShrub);
         }
 
-        // Black Victorian multi-lamp poles along the divider across ramps & underpass (Image 3)
         const poleCount = 8;
         for (let p = 0; p < poleCount; p++) {
           const pz = (zEntry - rampLen * 0.25) - ((p + 0.5) / poleCount) * (totalLen - rampLen * 0.5);
           cityGroup.add(buildVictorianBlackPoleLight(0, getUnderY(pz) + 0.30, pz));
         }
 
-        // Exact crossing left & right walls (Image 1 & 2) + V-cut pillars
         cityGroup.add(buildCrossingWallDecor(-width / 2 - 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, 1));
         cityGroup.add(buildCrossingWallDecor(width / 2 + 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, -1));
         cityGroup.add(buildLoadBearingCrossingPillars(depthY, midZ + crossHalfSpan, midZ - crossHalfSpan));
@@ -1204,7 +1175,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Exact Crossing & Ramp Walls)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Earthy Crossing & Ramp Strips)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
