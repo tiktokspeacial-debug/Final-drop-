@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Gap-Free Smooth Jaguar F-Type</title>
+  <title>Kota Turbo 3D - Jaguar F-Type Center Gap Covered</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -240,11 +240,11 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • SEAMLESS ROUNDED JAGUAR F-TYPE</p>
+      <p>GOBARIYA UNDERPASS • JAGUAR F-TYPE CENTER GAP COVERED</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v87.0 (Gap-Free Plain Fill Across Bonnet, Roof & Rear Corners + Transparent Front Glass)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v88.0 (Previous Jaguar F-Type with Center Gap Filled Plain)</div>
   </div>
 
   <div id="matchLoad">
@@ -534,26 +534,7 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      function makeRoundedCurve(points, radius, mat, tubSegs = 20, radSegs = 12, scaleXYZ = null) {
-        const grp = new THREE.Group();
-        const curve = new THREE.CatmullRomCurve3(points);
-        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, tubSegs, radius, radSegs, false), mat);
-        grp.add(tube);
-
-        const capGeo = new THREE.SphereGeometry(radius, radSegs, radSegs);
-        const startCap = new THREE.Mesh(capGeo, mat);
-        startCap.position.copy(points[0]);
-        const endCap = new THREE.Mesh(capGeo, mat);
-        endCap.position.copy(points[points.length - 1]);
-        grp.add(startCap, endCap);
-
-        if (scaleXYZ) {
-          grp.scale.set(scaleXYZ[0], scaleXYZ[1], scaleXYZ[2]);
-        }
-        return grp;
-      }
-
-      // Jaguar F-Type Coupe with smooth rounded edges & plain solid fill across bonnet, roof & rear (no see-through gaps)
+      // Previous Jaguar F-Type design with center gap filled cleanly in plain mode
       function buildJaguarFTypeMesh(spec) {
         const g = new THREE.Group();
 
@@ -582,205 +563,146 @@
           metalness: 0.9,
           roughness: 0.16
         });
-        const cabinDarkMat = new THREE.MeshStandardMaterial({
+        const glassMat = new THREE.MeshStandardMaterial({
           color: 0x0b1624,
           metalness: 0.85,
           roughness: 0.12
         });
-        const transparentRoofGlassMat = new THREE.MeshPhysicalMaterial({
-          color: 0xdff6ff,
-          metalness: 0.15,
-          roughness: 0.08,
-          transparent: true,
-          opacity: 0.42,
-          clearcoat: 1.0
-        });
         const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xdff6ff });
         const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        // 1. Solid lower body & front nose (completely closed with no see-through gaps)
+        // Main lower body chassis & front nose profile
         const lowerBody = new THREE.Mesh(
-          new THREE.BoxGeometry(2.04, 0.44, 4.62),
+          new THREE.BoxGeometry(2.04, 0.44, 4.66),
           bodyMat
         );
         lowerBody.position.set(0, 0.56, 0);
         g.add(lowerBody);
 
-        [-1.02, 1.02].forEach((sx) => {
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(sx * 0.94, 0.66, -2.26),
-            new THREE.Vector3(sx, 0.68, -1.75),
-            new THREE.Vector3(sx, 0.68, 1.75),
-            new THREE.Vector3(sx * 0.94, 0.66, 2.26)
-          ], 0.09, bodyMat, 20, 10));
-        });
-
         const frontNose = new THREE.Mesh(
-          new THREE.BoxGeometry(1.96, 0.34, 0.38),
+          new THREE.BoxGeometry(1.98, 0.36, 0.42),
           bodyMat
         );
-        frontNose.position.set(0, 0.52, -2.22);
+        frontNose.position.set(0, 0.52, -2.24);
         frontNose.rotation.x = 0.14;
         g.add(frontNose);
 
-        g.add(makeRoundedCurve([
-          new THREE.Vector3(-0.84, 0.36, -2.16),
-          new THREE.Vector3(-0.42, 0.36, -2.26),
-          new THREE.Vector3(0, 0.36, -2.28),
-          new THREE.Vector3(0.42, 0.36, -2.26),
-          new THREE.Vector3(0.84, 0.36, -2.16)
-        ], 0.075, trimDarkMat, 16, 10));
-
-        // 2. Bonnet (hood) with plain solid middle & smooth rounded edges/corners
-        const hoodPlainFill = new THREE.Mesh(
-          new THREE.BoxGeometry(1.88, 0.18, 1.68),
+        // Hood & twin side vents
+        const hood = new THREE.Mesh(
+          new THREE.BoxGeometry(1.90, 0.18, 1.72),
           hoodMat
         );
-        hoodPlainFill.position.set(0, 0.80, -1.34);
-        hoodPlainFill.rotation.x = 0.05;
-        g.add(hoodPlainFill);
-
-        g.add(makeRoundedCurve([
-          new THREE.Vector3(-0.88, 0.77, -2.14),
-          new THREE.Vector3(-0.55, 0.76, -2.20),
-          new THREE.Vector3(0, 0.76, -2.22),
-          new THREE.Vector3(0.55, 0.76, -2.20),
-          new THREE.Vector3(0.88, 0.77, -2.14)
-        ], 0.085, hoodMat, 18, 10));
-
-        [-0.92, 0.92].forEach((hxSide) => {
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(hxSide, 0.77, -2.12),
-            new THREE.Vector3(hxSide, 0.81, -1.35),
-            new THREE.Vector3(hxSide * 0.98, 0.85, -0.54)
-          ], 0.08, hoodMat, 14, 10));
-        });
+        hood.position.set(0, 0.80, -1.34);
+        hood.rotation.x = 0.05;
+        g.add(hood);
 
         [-0.44, 0.44].forEach((hx) => {
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(hx, 0.89, -1.50),
-            new THREE.Vector3(hx, 0.90, -1.18)
-          ], 0.055, trimDarkMat, 8, 8));
+          const hoodVent = new THREE.Mesh(
+            new THREE.BoxGeometry(0.22, 0.025, 0.36),
+            trimDarkMat
+          );
+          hoodVent.position.set(hx, 0.90, -1.34);
+          g.add(hoodVent);
         });
 
-        // 3. Cabin & Roof with plain solid fill (no see-through gaps) + rounded front edge & transparent front glass
-        const cabinCore = new THREE.Mesh(
-          new THREE.BoxGeometry(1.72, 0.42, 1.84),
-          cabinDarkMat
-        );
-        cabinCore.position.set(0, 1.03, 0.08);
-        g.add(cabinCore);
-
-        const roofPlainFill = new THREE.Mesh(
-          new THREE.BoxGeometry(1.62, 0.18, 1.44),
+        // Coupe cabin, glass, roof arch & plain solid center gap fill
+        const cabin = new THREE.Mesh(
+          new THREE.BoxGeometry(1.72, 0.42, 1.88),
           bodyMat
         );
-        roofPlainFill.position.set(0, 1.22, 0.06);
-        g.add(roofPlainFill);
+        cabin.position.set(0, 1.04, 0.08);
+        g.add(cabin);
 
-        // Rounded front edge of the roof
-        g.add(makeRoundedCurve([
-          new THREE.Vector3(-0.74, 1.14, -0.46),
-          new THREE.Vector3(-0.40, 1.24, -0.38),
-          new THREE.Vector3(0, 1.27, -0.36),
-          new THREE.Vector3(0.40, 1.24, -0.38),
-          new THREE.Vector3(0.74, 1.14, -0.46)
-        ], 0.075, bodyMat, 18, 10));
+        const glass = new THREE.Mesh(
+          new THREE.BoxGeometry(1.76, 0.34, 1.56),
+          glassMat
+        );
+        glass.position.set(0, 1.06, 0.06);
+        g.add(glass);
 
-        // Transparent glass/mirror mounted along the rounded front edge of the roof
-        g.add(makeRoundedCurve([
-          new THREE.Vector3(-0.76, 1.20, -0.48),
-          new THREE.Vector3(-0.40, 1.30, -0.40),
-          new THREE.Vector3(0, 1.33, -0.38),
-          new THREE.Vector3(0.40, 1.30, -0.40),
-          new THREE.Vector3(0.76, 1.20, -0.48)
-        ], 0.065, transparentRoofGlassMat, 20, 12));
-
-        // 4. Rear section with plain solid fill & rounded edges/corners
-        const rearPlainFill = new THREE.Mesh(
-          new THREE.BoxGeometry(1.94, 0.28, 1.46),
+        const roofArchCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.92, -0.78),
+          new THREE.Vector3(0, 1.28, -0.22),
+          new THREE.Vector3(0, 1.32, 0.24),
+          new THREE.Vector3(0, 0.96, 1.05)
+        ]);
+        const roof = new THREE.Mesh(
+          new THREE.TubeGeometry(roofArchCurve, 24, 0.78, 12, false),
           bodyMat
         );
-        rearPlainFill.position.set(0, 0.79, 1.50);
-        rearPlainFill.rotation.x = -0.06;
-        g.add(rearPlainFill);
+        roof.scale.set(1.0, 0.16, 1.0);
+        g.add(roof);
 
-        g.add(makeRoundedCurve([
-          new THREE.Vector3(-0.88, 0.76, 2.12),
-          new THREE.Vector3(-0.52, 0.75, 2.24),
-          new THREE.Vector3(0, 0.75, 2.28),
-          new THREE.Vector3(0.52, 0.75, 2.24),
-          new THREE.Vector3(0.88, 0.76, 2.12)
-        ], 0.09, bodyMat, 18, 10));
+        // Plain solid fill covering the see-through gap between bonnet, roof & rear
+        const centerPlainFill = new THREE.Mesh(
+          new THREE.BoxGeometry(1.66, 0.22, 2.75),
+          bodyMat
+        );
+        centerPlainFill.position.set(0, 0.95, 0.05);
+        g.add(centerPlainFill);
 
-        [-0.96, 0.96].forEach((rxSide) => {
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(rxSide, 0.79, 1.02),
-            new THREE.Vector3(rxSide, 0.80, 1.65),
-            new THREE.Vector3(rxSide * 0.96, 0.78, 2.10)
-          ], 0.085, bodyMat, 14, 10));
+        [-0.89, 0.89].forEach((sx) => {
+          const divider = new THREE.Mesh(
+            new THREE.BoxGeometry(0.03, 0.34, 0.04),
+            chromeMat
+          );
+          divider.position.set(sx, 1.08, 0.04);
+          divider.rotation.x = 0.12;
+          g.add(divider);
+
+          const mirror = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, 0.10, 0.22),
+            bodyMat
+          );
+          mirror.position.set(sx * 1.06, 0.94, -0.78);
+          mirror.rotation.x = -0.22;
+          g.add(mirror);
+
+          const handle = new THREE.Mesh(
+            new THREE.BoxGeometry(0.03, 0.035, 0.24),
+            chromeMat
+          );
+          handle.position.set(sx * 1.01, 0.72, 0.18);
+          g.add(handle);
+
+          const sideLine = new THREE.Mesh(
+            new THREE.BoxGeometry(0.025, 0.025, 2.25),
+            chromeMat
+          );
+          sideLine.position.set(sx * 1.015, 0.60, 0.05);
+          g.add(sideLine);
         });
 
-        [-0.86, 0.86].forEach((sx) => {
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(sx, 0.92, -0.74),
-            new THREE.Vector3(sx, 1.22, -0.22),
-            new THREE.Vector3(sx, 1.24, 0.24),
-            new THREE.Vector3(sx, 1.00, 0.94)
-          ], 0.022, chromeMat, 18, 8));
+        // Front grille with silver border + LED headlights + rear taillights
+        const grilleBorder = new THREE.Mesh(
+          new THREE.BoxGeometry(1.04, 0.38, 0.10),
+          chromeMat
+        );
+        grilleBorder.position.set(0, 0.56, -2.33);
+        g.add(grilleBorder);
 
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(sx, 1.08, 0.04),
-            new THREE.Vector3(sx, 1.08, 0.05)
-          ], 0.025, chromeMat, 6, 8));
-
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(sx * 1.02, 0.93, -0.84),
-            new THREE.Vector3(sx * 1.12, 0.95, -0.72)
-          ], 0.065, bodyMat, 8, 10));
-
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(sx * 1.01, 0.72, 0.06),
-            new THREE.Vector3(sx * 1.01, 0.72, 0.30)
-          ], 0.022, chromeMat, 6, 8));
-
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(sx * 1.02, 0.60, -1.06),
-            new THREE.Vector3(sx * 1.02, 0.60, 1.12)
-          ], 0.02, chromeMat, 12, 8));
-        });
-
-        // Front grille + LED headlights + rounded taillights
-        g.add(makeRoundedCurve([
-          new THREE.Vector3(-0.46, 0.44, -2.30),
-          new THREE.Vector3(-0.46, 0.70, -2.30),
-          new THREE.Vector3(0, 0.72, -2.31),
-          new THREE.Vector3(0.46, 0.70, -2.30),
-          new THREE.Vector3(0.46, 0.44, -2.30),
-          new THREE.Vector3(0, 0.42, -2.31),
-          new THREE.Vector3(-0.46, 0.44, -2.30)
-        ], 0.045, chromeMat, 20, 10));
-
-        const grilleFace = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.44, 0.44, 0.08, 24),
+        const grilleMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.92, 0.28, 0.12),
           grilleMeshMat
         );
-        grilleFace.rotation.x = Math.PI / 2;
-        grilleFace.scale.set(1.05, 0.62, 1.0);
-        grilleFace.position.set(0, 0.57, -2.29);
-        g.add(grilleFace);
+        grilleMesh.position.set(0, 0.56, -2.34);
+        g.add(grilleMesh);
 
         [-0.72, 0.72].forEach((lx) => {
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(lx - 0.18, 0.70, -2.24),
-            new THREE.Vector3(lx, 0.73, -2.29),
-            new THREE.Vector3(lx + 0.18, 0.72, -2.22)
-          ], 0.036, ledWhiteMat, 10, 8));
+          const headLight = new THREE.Mesh(
+            new THREE.BoxGeometry(0.38, 0.08, 0.14),
+            ledWhiteMat
+          );
+          headLight.position.set(lx, 0.72, -2.28);
+          headLight.rotation.z = lx < 0 ? -0.12 : 0.12;
 
-          g.add(makeRoundedCurve([
-            new THREE.Vector3(lx - 0.18, 0.78, 2.30),
-            new THREE.Vector3(lx + 0.18, 0.78, 2.30)
-          ], 0.048, tailRedMat, 8, 8));
+          const tailLight = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.09, 0.08),
+            tailRedMat
+          );
+          tailLight.position.set(lx, 0.78, 2.33);
+
+          g.add(headLight, tailLight);
         });
 
         // Nitro exhaust flames
@@ -1604,7 +1526,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Gap-Free Jaguar)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Jaguar F-Type Gap Covered)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
