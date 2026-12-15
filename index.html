@@ -1,9 +1,9 @@
-l<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Clean Finish Jaguar F-Type</title>
+  <title>Kota Turbo 3D - Toyota Fortuner 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -123,29 +123,6 @@ l<!DOCTYPE html>
     .car-card button.owned { background: #16a34a; }
     .car-card button.selected { background: #f59e0b; color: #000; }
 
-    .jag-custom-box {
-      margin-top: 4px; padding: 6px; border-radius: 8px;
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(250, 204, 21, 0.35);
-    }
-    .jag-custom-title {
-      font-size: 10px; font-weight: 800; color: #fde047; margin-bottom: 5px; letter-spacing: 0.4px;
-    }
-    .jag-swatches {
-      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
-    }
-    .jag-swatch {
-      width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
-      border: 2px solid rgba(255,255,255,0.45); transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-    .jag-swatch:active { transform: scale(0.92); }
-    .jag-swatch.active {
-      border-color: #fde047; transform: scale(1.12);
-      box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
-    }
-    .jag-color-label {
-      font-size: 11px; color: #e2e8f0; font-weight: 700; margin-top: 4px;
-    }
-
     #gameHud { position: fixed; inset: 0; z-index: 25; display: none; pointer-events: none; }
     #taskBox {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
@@ -240,16 +217,16 @@ l<!DOCTYPE html>
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • CLEAN FINISH JAGUAR F-TYPE</p>
+      <p>GOBARIYA UNDERPASS • TOYOTA FORTUNER 3D</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v94.0 (Clean Smooth Finish on Jaguar F-Type Coupe)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v95.0 (Jaguar Removed • Detailed 3D Toyota Fortuner SUV)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Jaguar F-Type • Solid Underpass • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Solid Underpass • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -263,7 +240,7 @@ l<!DOCTYPE html>
     </div>
 
     <div class="left-menu">
-      <button class="menu-btn" onclick="openModal('shopModal')">🚗 Car Shop (15)</button>
+      <button class="menu-btn" onclick="openModal('shopModal')">🚗 Car Shop (14)</button>
       <button class="menu-btn" onclick="openModal('eventModal')">🏆 Events</button>
       <button class="menu-btn" onclick="openModal('ctrlModal')">🎮 Controls</button>
     </div>
@@ -290,7 +267,7 @@ l<!DOCTYPE html>
   <div class="modal" id="shopModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🚗 Car Shop (15 Cars • +1000 Gap)</h3>
+        <h3>🚗 Car Shop (14 Cars • +1000 Gap)</h3>
         <button class="close-btn" onclick="closeModal('shopModal')">Close</button>
       </div>
       <div class="shop-grid" id="shopGrid"></div>
@@ -305,8 +282,8 @@ l<!DOCTYPE html>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Jaguar F-Type Official Black & Color Customizer</b>
-          <span style="color:#fde047;">Jaguar F-Type comes in Official Black and can be customized in Red, White, Black, Blue & Sky Blue inside the Car Shop!</span>
+          <b>1. Toyota Fortuner 3D SUV Drive</b>
+          <span style="color:#fde047;">Unlock & drive the detailed 3D Toyota Fortuner across Kota Corridor and Gobariya Underpass!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -374,13 +351,6 @@ l<!DOCTYPE html>
       }
 
       const BASE_RATE = 34;
-      const JAGUAR_COLORS = [
-        { id: "black", name: "Official Black", hex: 0x101216, css: "#101216" },
-        { id: "red", name: "Red", hex: 0xdc2626, css: "#dc2626" },
-        { id: "white", name: "White", hex: 0xf8fafc, css: "#f8fafc" },
-        { id: "blue", name: "Blue", hex: 0x1d4ed8, css: "#1d4ed8" },
-        { id: "skyblue", name: "Sky Blue", hex: 0x38bdf8, css: "#38bdf8" }
-      ];
 
       const CARS = [
         { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 68, accel: 28, cyber: true },
@@ -388,7 +358,7 @@ l<!DOCTYPE html>
         { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 72, accel: 30 },
         { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 74, accel: 31 },
         { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 76, accel: 32 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x334155, top: 78, accel: 33 },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x272b33, top: 82, accel: 35, fortuner: true },
         { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 80, accel: 34 },
         { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 82, accel: 35 },
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
@@ -396,45 +366,31 @@ l<!DOCTYPE html>
         { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 88, accel: 38 },
         { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 90, accel: 39 },
         { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 92, accel: 40 },
-        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 },
-        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x101216, top: 100, accel: 44, rare: true, jaguar: true }
+        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 }
       ];
 
       let coins = Number(localStorage.getItem("kota_coins") || 0);
       let ownedCars = [0];
       try {
         const saved = JSON.parse(localStorage.getItem("kota_owned") || "null");
-        if (Array.isArray(saved) && saved.length) ownedCars = saved;
+        if (Array.isArray(saved) && saved.length) {
+          ownedCars = saved.filter(id => id >= 0 && id < CARS.length);
+          if (!ownedCars.includes(0)) ownedCars.unshift(0);
+        }
       } catch (e) { ownedCars = [0]; }
       let selectedCarId = Number(localStorage.getItem("kota_sel") || 0);
       if (!CARS[selectedCarId]) selectedCarId = 0;
       let ctrlMode = localStorage.getItem("kota_ctrl") || "joystick";
-      let jaguarColorId = localStorage.getItem("kota_jag_color") || "black";
-      if (!JAGUAR_COLORS.some(c => c.id === jaguarColorId)) jaguarColorId = "black";
-
-      function getJaguarColorSpec() {
-        return JAGUAR_COLORS.find(c => c.id === jaguarColorId) || JAGUAR_COLORS[0];
-      }
-
-      function getEffectiveCarSpec(carId) {
-        const base = CARS[carId] || CARS[0];
-        if (base.jaguar) {
-          const jc = getJaguarColorSpec();
-          return Object.assign({}, base, { color: jc.hex, colorName: jc.name });
-        }
-        return base;
-      }
 
       window.saveState = function() {
         localStorage.setItem("kota_coins", coins);
         localStorage.setItem("kota_owned", JSON.stringify(ownedCars));
         localStorage.setItem("kota_sel", selectedCarId);
         localStorage.setItem("kota_ctrl", ctrlMode);
-        localStorage.setItem("kota_jag_color", jaguarColorId);
         document.getElementById("coinTxt").textContent = coins;
         document.getElementById("hudCoins").textContent = coins;
-        const c = getEffectiveCarSpec(selectedCarId);
-        const extra = c.jaguar ? ` • ${c.colorName}` : (c.price === 0 ? " (FREE)" : "");
+        const c = CARS[selectedCarId] || CARS[0];
+        const extra = c.price === 0 ? " (FREE)" : "";
         document.getElementById("selCarName").textContent = c.name + extra;
       };
 
@@ -534,186 +490,134 @@ l<!DOCTYPE html>
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // Clean, smooth finish Jaguar F-Type coupe without overlapping rib/tube artifacts
-      function buildJaguarFTypeMesh(spec) {
+      // Detailed 3D Toyota Fortuner SUV mesh with signature front grille, LED lights, roof rails, side steps & 6-spoke alloys
+      function buildToyotaFortunerMesh(spec) {
         const g = new THREE.Group();
-
-        const bodyMat = new THREE.MeshStandardMaterial({
-          color: spec.color,
-          metalness: 0.68,
-          roughness: 0.22
-        });
-        const trimDarkMat = new THREE.MeshStandardMaterial({
-          color: 0x11141a,
-          metalness: 0.35,
-          roughness: 0.55
-        });
-        const grilleMeshMat = new THREE.MeshStandardMaterial({
-          color: 0x181c24,
-          metalness: 0.45,
-          roughness: 0.42
-        });
-        const chromeMat = new THREE.MeshStandardMaterial({
-          color: 0xe2e8f0,
-          metalness: 0.90,
-          roughness: 0.16
-        });
-        const glassMat = new THREE.MeshStandardMaterial({
-          color: 0x0b1624,
-          metalness: 0.85,
-          roughness: 0.12
-        });
-        const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xdff6ff });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.62, roughness: 0.24 });
+        const trimDarkMat = new THREE.MeshStandardMaterial({ color: 0x11151c, metalness: 0.35, roughness: 0.55 });
+        const grilleMeshMat = new THREE.MeshStandardMaterial({ color: 0x1a1f29, metalness: 0.45, roughness: 0.4 });
+        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b121c, metalness: 0.86, roughness: 0.12 });
+        const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const fogAmberMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
         const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        // Clean sculpted lower body & front lip
-        const lowerBody = new THREE.Mesh(
-          new THREE.BoxGeometry(2.02, 0.44, 4.58),
-          bodyMat
-        );
-        lowerBody.position.set(0, 0.56, 0);
-        g.add(lowerBody);
+        // Lower body & front/rear skid bumper
+        const lowerChassis = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.56, 4.92), bodyMat);
+        lowerChassis.position.set(0, 0.72, 0.02);
+        g.add(lowerChassis);
 
-        const frontLip = new THREE.Mesh(
-          new THREE.BoxGeometry(1.94, 0.07, 0.24),
-          trimDarkMat
-        );
-        frontLip.position.set(0, 0.35, -2.22);
-        g.add(frontLip);
+        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.28, 0.34), trimDarkMat);
+        frontBumper.position.set(0, 0.50, -2.38);
+        const frontSkid = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.08, 0.26), chromeMat);
+        frontSkid.position.set(0, 0.38, -2.44);
 
-        // Smooth sloping hood & subtle hood vents
-        const hood = new THREE.Mesh(
-          new THREE.BoxGeometry(1.88, 0.18, 1.66),
-          bodyMat
-        );
-        hood.position.set(0, 0.79, -1.32);
-        hood.rotation.x = 0.05;
+        const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.28, 0.30), trimDarkMat);
+        rearBumper.position.set(0, 0.52, 2.42);
+        g.add(frontBumper, frontSkid, rearBumper);
+
+        // Tall Fortuner hood with center power bulge & creases
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 1.62), bodyMat);
+        hood.position.set(0, 1.04, -1.52);
+        hood.rotation.x = 0.04;
         g.add(hood);
 
-        [-0.44, 0.44].forEach((hx) => {
-          const vent = new THREE.Mesh(
-            new THREE.BoxGeometry(0.22, 0.025, 0.34),
-            trimDarkMat
-          );
-          vent.position.set(hx, 0.89, -1.32);
-          g.add(vent);
+        const hoodBulge = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 1.38), bodyMat);
+        hoodBulge.position.set(0, 1.16, -1.48);
+        hoodBulge.rotation.x = 0.03;
+        g.add(hoodBulge);
+
+        // Signature Fortuner front grille with thick chrome/silver surround & horizontal bars
+        const grilleOuter = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.44, 0.14), chromeMat);
+        grilleOuter.position.set(0, 0.84, -2.46);
+        const grilleInner = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.34, 0.16), grilleMeshMat);
+        grilleInner.position.set(0, 0.84, -2.47);
+        g.add(grilleOuter, grilleInner);
+
+        [-0.08, 0.08].forEach((gy) => {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.035, 0.17), chromeMat);
+          bar.position.set(0, 0.84 + gy, -2.475);
+          g.add(bar);
         });
 
-        // Clean coupe cabin, tinted glass & roof
-        const cabin = new THREE.Mesh(
-          new THREE.BoxGeometry(1.66, 0.40, 1.84),
-          bodyMat
-        );
-        cabin.position.set(0, 1.02, 0.08);
-        g.add(cabin);
+        // Sharp LED headlights, fog lamps & rear LED tail lamps
+        [-0.84, 0.84].forEach((lx) => {
+          const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.18), ledWhiteMat);
+          headLight.position.set(lx, 0.94, -2.38);
+          headLight.rotation.y = lx < 0 ? 0.14 : -0.14;
 
-        const glass = new THREE.Mesh(
-          new THREE.BoxGeometry(1.70, 0.32, 1.52),
-          glassMat
-        );
-        glass.position.set(0, 1.04, 0.06);
-        g.add(glass);
+          const fogLamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.12), fogAmberMat);
+          fogLamp.position.set(lx * 1.04, 0.52, -2.52);
 
-        const roof = new THREE.Mesh(
-          new THREE.BoxGeometry(1.56, 0.10, 1.38),
-          bodyMat
-        );
-        roof.position.set(0, 1.24, 0.08);
-        g.add(roof);
+          const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.10), tailRedMat);
+          tailLight.position.set(lx, 0.96, 2.46);
 
-        // Clean rear deck
-        const rearDeck = new THREE.Mesh(
-          new THREE.BoxGeometry(1.94, 0.24, 1.44),
-          bodyMat
-        );
-        rearDeck.position.set(0, 0.78, 1.48);
-        rearDeck.rotation.x = -0.05;
-        g.add(rearDeck);
-
-        // Side mirrors, door handles & clean side line
-        [-0.86, 0.86].forEach((sx) => {
-          const mirror = new THREE.Mesh(
-            new THREE.BoxGeometry(0.16, 0.09, 0.20),
-            bodyMat
-          );
-          mirror.position.set(sx * 1.04, 0.92, -0.78);
-          mirror.rotation.x = -0.18;
-          g.add(mirror);
-
-          const handle = new THREE.Mesh(
-            new THREE.BoxGeometry(0.03, 0.035, 0.22),
-            chromeMat
-          );
-          handle.position.set(sx * 1.015, 0.72, 0.18);
-          g.add(handle);
-
-          const sideLine = new THREE.Mesh(
-            new THREE.BoxGeometry(0.025, 0.025, 2.20),
-            chromeMat
-          );
-          sideLine.position.set(sx * 1.015, 0.60, 0.04);
-          g.add(sideLine);
+          g.add(headLight, fogLamp, tailLight);
         });
 
-        // Front grille (chrome surround + dark mesh) + LED headlights + tail lights
-        const grilleBorder = new THREE.Mesh(
-          new THREE.BoxGeometry(1.02, 0.36, 0.09),
-          chromeMat
-        );
-        grilleBorder.position.set(0, 0.56, -2.30);
-        g.add(grilleBorder);
+        // Tall SUV cabin, glass, roof & roof rails
+        const cabinBody = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.56, 2.38), bodyMat);
+        cabinBody.position.set(0, 1.28, 0.24);
+        g.add(cabinBody);
 
-        const grilleMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.90, 0.26, 0.11),
-          grilleMeshMat
-        );
-        grilleMesh.position.set(0, 0.56, -2.31);
-        g.add(grilleMesh);
+        const cabinGlass = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.44, 2.04), glassMat);
+        cabinGlass.position.set(0, 1.30, 0.22);
+        g.add(cabinGlass);
 
-        [-0.70, 0.70].forEach((lx) => {
-          const headLight = new THREE.Mesh(
-            new THREE.BoxGeometry(0.36, 0.08, 0.12),
-            ledWhiteMat
-          );
-          headLight.position.set(lx, 0.72, -2.26);
-          headLight.rotation.z = lx < 0 ? -0.10 : 0.10;
+        const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.10, 2.16), bodyMat);
+        roofPanel.position.set(0, 1.58, 0.24);
+        g.add(roofPanel);
 
-          const tailLight = new THREE.Mesh(
-            new THREE.BoxGeometry(0.44, 0.09, 0.08),
-            tailRedMat
-          );
-          tailLight.position.set(lx, 0.78, 2.30);
+        // Rear roof spoiler
+        const rearSpoiler = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.09, 0.34), bodyMat);
+        rearSpoiler.position.set(0, 1.56, 1.36);
+        rearSpoiler.rotation.x = 0.16;
+        g.add(rearSpoiler);
 
-          g.add(headLight, tailLight);
+        // Roof rails, side foot-steps & fender arches
+        [-0.78, 0.78].forEach((rx) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.92), trimDarkMat);
+          rail.position.set(rx, 1.66, 0.24);
+          g.add(rail);
+        });
+
+        [-1.12, 1.12].forEach((sx) => {
+          const sideStep = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 1.72), trimDarkMat);
+          sideStep.position.set(sx, 0.42, 0.06);
+          g.add(sideStep);
+
+          const sideMirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.24), bodyMat);
+          sideMirror.position.set(sx * 1.04, 1.16, -0.82);
+          g.add(sideMirror);
         });
 
         // Nitro exhaust flames
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.38, 2.50); flameL.visible = false;
-        const flameR = flameL.clone(); flameR.position.x = 0.46;
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.88, 8), flameMat);
+        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.56, 0.46, 2.66); flameL.visible = false;
+        const flameR = flameL.clone(); flameR.position.x = 0.56;
         g.add(flameL, flameR);
         g.userData.flames = [flameL, flameR];
 
-        // Wheels & 5-spoke silver alloy rims
+        // Large SUV wheels with 6-spoke silver alloy rims
         const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
         const alloyMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
-        const wGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 20); wGeo.rotateZ(Math.PI / 2);
-        const hubGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.34, 12); hubGeo.rotateZ(Math.PI / 2);
-        const spokeGeo = new THREE.BoxGeometry(0.36, 0.58, 0.11);
+        const wGeo = new THREE.CylinderGeometry(0.47, 0.47, 0.36, 20); wGeo.rotateZ(Math.PI / 2);
+        const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.38, 12); hubGeo.rotateZ(Math.PI / 2);
+        const spokeGeo = new THREE.BoxGeometry(0.40, 0.66, 0.11);
 
         const frontWheels = [];
         const allWheels = [];
-        [[-1.02, 0.42, -1.42, true], [1.02, 0.42, -1.42, true], [-1.02, 0.42, 1.42, false], [1.02, 0.42, 1.42, false]].forEach(([wx, wy, wz, isFront]) => {
+        [[-1.08, 0.47, -1.52, true], [1.08, 0.47, -1.52, true], [-1.08, 0.47, 1.52, false], [1.08, 0.47, 1.52, false]].forEach(([wx, wy, wz, isFront]) => {
           const pivot = new THREE.Group();
           pivot.position.set(wx, wy, wz);
           const wheel = new THREE.Group();
           const tire = new THREE.Mesh(wGeo, tireMat);
           const hub = new THREE.Mesh(hubGeo, alloyMat);
           wheel.add(tire, hub);
-          for (let sp = 0; sp < 5; sp++) {
+          for (let sp = 0; sp < 6; sp++) {
             const spoke = new THREE.Mesh(spokeGeo, alloyMat);
-            spoke.rotation.x = (sp * Math.PI) / 5;
+            spoke.rotation.x = (sp * Math.PI) / 6;
             wheel.add(spoke);
           }
           pivot.add(wheel);
@@ -727,8 +631,8 @@ l<!DOCTYPE html>
       }
 
       function buildCarMesh(spec) {
-        if (spec.jaguar) {
-          return buildJaguarFTypeMesh(spec);
+        if (spec.fortuner) {
+          return buildToyotaFortunerMesh(spec);
         }
 
         const g = new THREE.Group();
@@ -814,7 +718,7 @@ l<!DOCTYPE html>
       let lobbyCarMesh = null;
       function refreshLobbyCar() {
         if (lobbyCarMesh) showroomGroup.remove(lobbyCarMesh);
-        lobbyCarMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
+        lobbyCarMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
         showroomGroup.add(lobbyCarMesh);
       }
 
@@ -1508,7 +1412,7 @@ l<!DOCTYPE html>
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Clean Jaguar F-Type)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Toyota Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1916,7 +1820,7 @@ l<!DOCTYPE html>
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
         for (let i = 0; i < 6; i++) {
-          const spec = getEffectiveCarSpec((i * 2 + 1) % CARS.length);
+          const spec = CARS[(i * 2 + 1) % CARS.length];
           const m = buildCarMesh(spec);
           const startZ = Z_GATE - 200 - i * 1300;
           m.position.set(i % 2 === 0 ? 7 : -7, 0.3, startZ);
@@ -2050,39 +1954,12 @@ l<!DOCTYPE html>
         }
       }
 
-      function syncActivePlayerCarColor() {
-        if (gameState === "playing" && playerMesh && CARS[selectedCarId]?.jaguar) {
-          const pos = playerMesh.position.clone();
-          const rotY = playerMesh.rotation.y;
-          cityGroup.remove(playerMesh);
-          playerMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
-          playerMesh.position.copy(pos);
-          playerMesh.rotation.y = rotY;
-          cityGroup.add(playerMesh);
-        }
-      }
-
-      window.selectJaguarColor = function(colorId) {
-        jaguarColorId = colorId;
-        selectedCarId = 14;
-        if (!ownedCars.includes(14)) {
-          ownedCars.push(14);
-        }
-        saveState();
-        refreshLobbyCar();
-        syncActivePlayerCarColor();
-        renderShop();
-        const jc = getJaguarColorSpec();
-        showToast(`Jaguar F-Type Color: ${jc.name}`);
-      };
-
       function renderShop() {
         const grid = document.getElementById("shopGrid");
         grid.innerHTML = "";
         CARS.forEach(c => {
           const owned = ownedCars.includes(c.id);
           const sel = selectedCarId === c.id;
-          const spec = getEffectiveCarSpec(c.id);
           const div = document.createElement("div");
           div.className = "car-card" + (c.rare ? " rare" : "");
           div.innerHTML = `
@@ -2091,36 +1968,6 @@ l<!DOCTYPE html>
             <span style="font-size:13px;color:#facc15;font-weight:800;">${c.price === 0 ? "FREE" : "🪙 " + c.price}</span>
           `;
 
-          if (c.jaguar) {
-            const jcSpec = getJaguarColorSpec();
-            const customWrap = document.createElement("div");
-            customWrap.className = "jag-custom-box";
-            customWrap.innerHTML = `<div class="jag-custom-title">🎨 JAGUAR COLOR CUSTOMIZE</div>`;
-
-            const swatchRow = document.createElement("div");
-            swatchRow.className = "jag-swatches";
-            JAGUAR_COLORS.forEach(col => {
-              const sw = document.createElement("button");
-              sw.type = "button";
-              sw.className = "jag-swatch" + (col.id === jaguarColorId ? " active" : "");
-              sw.style.background = col.css;
-              sw.title = col.name;
-              sw.onclick = (ev) => {
-                ev.stopPropagation();
-                window.selectJaguarColor(col.id);
-              };
-              swatchRow.appendChild(sw);
-            });
-
-            const lbl = document.createElement("div");
-            lbl.className = "jag-color-label";
-            lbl.textContent = `Color: ${jcSpec.name}`;
-
-            customWrap.appendChild(swatchRow);
-            customWrap.appendChild(lbl);
-            div.appendChild(customWrap);
-          }
-
           const btn = document.createElement("button");
           if (sel) { btn.textContent = "SELECTED"; btn.className = "selected"; }
           else if (owned) { btn.textContent = "SELECT"; btn.className = "owned"; }
@@ -2128,13 +1975,13 @@ l<!DOCTYPE html>
           btn.onclick = () => {
             if (owned) {
               selectedCarId = c.id;
-              saveState(); refreshLobbyCar(); syncActivePlayerCarColor(); renderShop();
+              saveState(); refreshLobbyCar(); renderShop();
             } else if (coins >= c.price) {
               coins -= c.price;
               ownedCars.push(c.id);
               selectedCarId = c.id;
-              saveState(); refreshLobbyCar(); syncActivePlayerCarColor(); renderShop();
-              showToast(`${c.name} (${spec.colorName || "Official Black"}) Unlocked!`);
+              saveState(); refreshLobbyCar(); renderShop();
+              showToast(`${c.name} Unlocked!`);
             } else {
               showToast(`Need ${c.price - coins} more coins!`);
             }
@@ -2253,7 +2100,7 @@ l<!DOCTYPE html>
         cityGroup.visible = true;
 
         if (playerMesh) cityGroup.remove(playerMesh);
-        playerMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
+        playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
@@ -2335,7 +2182,7 @@ l<!DOCTYPE html>
           camera.position.set(0, 2.7, 7.2);
           camera.lookAt(0, 0.85, 0);
         } else if (gameState === "playing" && playerMesh) {
-          const spec = getEffectiveCarSpec(selectedCarId);
+          const spec = CARS[selectedCarId] || CARS[0];
           const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
           if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
           else nitroFuel = Math.min(100, nitroFuel + 12 * dt);
