@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Toyota Fortuner Legender 7 Body & 7 Badge Colors</title>
+  <title>Kota Turbo 3D - Toyota Fortuner 7 Body & 7 Name Colors</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -240,16 +240,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • FORTUNER 7 RARE COLORS & 7 BADGE COLORS</p>
+      <p>GOBARIYA UNDERPASS • FORTUNER 7 BODY & 7 NAME COLORS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v102.0 (Fortuner Legender 3D • 7 Rare Body Colors + 7 Rare FORTUNER Badge Colors)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v103.0 (Toyota Fortuner Avant-Garde Squad Replaced + 7 Body Colors & 7 FORTUNER Name Colors)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner Legender 3D • Solid Underpass • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner • Solid Underpass • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -305,8 +305,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Toyota Fortuner Legender — 7 Rare Body & 7 Rare Badge Colors</b>
-          <span style="color:#fde047;">Customize Toyota Fortuner with 7 rare body colors and 7 rare FORTUNER badge colors directly inside the Car Shop!</span>
+          <b>1. Toyota Fortuner — 7 Body Colors & 7 FORTUNER Name Colors</b>
+          <span style="color:#fde047;">Customize Fortuner body in 7 colors and the FORTUNER name/logo in 7 colors inside the Car Shop!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -375,26 +375,26 @@
 
       const BASE_RATE = 34;
 
-      // 7 Rare Fortuner Body Colors
+      // 7 Fortuner Body Colors (Default: Avant-Garde Bronze)
       const FORTUNER_BODY_COLORS = [
-        { id: "white", name: "Super White (Legender)", hex: 0xf8fafc, css: "#f8fafc" },
-        { id: "black", name: "Attitude Black", hex: 0x16181d, css: "#16181d" },
-        { id: "brown", name: "Phantom Brown", hex: 0x4b2c20, css: "#4b2c20" },
+        { id: "bronze", name: "Avant-Garde Bronze", hex: 0x946a43, css: "#946a43" },
+        { id: "black", name: "Attitude Black", hex: 0x161920, css: "#161920" },
+        { id: "white", name: "Super White", hex: 0xf8fafc, css: "#f8fafc" },
         { id: "silver", name: "Silver Metallic", hex: 0xc0c7d0, css: "#c0c7d0" },
-        { id: "bronze", name: "Avant-Garde Bronze", hex: 0x7c5838, css: "#7c5838" },
+        { id: "red", name: "Crimson Red", hex: 0xdc2626, css: "#dc2626" },
         { id: "blue", name: "Royal Blue", hex: 0x1d4ed8, css: "#1d4ed8" },
-        { id: "crimson", name: "Crimson Red", hex: 0xb91c1c, css: "#b91c1c" }
+        { id: "gold", name: "Champagne Gold", hex: 0xe6c15c, css: "#e6c15c" }
       ];
 
-      // 7 Rare FORTUNER Badge Colors
-      const FORTUNER_BADGE_COLORS = [
-        { id: "gold", name: "Champagne Gold", hex: 0xfacc15, css: "#facc15" },
-        { id: "silver", name: "Silver Chrome", hex: 0xd8dee9, css: "#d8dee9" },
+      // 7 FORTUNER Name / Badge Colors (Default: Champagne Gold)
+      const FORTUNER_NAME_COLORS = [
+        { id: "gold", name: "Champagne Gold", hex: 0xf6d879, css: "#f6d879" },
+        { id: "silver", name: "Silver Chrome", hex: 0xe2e8f0, css: "#e2e8f0" },
+        { id: "white", name: "Bright White", hex: 0xffffff, css: "#ffffff" },
         { id: "red", name: "Sport Red", hex: 0xef4444, css: "#ef4444" },
-        { id: "skyblue", name: "Electric Sky Blue", hex: 0x38bdf8, css: "#38bdf8" },
+        { id: "skyblue", name: "Sky Blue", hex: 0x38bdf8, css: "#38bdf8" },
         { id: "emerald", name: "Emerald Green", hex: 0x22c55e, css: "#22c55e" },
-        { id: "white", name: "Pearl White", hex: 0xffffff, css: "#ffffff" },
-        { id: "black", name: "Gloss Black", hex: 0x090d16, css: "#090d16" }
+        { id: "orange", name: "Sunset Orange", hex: 0xf97316, css: "#f97316" }
       ];
 
       const CARS = [
@@ -403,7 +403,7 @@
         { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 72, accel: 30 },
         { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 74, accel: 31 },
         { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 76, accel: 32 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0xf8fafc, top: 82, accel: 35, rare: true, fortuner: true },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x946a43, top: 82, accel: 35, rare: true, fortuner: true },
         { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 80, accel: 34 },
         { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 82, accel: 35 },
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
@@ -426,30 +426,30 @@
       let selectedCarId = Number(localStorage.getItem("kota_sel") || 0);
       if (!CARS[selectedCarId]) selectedCarId = 0;
       let ctrlMode = localStorage.getItem("kota_ctrl") || "joystick";
-      let fortBodyColorId = localStorage.getItem("kota_fort_body_color") || "white";
-      if (!FORTUNER_BODY_COLORS.some(c => c.id === fortBodyColorId)) fortBodyColorId = "white";
-      let fortBadgeColorId = localStorage.getItem("kota_fort_badge_color") || "gold";
-      if (!FORTUNER_BADGE_COLORS.some(c => c.id === fortBadgeColorId)) fortBadgeColorId = "gold";
+      let fortBodyColorId = localStorage.getItem("kota_fort_body_color") || "bronze";
+      if (!FORTUNER_BODY_COLORS.some(c => c.id === fortBodyColorId)) fortBodyColorId = "bronze";
+      let fortNameColorId = localStorage.getItem("kota_fort_name_color") || "gold";
+      if (!FORTUNER_NAME_COLORS.some(c => c.id === fortNameColorId)) fortNameColorId = "gold";
 
       function getFortBodyColorSpec() {
         return FORTUNER_BODY_COLORS.find(c => c.id === fortBodyColorId) || FORTUNER_BODY_COLORS[0];
       }
 
-      function getFortBadgeColorSpec() {
-        return FORTUNER_BADGE_COLORS.find(c => c.id === fortBadgeColorId) || FORTUNER_BADGE_COLORS[0];
+      function getFortNameColorSpec() {
+        return FORTUNER_NAME_COLORS.find(c => c.id === fortNameColorId) || FORTUNER_NAME_COLORS[0];
       }
 
       function getEffectiveCarSpec(carId) {
         const base = CARS[carId] || CARS[0];
         if (base.fortuner) {
           const bc = getFortBodyColorSpec();
-          const badge = getFortBadgeColorSpec();
+          const nc = getFortNameColorSpec();
           return Object.assign({}, base, {
             color: bc.hex,
             colorName: bc.name,
-            badgeHex: badge.hex,
-            badgeCss: badge.css,
-            badgeName: badge.name
+            nameHex: nc.hex,
+            nameCss: nc.css,
+            nameLabel: nc.name
           });
         }
         return base;
@@ -461,12 +461,12 @@
         localStorage.setItem("kota_sel", selectedCarId);
         localStorage.setItem("kota_ctrl", ctrlMode);
         localStorage.setItem("kota_fort_body_color", fortBodyColorId);
-        localStorage.setItem("kota_fort_badge_color", fortBadgeColorId);
+        localStorage.setItem("kota_fort_name_color", fortNameColorId);
         document.getElementById("coinTxt").textContent = coins;
         document.getElementById("hudCoins").textContent = coins;
         const c = getEffectiveCarSpec(selectedCarId);
         const extra = c.fortuner
-          ? ` • ${c.colorName} • Badge: ${c.badgeName}`
+          ? ` • ${c.colorName} • Name: ${c.nameLabel}`
           : (c.price === 0 ? " (FREE)" : "");
         document.getElementById("selCarName").textContent = c.name + extra;
       };
@@ -567,348 +567,235 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      function makeEmbossedFortunerBadge(badgeHex, badgeCss) {
-        const grp = new THREE.Group();
+      function createFrontTextTexture(text, fontSize, color) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 96;
+        const ctx = canvas.getContext("2d");
 
-        const c = document.createElement("canvas");
-        c.width = 640;
-        c.height = 112;
-        const ctx = c.getContext("2d");
-        ctx.clearRect(0, 0, 640, 112);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
 
-        ctx.fillStyle = "#0b0f17";
-        ctx.beginPath();
-        ctx.roundRect(10, 14, 620, 84, 14);
-        ctx.fill();
-
-        ctx.strokeStyle = badgeCss;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(10, 14, 620, 84, 14);
-        ctx.stroke();
-
-        ctx.fillStyle = badgeCss;
-        ctx.font = "900 44px system-ui, -apple-system, sans-serif";
+        ctx.fillStyle = color;
+        ctx.font = `800 ${fontSize}px "Segoe UI", Arial, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("FORTUNER", 320, 58);
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
 
-        const tex = new THREE.CanvasTexture(c);
-        const plate = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.36, 0.24),
-          new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
-        );
-        plate.rotation.x = -Math.PI / 2;
-        grp.add(plate);
-
-        const raisedBarMat = new THREE.MeshStandardMaterial({
-          color: badgeHex,
-          metalness: 0.85,
-          roughness: 0.18
-        });
-        const topHighlightBar = new THREE.Mesh(
-          new THREE.BoxGeometry(1.24, 0.035, 0.03),
-          raisedBarMat
-        );
-        topHighlightBar.position.set(0, 0.02, -0.09);
-
-        const botHighlightBar = new THREE.Mesh(
-          new THREE.BoxGeometry(1.24, 0.035, 0.03),
-          raisedBarMat
-        );
-        botHighlightBar.position.set(0, 0.02, 0.09);
-
-        grp.add(topHighlightBar, botHighlightBar);
-        return grp;
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        return texture;
       }
 
-      function makeFrontPlateMesh() {
-        const c = document.createElement("canvas");
-        c.width = 320;
-        c.height = 76;
-        const ctx = c.getContext("2d");
+      function createPlateTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 96;
+        const ctx = canvas.getContext("2d");
+
         ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(0, 0, 320, 76);
-        ctx.strokeStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "#1e293b";
         ctx.lineWidth = 6;
-        ctx.strokeRect(3, 3, 314, 70);
+        ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
         ctx.fillStyle = "#0f172a";
-        ctx.font = "900 32px monospace";
+        ctx.font = 'bold 34px "Segoe UI", Arial, sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("KA 42 P 6800", 160, 40);
-        const tex = new THREE.CanvasTexture(c);
-        return new THREE.Mesh(
-          new THREE.BoxGeometry(0.68, 0.16, 0.04),
-          new THREE.MeshBasicMaterial({ map: tex })
-        );
+        ctx.fillText("FORTUNER", canvas.width / 2, canvas.height / 2 + 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        return texture;
       }
 
-      // Toyota Fortuner Legender 3D with 7 rare body colors + 7 rare FORTUNER badge colors
+      // Toyota Fortuner 3D model matching the provided Avant-Garde Bronze build,
+      // scaled to match the Kota Turbo 3D coordinate system (-Z = forward, +Z = rear)
       function buildToyotaFortunerMesh(spec) {
-        const g = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.65, roughness: 0.22 });
-        const legenderBlackTopMat = new THREE.MeshStandardMaterial({ color: 0x0d1016, metalness: 0.55, roughness: 0.24 });
-        const blackGlassMat = new THREE.MeshStandardMaterial({ color: 0x06080c, metalness: 0.92, roughness: 0.08 });
-        const innerMirrorBlackMat = new THREE.MeshStandardMaterial({ color: 0x050608, metalness: 0.95, roughness: 0.06 });
-        const claddingBlackMat = new THREE.MeshStandardMaterial({ color: 0x12151c, metalness: 0.25, roughness: 0.65 });
-        const grilleMeshMat = new THREE.MeshStandardMaterial({ color: 0x151922, metalness: 0.45, roughness: 0.42 });
-        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.92, roughness: 0.15 });
-        const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const ledDrlMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
-        const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
+        const carGroup = new THREE.Group();
 
-        // 1. Lower sculpted SUV body in selected rare body color
-        const lowerProfile = new THREE.Shape();
-        lowerProfile.moveTo(-2.34, 0.44);
-        lowerProfile.quadraticCurveTo(-2.44, 0.72, -2.32, 1.02);
-        lowerProfile.lineTo(-0.96, 1.06);
-        lowerProfile.lineTo(1.62, 1.06);
-        lowerProfile.lineTo(2.36, 0.96);
-        lowerProfile.quadraticCurveTo(2.44, 0.68, 2.34, 0.44);
-        lowerProfile.closePath();
-
-        const lowerExtrude = new THREE.ExtrudeGeometry(lowerProfile, {
-          depth: 1.84,
-          bevelEnabled: true,
-          bevelSegments: 6,
-          steps: 2,
-          bevelSize: 0.11,
-          bevelThickness: 0.11,
-          curveSegments: 24
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: spec.color,
+          metalness: 0.48,
+          roughness: 0.28
         });
-        lowerExtrude.rotateY(-Math.PI / 2);
-        lowerExtrude.translate(0.92, 0, 0);
-        const lowerBodyMesh = new THREE.Mesh(lowerExtrude, bodyMat);
-        lowerBodyMesh.position.set(0, 0.06, 0);
-        g.add(lowerBodyMesh);
-
-        // 2. Dual-Tone Legender Black Upper Cabin & Roof
-        const upperProfile = new THREE.Shape();
-        upperProfile.moveTo(-0.94, 1.06);
-        upperProfile.quadraticCurveTo(-0.54, 1.42, -0.14, 1.56);
-        upperProfile.lineTo(1.22, 1.54);
-        upperProfile.quadraticCurveTo(1.52, 1.28, 1.62, 1.04);
-        upperProfile.closePath();
-
-        const upperExtrude = new THREE.ExtrudeGeometry(upperProfile, {
-          depth: 1.76,
-          bevelEnabled: true,
-          bevelSegments: 5,
-          steps: 1,
-          bevelSize: 0.08,
-          bevelThickness: 0.08,
-          curveSegments: 20
+        const darkGlassMat = new THREE.MeshStandardMaterial({
+          color: 0x090c10,
+          metalness: 0.25,
+          roughness: 0.12
         });
-        upperExtrude.rotateY(-Math.PI / 2);
-        upperExtrude.translate(0.88, 0, 0);
-        const dualToneTopMesh = new THREE.Mesh(upperExtrude, legenderBlackTopMat);
-        dualToneTopMesh.position.set(0, 0.06, 0);
-        g.add(dualToneTopMesh);
-
-        // 3. Front windshield & rear window in deep BLACK
-        const frontWindshield = new THREE.Mesh(
-          new THREE.BoxGeometry(1.74, 0.46, 0.08),
-          blackGlassMat
-        );
-        frontWindshield.position.set(0, 1.32, -0.78);
-        frontWindshield.rotation.x = -0.54;
-        g.add(frontWindshield);
-
-        const rearWindow = new THREE.Mesh(
-          new THREE.BoxGeometry(1.72, 0.44, 0.08),
-          blackGlassMat
-        );
-        rearWindow.position.set(0, 1.30, 1.48);
-        rearWindow.rotation.x = 0.46;
-        g.add(rearWindow);
-
-        [-0.95, 0.95].forEach((wx) => {
-          const sideWindow = new THREE.Mesh(
-            new THREE.BoxGeometry(0.06, 0.38, 1.90),
-            blackGlassMat
-          );
-          sideWindow.position.set(wx, 1.34, 0.32);
-          g.add(sideWindow);
-
-          const beltChrome = new THREE.Mesh(
-            new THREE.BoxGeometry(0.04, 0.03, 2.02),
-            chromeMat
-          );
-          beltChrome.position.set(wx * 1.01, 1.13, 0.30);
-          g.add(beltChrome);
+        const trimBlackMat = new THREE.MeshStandardMaterial({
+          color: 0x161920,
+          roughness: 0.65
+        });
+        const badgeMat = new THREE.MeshStandardMaterial({
+          color: spec.nameHex || 0xf6d879,
+          metalness: 0.85,
+          roughness: 0.22
+        });
+        const headlightMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xe0f2fe,
+          emissiveIntensity: 1.35
+        });
+        const taillightMat = new THREE.MeshStandardMaterial({
+          color: 0xdc2626,
+          emissive: 0x991b1b,
+          emissiveIntensity: 0.85
         });
 
-        // 4. Raised & highlighted FORTUNER badge on the front bonnet (directly above headlights)
-        const bonnetBadge = makeEmbossedFortunerBadge(
-          spec.badgeHex || 0xfacc15,
-          spec.badgeCss || "#facc15"
-        );
-        bonnetBadge.position.set(0, 1.24, -2.02);
-        g.add(bonnetBadge);
+        // Lower Main Body (forward is -Z in Kota Turbo 3D)
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 4.1), bodyMat);
+        chassis.position.set(0, 0.78, 0);
+        carGroup.add(chassis);
 
-        // 5. Fortuner Legender Split Front Grille
-        const upperGrille = new THREE.Mesh(
-          new THREE.BoxGeometry(1.22, 0.16, 0.10),
-          grilleMeshMat
-        );
-        upperGrille.position.set(0, 0.98, -2.44);
-        g.add(upperGrille);
+        // Clean Smooth Bonnet / Hood
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 1.44), bodyMat);
+        hood.position.set(0, 1.13, -1.33);
+        carGroup.add(hood);
 
-        const upperChromeTrim = new THREE.Mesh(
-          new THREE.BoxGeometry(1.30, 0.03, 0.11),
-          chromeMat
-        );
-        upperChromeTrim.position.set(0, 1.06, -2.44);
-        g.add(upperChromeTrim);
-
-        const toyotaEmblem = new THREE.Mesh(
-          new THREE.TorusGeometry(0.085, 0.022, 10, 24),
-          chromeMat
-        );
-        toyotaEmblem.scale.set(1.35, 0.95, 1.0);
-        toyotaEmblem.position.set(0, 0.98, -2.49);
-        g.add(toyotaEmblem);
-
-        const lowerGrille = new THREE.Mesh(
-          new THREE.BoxGeometry(1.38, 0.30, 0.10),
-          grilleMeshMat
-        );
-        lowerGrille.position.set(0, 0.64, -2.45);
-        g.add(lowerGrille);
-
-        const frontPlate = makeFrontPlateMesh();
-        frontPlate.position.set(0, 0.62, -2.51);
-        g.add(frontPlate);
-
-        const lowerSkidLip = new THREE.Mesh(
-          new THREE.BoxGeometry(1.56, 0.07, 0.24),
-          chromeMat
-        );
-        lowerSkidLip.position.set(0, 0.44, -2.42);
-        g.add(lowerSkidLip);
-
-        const rearBumper = new THREE.Mesh(
-          new THREE.BoxGeometry(2.08, 0.24, 0.26),
-          claddingBlackMat
-        );
-        rearBumper.position.set(0, 0.56, 2.38);
-        g.add(rearBumper);
-
-        // 6. Sharp Legender LED headlights, vertical fog lamp housings, black wheel arches & body-colored mirrors with black inner glass
-        [-0.84, 0.84].forEach((lx) => {
-          const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.24), legenderBlackTopMat);
-          hlHousing.position.set(lx, 0.98, -2.36);
-          hlHousing.rotation.y = lx < 0 ? 0.18 : -0.18;
-          g.add(hlHousing);
-
-          const hlDrl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.055, 0.06), ledWhiteMat);
-          hlDrl.position.set(lx * 1.01, 1.00, -2.47);
-          hlDrl.rotation.y = lx < 0 ? 0.18 : -0.18;
-          g.add(hlDrl);
-
-          const hlAccent = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.035, 0.06), ledDrlMat);
-          hlAccent.position.set(lx * 1.01, 0.95, -2.47);
-          hlAccent.rotation.y = lx < 0 ? 0.18 : -0.18;
-          g.add(hlAccent);
-
-          const fogBezel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.14), claddingBlackMat);
-          fogBezel.position.set(lx * 1.04, 0.68, -2.42);
-          fogBezel.rotation.y = lx < 0 ? 0.16 : -0.16;
-          g.add(fogBezel);
-
-          const fogRoundLed = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), ledWhiteMat);
-          fogRoundLed.position.set(lx * 1.05, 0.70, -2.49);
-          g.add(fogRoundLed);
-
-          const tailCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(lx - 0.18, 0.98, 2.42),
-            new THREE.Vector3(lx + 0.18, 0.98, 2.42)
-          ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 8, 0.055, 8, false), tailRedMat));
-
-          const mirrorShell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), bodyMat);
-          mirrorShell.scale.set(1.4, 0.9, 1.5);
-          mirrorShell.position.set(lx * 1.32, 1.18, -0.78);
-          g.add(mirrorShell);
-
-          const mirrorBlackAccent = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.24), claddingBlackMat);
-          mirrorBlackAccent.position.set(lx * 1.32, 1.13, -0.78);
-          g.add(mirrorBlackAccent);
-
-          const innerMirrorGlass = new THREE.Mesh(
-            new THREE.BoxGeometry(0.04, 0.14, 0.22),
-            innerMirrorBlackMat
-          );
-          innerMirrorGlass.position.set(lx * 1.32 + (lx < 0 ? 0.16 : -0.16), 1.18, -0.78);
-          g.add(innerMirrorGlass);
-
-          [-1.52, 1.52].forEach((az) => {
-            const arch = new THREE.Mesh(
-              new THREE.TorusGeometry(0.54, 0.055, 8, 20, Math.PI),
-              claddingBlackMat
-            );
-            arch.rotation.y = Math.PI / 2;
-            arch.position.set(lx * 1.24, 0.47, az);
-            g.add(arch);
-          });
-
-          const railCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(lx * 0.90, 1.64, -0.52),
-            new THREE.Vector3(lx * 0.90, 1.66, 0.28),
-            new THREE.Vector3(lx * 0.90, 1.62, 1.08)
-          ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve, 16, 0.036, 8, false), claddingBlackMat));
-
-          const stepCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(lx * 1.28, 0.44, -0.82),
-            new THREE.Vector3(lx * 1.28, 0.44, 0.86)
-          ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(stepCurve, 10, 0.055, 8, false), claddingBlackMat));
+        // Front Nose "FORTUNER" Lettering (Centered above headlights & grille, customizable in 7 colors)
+        const frontTextGeo = new THREE.PlaneGeometry(1.12, 0.18);
+        const frontTextMat = new THREE.MeshStandardMaterial({
+          map: createFrontTextTexture("F O R T U N E R", 46, spec.nameCss || "#f6d879"),
+          transparent: true,
+          metalness: 0.75,
+          roughness: 0.2
         });
+        const frontTextMesh = new THREE.Mesh(frontTextGeo, frontTextMat);
+        frontTextMesh.rotation.y = Math.PI;
+        frontTextMesh.position.set(0, 1.12, -2.056);
+        carGroup.add(frontTextMesh);
 
-        const spoilerCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-0.88, 1.58, 1.28),
-          new THREE.Vector3(0, 1.61, 1.34),
-          new THREE.Vector3(0.88, 1.58, 1.28)
-        ]);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(spoilerCurve, 16, 0.05, 8, false), legenderBlackTopMat));
+        // Sleek Tinted Cabin + Body-Colored Roof Cap
+        const cabinGeo = new THREE.CylinderGeometry(0.86, 1.05, 0.56, 4);
+        cabinGeo.rotateY(Math.PI / 4);
+        cabinGeo.scale(1.22, 1, 1.66);
+        const cabin = new THREE.Mesh(cabinGeo, darkGlassMat);
+        cabin.position.set(0, 1.38, 0.24);
+        carGroup.add(cabin);
 
+        const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.05, 1.98), bodyMat);
+        roofCap.position.set(0, 1.665, 0.24);
+        carGroup.add(roofCap);
+
+        // Front Grille & Customizable Logo Badge
+        const grille = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.34, 0.08), trimBlackMat);
+        grille.position.set(0, 0.84, -2.05);
+        carGroup.add(grille);
+
+        const frontLogoGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.09, 24);
+        frontLogoGeo.rotateX(Math.PI / 2);
+        const frontLogo = new THREE.Mesh(frontLogoGeo, badgeMat);
+        frontLogo.position.set(0, 0.86, -2.06);
+        carGroup.add(frontLogo);
+
+        // Main LED Headlights
+        const hlGeo = new THREE.BoxGeometry(0.36, 0.12, 0.08);
+        const hlLeft = new THREE.Mesh(hlGeo, headlightMat);
+        hlLeft.position.set(-0.74, 0.90, -2.05);
+        const hlRight = new THREE.Mesh(hlGeo, headlightMat);
+        hlRight.position.set(0.74, 0.90, -2.05);
+        carGroup.add(hlLeft, hlRight);
+
+        // Lower Fog Lamps
+        const fogGeo = new THREE.BoxGeometry(0.14, 0.14, 0.08);
+        const fogLeft = new THREE.Mesh(fogGeo, headlightMat);
+        fogLeft.position.set(-0.76, 0.62, -2.05);
+        const fogRight = new THREE.Mesh(fogGeo, headlightMat);
+        fogRight.position.set(0.76, 0.62, -2.05);
+        carGroup.add(fogLeft, fogRight);
+
+        // Front Bumper & License Plate
+        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.18), trimBlackMat);
+        frontBumper.position.set(0, 0.50, -2.04);
+        carGroup.add(frontBumper);
+
+        const plate = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.20, 0.04),
+          new THREE.MeshStandardMaterial({ map: createPlateTexture(), roughness: 0.35 })
+        );
+        plate.position.set(0, 0.58, -2.13);
+        carGroup.add(plate);
+
+        // Side Skirt Step
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 2.1), trimBlackMat);
+        skirt.position.set(0, 0.45, 0);
+        carGroup.add(skirt);
+
+        // Rear Bumper & Taillights
+        const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 0.18), trimBlackMat);
+        rearBumper.position.set(0, 0.52, 2.04);
+        carGroup.add(rearBumper);
+
+        const tlGeo = new THREE.BoxGeometry(0.42, 0.14, 0.08);
+        const tlLeft = new THREE.Mesh(tlGeo, taillightMat);
+        tlLeft.position.set(-0.7, 0.92, 2.05);
+        const tlRight = new THREE.Mesh(tlGeo, taillightMat);
+        tlRight.position.set(0.7, 0.92, 2.05);
+        carGroup.add(tlLeft, tlRight);
+
+        // Rounded Side Mirrors
+        const mirrorGeo = new THREE.SphereGeometry(0.13, 16, 12);
+        mirrorGeo.scale(1.15, 0.72, 0.9);
+        const mirrorLeft = new THREE.Mesh(mirrorGeo, bodyMat);
+        mirrorLeft.position.set(-1.05, 1.12, -0.65);
+        const mirrorRight = new THREE.Mesh(mirrorGeo, bodyMat);
+        mirrorRight.position.set(1.05, 1.12, -0.65);
+        carGroup.add(mirrorLeft, mirrorRight);
+
+        // Nitro exhaust flames
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.88, 8), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.56, 0.46, 2.62); flameL.visible = false;
-        const flameR = flameL.clone(); flameR.position.x = 0.56;
-        g.add(flameL, flameR);
-        g.userData.flames = [flameL, flameR];
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
+        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.48, 0.46, 2.28); flameL.visible = false;
+        const flameR = flameL.clone(); flameR.position.x = 0.48;
+        carGroup.add(flameL, flameR);
+        carGroup.userData.flames = [flameL, flameR];
 
-        const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-        const alloyMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.85, roughness: 0.22 });
-        const wGeo = new THREE.CylinderGeometry(0.47, 0.47, 0.36, 22); wGeo.rotateZ(Math.PI / 2);
-        const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.38, 14); hubGeo.rotateZ(Math.PI / 2);
-        const spokeGeo = new THREE.BoxGeometry(0.40, 0.66, 0.11);
+        // Wheels & Wheel Arches
+        const tireMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.85 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.3 });
+        const tireGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.32, 28);
+        tireGeo.rotateZ(Math.PI / 2);
+        const rimGeo = new THREE.CylinderGeometry(0.29, 0.29, 0.34, 14);
+        rimGeo.rotateZ(Math.PI / 2);
+        const hubGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.36, 12);
+        hubGeo.rotateZ(Math.PI / 2);
+        const archGeo = new THREE.TorusGeometry(0.51, 0.07, 10, 24, Math.PI);
+        archGeo.rotateY(Math.PI / 2);
 
         const frontWheels = [];
         const allWheels = [];
-        [[-1.08, 0.47, -1.52, true], [1.08, 0.47, -1.52, true], [-1.08, 0.47, 1.52, false], [1.08, 0.47, 1.52, false]].forEach(([wx, wy, wz, isFront]) => {
+        [
+          [-0.92, 0.46, -1.32, true],
+          [0.92, 0.46, -1.32, true],
+          [-0.92, 0.46, 1.32, false],
+          [0.92, 0.46, 1.32, false]
+        ].forEach(([wx, wy, wz, isFront]) => {
           const pivot = new THREE.Group();
           pivot.position.set(wx, wy, wz);
           const wheel = new THREE.Group();
-          const tire = new THREE.Mesh(wGeo, tireMat);
-          const hub = new THREE.Mesh(hubGeo, alloyMat);
-          wheel.add(tire, hub);
-          for (let sp = 0; sp < 6; sp++) {
-            const spoke = new THREE.Mesh(spokeGeo, alloyMat);
-            spoke.rotation.x = (sp * Math.PI) / 6;
-            wheel.add(spoke);
-          }
+          const tire = new THREE.Mesh(tireGeo, tireMat);
+          const rim = new THREE.Mesh(rimGeo, rimMat);
+          const hub = new THREE.Mesh(hubGeo, trimBlackMat);
+          wheel.add(tire, rim, hub);
           pivot.add(wheel);
-          g.add(pivot);
+          carGroup.add(pivot);
           allWheels.push(wheel);
           if (isFront) frontWheels.push(pivot);
+
+          const arch = new THREE.Mesh(archGeo, trimBlackMat);
+          arch.position.set(wx > 0 ? 0.94 : -0.94, wy, wz);
+          carGroup.add(arch);
         });
-        g.userData.frontWheels = frontWheels;
-        g.userData.allWheels = allWheels;
-        return g;
+
+        carGroup.userData.frontWheels = frontWheels;
+        carGroup.userData.allWheels = allWheels;
+        return carGroup;
       }
 
       function buildCarMesh(spec) {
@@ -1693,7 +1580,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Fortuner Legender)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -2261,8 +2148,8 @@
         showToast(`Fortuner Body Color: ${bc.name}`);
       };
 
-      window.selectFortunerBadgeColor = function(badgeId) {
-        fortBadgeColorId = badgeId;
+      window.selectFortunerNameColor = function(nameColorId) {
+        fortNameColorId = nameColorId;
         selectedCarId = 5;
         if (!ownedCars.includes(5)) {
           ownedCars.push(5);
@@ -2271,8 +2158,8 @@
         refreshLobbyCar();
         syncActivePlayerFortuner();
         renderShop();
-        const badge = getFortBadgeColorSpec();
-        showToast(`FORTUNER Badge Color: ${badge.name}`);
+        const nc = getFortNameColorSpec();
+        showToast(`FORTUNER Name Color: ${nc.name}`);
       };
 
       function renderShop() {
@@ -2292,11 +2179,11 @@
 
           if (c.fortuner) {
             const bcSpec = getFortBodyColorSpec();
-            const badgeSpec = getFortBadgeColorSpec();
+            const ncSpec = getFortNameColorSpec();
 
             const bodyWrap = document.createElement("div");
             bodyWrap.className = "fort-custom-box";
-            bodyWrap.innerHTML = `<div class="fort-custom-title">🎨 RARE BODY COLORS (7)</div>`;
+            bodyWrap.innerHTML = `<div class="fort-custom-title">🎨 FORTUNER BODY COLORS (7)</div>`;
 
             const bodyRow = document.createElement("div");
             bodyRow.className = "fort-swatches";
@@ -2321,32 +2208,32 @@
             bodyWrap.appendChild(bodyLbl);
             div.appendChild(bodyWrap);
 
-            const badgeWrap = document.createElement("div");
-            badgeWrap.className = "fort-custom-box";
-            badgeWrap.innerHTML = `<div class="fort-custom-title">🏷️ RARE FORTUNER BADGE (7)</div>`;
+            const nameWrap = document.createElement("div");
+            nameWrap.className = "fort-custom-box";
+            nameWrap.innerHTML = `<div class="fort-custom-title">🏷️ FORTUNER NAME COLORS (7)</div>`;
 
-            const badgeRow = document.createElement("div");
-            badgeRow.className = "fort-swatches";
-            FORTUNER_BADGE_COLORS.forEach(bcol => {
-              const bsw = document.createElement("button");
-              bsw.type = "button";
-              bsw.className = "fort-swatch" + (bcol.id === fortBadgeColorId ? " active" : "");
-              bsw.style.background = bcol.css;
-              bsw.title = bcol.name;
-              bsw.onclick = (ev) => {
+            const nameRow = document.createElement("div");
+            nameRow.className = "fort-swatches";
+            FORTUNER_NAME_COLORS.forEach(ncol => {
+              const nsw = document.createElement("button");
+              nsw.type = "button";
+              nsw.className = "fort-swatch" + (ncol.id === fortNameColorId ? " active" : "");
+              nsw.style.background = ncol.css;
+              nsw.title = ncol.name;
+              nsw.onclick = (ev) => {
                 ev.stopPropagation();
-                window.selectFortunerBadgeColor(bcol.id);
+                window.selectFortunerNameColor(ncol.id);
               };
-              badgeRow.appendChild(bsw);
+              nameRow.appendChild(nsw);
             });
 
-            const badgeLbl = document.createElement("div");
-            badgeLbl.className = "fort-color-label";
-            badgeLbl.textContent = `Badge: ${badgeSpec.name}`;
+            const nameLbl = document.createElement("div");
+            nameLbl.className = "fort-color-label";
+            nameLbl.textContent = `Name: ${ncSpec.name}`;
 
-            badgeWrap.appendChild(badgeRow);
-            badgeWrap.appendChild(badgeLbl);
-            div.appendChild(badgeWrap);
+            nameWrap.appendChild(nameRow);
+            nameWrap.appendChild(nameLbl);
+            div.appendChild(nameWrap);
           }
 
           const btn = document.createElement("button");
