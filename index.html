@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Sculpted Curved Jaguar F-Type (No Boxy Shapes)</title>
+  <title>Kota Turbo 3D - Top-View Gap-Free Jaguar F-Type</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -240,11 +240,11 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • SMOOTH CURVED JAGUAR F-TYPE</p>
+      <p>GOBARIYA UNDERPASS • TOP-VIEW GAP-FREE JAGUAR F-TYPE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v92.0 (Curved Coupe Jaguar F-Type Without Boxy Shapes on Front, Side & Back)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v93.0 (Solid Top-View Surface Fill Across Bonnet, Roof & Rear on Jaguar F-Type)</div>
   </div>
 
   <div id="matchLoad">
@@ -534,7 +534,7 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // Smooth curved Jaguar F-Type coupe built with curved contours (no boxy slab blocks)
+      // Smooth curved Jaguar F-Type coupe with solid top-view surface (no gaps from above, front, side, or rear)
       function buildJaguarFTypeMesh(spec) {
         const g = new THREE.Group();
 
@@ -566,7 +566,14 @@
         const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        // Smooth curved cross-sectional ribs along the car length (front -> hood -> cabin -> roof -> rear)
+        // Solid top-view deck & curved contour ribs so there are NO gaps when viewed from above
+        const topDeckSheet = new THREE.Mesh(
+          new THREE.BoxGeometry(1.88, 0.28, 4.44),
+          bodyMat
+        );
+        topDeckSheet.position.set(0, 0.68, 0.02);
+        g.add(topDeckSheet);
+
         const zStations = [
           { z: -2.24, yBot: 0.38, yTop: 0.72, halfW: 0.82 },
           { z: -1.78, yBot: 0.42, yTop: 0.84, halfW: 0.96 },
@@ -579,7 +586,6 @@
           { z:  2.22, yBot: 0.40, yTop: 0.74, halfW: 0.84 }
         ];
 
-        // Curved ribs across width at each Z station
         zStations.forEach((st) => {
           const archCurve = new THREE.CatmullRomCurve3([
             new THREE.Vector3(-st.halfW, st.yBot + 0.08, st.z),
@@ -591,13 +597,12 @@
             new THREE.Vector3(st.halfW, st.yBot + 0.08, st.z)
           ]);
           const ribMesh = new THREE.Mesh(
-            new THREE.TubeGeometry(archCurve, 24, 0.11, 10, false),
+            new THREE.TubeGeometry(archCurve, 24, 0.115, 10, false),
             bodyMat
           );
           g.add(ribMesh);
         });
 
-        // Smooth longitudinal curved runners connecting front -> roof -> rear
         [-0.86, -0.46, 0, 0.46, 0.86].forEach((xRatio) => {
           const pts = zStations.map((st) => {
             const x = xRatio * st.halfW;
@@ -606,7 +611,7 @@
           });
           const longCurve = new THREE.CatmullRomCurve3(pts);
           const runner = new THREE.Mesh(
-            new THREE.TubeGeometry(longCurve, 36, 0.105, 10, false),
+            new THREE.TubeGeometry(longCurve, 36, 0.11, 10, false),
             bodyMat
           );
           g.add(runner);
@@ -1489,7 +1494,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Curved Jaguar F-Type)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Gap-Free Top Jaguar)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
