@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Embossed FORTUNER Badge & Black Glass/Mirrors</title>
+  <title>Kota Turbo 3D - Toyota Fortuner Legender 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -240,16 +240,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • EMBOSSED FORTUNER BADGE & BLACK MIRRORS</p>
+      <p>GOBARIYA UNDERPASS • FORTUNER LEGENDER 3D</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v100.0 (Raised Highlighted FORTUNER Badge + Body-Colored Mirror Shell with Black Mirror Glass & Black Front/Side/Rear Glass)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v101.0 (Toyota Fortuner Legender Split-Grille, Black Roof/Pillars, Fog Pods, Cladding & Embossed FORTUNER Badge)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Solid Underpass • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner Legender 3D • Solid Underpass • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -305,8 +305,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Toyota Fortuner 7 Colors & FORTUNER Badge Customizer</b>
-          <span style="color:#fde047;">Choose from 7 Fortuner body colors and customize the raised FORTUNER badge color (Silver included) inside the Car Shop!</span>
+          <b>1. Toyota Fortuner Legender 7 Colors & FORTUNER Badge</b>
+          <span style="color:#fde047;">Dual-tone black roof, Legender split front grille, vertical fog pods, black wheel arches & 7 body colors + customizable FORTUNER badge!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -376,9 +376,9 @@
       const BASE_RATE = 34;
 
       const FORTUNER_BODY_COLORS = [
-        { id: "brown", name: "Phantom Brown", hex: 0x4b2c20, css: "#4b2c20" },
+        { id: "white", name: "Super White (Legender)", hex: 0xf8fafc, css: "#f8fafc" },
         { id: "black", name: "Attitude Black", hex: 0x16181d, css: "#16181d" },
-        { id: "white", name: "Super White", hex: 0xf8fafc, css: "#f8fafc" },
+        { id: "brown", name: "Phantom Brown", hex: 0x4b2c20, css: "#4b2c20" },
         { id: "silver", name: "Silver Metallic", hex: 0xc0c7d0, css: "#c0c7d0" },
         { id: "bronze", name: "Avant-Garde Bronze", hex: 0x7c5838, css: "#7c5838" },
         { id: "blue", name: "Royal Blue", hex: 0x1d4ed8, css: "#1d4ed8" },
@@ -564,7 +564,6 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // Builds an embossed 3D "FORTUNER" badge plate + raised 3D lettering
       function makeEmbossedFortunerBadge(badgeHex, badgeCss) {
         const grp = new THREE.Group();
 
@@ -599,7 +598,6 @@
         plate.rotation.x = -Math.PI / 2;
         grp.add(plate);
 
-        // Raised 3D highlight bar & bar-ends above the badge so the emblem stands out in 3D
         const raisedBarMat = new THREE.MeshStandardMaterial({
           color: badgeHex,
           metalness: 0.85,
@@ -621,181 +619,271 @@
         return grp;
       }
 
-      // Toyota Fortuner 3D:
-      // - Embossed & highlighted FORTUNER badge on bonnet
-      // - Side mirror housing in car color, inner mirror reflective/glass surface in BLACK
-      // - Front windshield, side windows & rear window/mirror in BLACK
+      function makeFrontPlateMesh() {
+        const c = document.createElement("canvas");
+        c.width = 320;
+        c.height = 76;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, 320, 76);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, 314, 70);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 32px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("KA 42 P 6800", 160, 40);
+        const tex = new THREE.CanvasTexture(c);
+        return new THREE.Mesh(
+          new THREE.BoxGeometry(0.68, 0.16, 0.04),
+          new THREE.MeshBasicMaterial({ map: tex })
+        );
+      }
+
+      // Authentic Toyota Fortuner Legender 3D modeled directly from the reference photo:
+      // - Dual-tone black roof & black pillars
+      // - Split Legender front grille (upper slim grille + Toyota emblem, lower wide trapezoidal black intake + silver skid lip)
+      // - Sharp split LED headlights + vertical black triangular fog lamp housings
+      // - Black wheel arch claddings + body-colored mirror shells with black inner mirror glass + raised FORTUNER bonnet badge
       function buildToyotaFortunerMesh(spec) {
         const g = new THREE.Group();
         const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.65, roughness: 0.22 });
-        const blackGlassMat = new THREE.MeshStandardMaterial({ color: 0x07090d, metalness: 0.9, roughness: 0.08 });
+        const legenderBlackTopMat = new THREE.MeshStandardMaterial({ color: 0x0d1016, metalness: 0.55, roughness: 0.24 });
+        const blackGlassMat = new THREE.MeshStandardMaterial({ color: 0x06080c, metalness: 0.92, roughness: 0.08 });
         const innerMirrorBlackMat = new THREE.MeshStandardMaterial({ color: 0x050608, metalness: 0.95, roughness: 0.06 });
-        const trimDarkMat = new THREE.MeshStandardMaterial({ color: 0x11151c, metalness: 0.35, roughness: 0.55 });
-        const grilleMeshMat = new THREE.MeshStandardMaterial({ color: 0x1a1f29, metalness: 0.45, roughness: 0.4 });
-        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+        const claddingBlackMat = new THREE.MeshStandardMaterial({ color: 0x12151c, metalness: 0.25, roughness: 0.65 });
+        const grilleMeshMat = new THREE.MeshStandardMaterial({ color: 0x151922, metalness: 0.45, roughness: 0.42 });
+        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.92, roughness: 0.15 });
         const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const ledCutMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const fogAmberMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+        const ledDrlMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
         const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        // Main SUV body extruded with smooth rounded bevels
-        const sideProfile = new THREE.Shape();
-        sideProfile.moveTo(-2.32, 0.42);
-        sideProfile.quadraticCurveTo(-2.40, 0.68, -2.30, 0.98);
-        sideProfile.quadraticCurveTo(-1.75, 1.08, -0.95, 1.02);
-        sideProfile.quadraticCurveTo(-0.55, 1.38, -0.15, 1.54);
-        sideProfile.lineTo(1.18, 1.52);
-        sideProfile.quadraticCurveTo(1.52, 1.24, 1.62, 0.88);
-        sideProfile.lineTo(2.36, 0.82);
-        sideProfile.quadraticCurveTo(2.44, 0.60, 2.34, 0.42);
-        sideProfile.closePath();
+        // 1. Lower sculpted SUV body (waistline down) in selected body color
+        const lowerProfile = new THREE.Shape();
+        lowerProfile.moveTo(-2.34, 0.44);
+        lowerProfile.quadraticCurveTo(-2.44, 0.72, -2.32, 1.02);
+        lowerProfile.lineTo(-0.96, 1.06);
+        lowerProfile.lineTo(1.62, 1.06);
+        lowerProfile.lineTo(2.36, 0.96);
+        lowerProfile.quadraticCurveTo(2.44, 0.68, 2.34, 0.44);
+        lowerProfile.closePath();
 
-        const bodyExtrude = new THREE.ExtrudeGeometry(sideProfile, {
-          depth: 1.82,
+        const lowerExtrude = new THREE.ExtrudeGeometry(lowerProfile, {
+          depth: 1.84,
           bevelEnabled: true,
           bevelSegments: 6,
           steps: 2,
-          bevelSize: 0.12,
-          bevelThickness: 0.12,
+          bevelSize: 0.11,
+          bevelThickness: 0.11,
           curveSegments: 24
         });
-        bodyExtrude.rotateY(-Math.PI / 2);
-        bodyExtrude.translate(0.91, 0, 0);
+        lowerExtrude.rotateY(-Math.PI / 2);
+        lowerExtrude.translate(0.92, 0, 0);
+        const lowerBodyMesh = new THREE.Mesh(lowerExtrude, bodyMat);
+        lowerBodyMesh.position.set(0, 0.06, 0);
+        g.add(lowerBodyMesh);
 
-        const sculptedBody = new THREE.Mesh(bodyExtrude, bodyMat);
-        sculptedBody.position.set(0, 0.08, 0);
-        g.add(sculptedBody);
+        // 2. Dual-Tone Legender Black Upper Cabin & Roof (matching the black roof/pillars in the photo)
+        const upperProfile = new THREE.Shape();
+        upperProfile.moveTo(-0.94, 1.06);
+        upperProfile.quadraticCurveTo(-0.54, 1.42, -0.14, 1.56);
+        upperProfile.lineTo(1.22, 1.54);
+        upperProfile.quadraticCurveTo(1.52, 1.28, 1.62, 1.04);
+        upperProfile.closePath();
 
-        // Front windshield, side windows & rear window/mirror all in BLACK
+        const upperExtrude = new THREE.ExtrudeGeometry(upperProfile, {
+          depth: 1.76,
+          bevelEnabled: true,
+          bevelSegments: 5,
+          steps: 1,
+          bevelSize: 0.08,
+          bevelThickness: 0.08,
+          curveSegments: 20
+        });
+        upperExtrude.rotateY(-Math.PI / 2);
+        upperExtrude.translate(0.88, 0, 0);
+        const dualToneTopMesh = new THREE.Mesh(upperExtrude, legenderBlackTopMat);
+        dualToneTopMesh.position.set(0, 0.06, 0);
+        g.add(dualToneTopMesh);
+
+        // 3. Front windshield, side windows & rear window/mirror in deep BLACK
         const frontWindshield = new THREE.Mesh(
-          new THREE.BoxGeometry(1.76, 0.46, 0.08),
+          new THREE.BoxGeometry(1.74, 0.46, 0.08),
           blackGlassMat
         );
-        frontWindshield.position.set(0, 1.28, -0.82);
-        frontWindshield.rotation.x = -0.52;
+        frontWindshield.position.set(0, 1.32, -0.78);
+        frontWindshield.rotation.x = -0.54;
         g.add(frontWindshield);
 
         const rearWindow = new THREE.Mesh(
-          new THREE.BoxGeometry(1.74, 0.44, 0.08),
+          new THREE.BoxGeometry(1.72, 0.44, 0.08),
           blackGlassMat
         );
-        rearWindow.position.set(0, 1.26, 1.48);
-        rearWindow.rotation.x = 0.45;
+        rearWindow.position.set(0, 1.30, 1.48);
+        rearWindow.rotation.x = 0.46;
         g.add(rearWindow);
 
-        [-0.96, 0.96].forEach((wx) => {
+        [-0.95, 0.95].forEach((wx) => {
           const sideWindow = new THREE.Mesh(
-            new THREE.BoxGeometry(0.06, 0.40, 1.92),
+            new THREE.BoxGeometry(0.06, 0.38, 1.90),
             blackGlassMat
           );
-          sideWindow.position.set(wx, 1.30, 0.28);
+          sideWindow.position.set(wx, 1.34, 0.32);
           g.add(sideWindow);
+
+          // Chrome window belt-line strip
+          const beltChrome = new THREE.Mesh(
+            new THREE.BoxGeometry(0.04, 0.03, 2.02),
+            chromeMat
+          );
+          beltChrome.position.set(wx * 1.01, 1.13, 0.30);
+          g.add(beltChrome);
         });
 
-        // Raised & highlighted FORTUNER badge on the bonnet
+        // 4. Raised & highlighted FORTUNER badge on the front bonnet
         const bonnetBadge = makeEmbossedFortunerBadge(
           spec.badgeHex || 0xd8dee9,
           spec.badgeCss || "#d8dee9"
         );
-        bonnetBadge.position.set(0, 1.21, -1.78);
+        bonnetBadge.position.set(0, 1.24, -1.78);
         g.add(bonnetBadge);
 
-        // Clean front grille with chrome surround & horizontal slats
-        const grilleArc = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-0.66, 0.66, -2.44),
-          new THREE.Vector3(-0.68, 0.98, -2.44),
-          new THREE.Vector3(0, 1.00, -2.45),
-          new THREE.Vector3(0.68, 0.98, -2.44),
-          new THREE.Vector3(0.66, 0.66, -2.44),
-          new THREE.Vector3(0, 0.64, -2.45),
-          new THREE.Vector3(-0.66, 0.66, -2.44)
-        ]);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(grilleArc, 22, 0.042, 10, false), chromeMat));
-
-        const grillePanel = new THREE.Mesh(
-          new THREE.BoxGeometry(1.26, 0.30, 0.08),
+        // 5. Fortuner Legender Split Front Grille:
+        // Upper slim black grille + Toyota chrome oval emblem
+        const upperGrille = new THREE.Mesh(
+          new THREE.BoxGeometry(1.22, 0.16, 0.10),
           grilleMeshMat
         );
-        grillePanel.position.set(0, 0.82, -2.42);
-        g.add(grillePanel);
+        upperGrille.position.set(0, 0.98, -2.44);
+        g.add(upperGrille);
 
-        [-0.06, 0.06].forEach((dy) => {
-          const slatCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(-0.56, 0.82 + dy, -2.45),
-            new THREE.Vector3(0, 0.83 + dy, -2.47),
-            new THREE.Vector3(0.56, 0.82 + dy, -2.45)
-          ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(slatCurve, 12, 0.02, 8, false), chromeMat));
-        });
+        const upperChromeTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(1.30, 0.03, 0.11),
+          chromeMat
+        );
+        upperChromeTrim.position.set(0, 1.06, -2.44);
+        g.add(upperChromeTrim);
 
-        // Front skid plate & rear bumper
-        const frontSkid = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 0.24), chromeMat);
-        frontSkid.position.set(0, 0.42, -2.40);
-        const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.24, 0.26), trimDarkMat);
+        const toyotaEmblem = new THREE.Mesh(
+          new THREE.TorusGeometry(0.085, 0.022, 10, 24),
+          chromeMat
+        );
+        toyotaEmblem.scale.set(1.35, 0.95, 1.0);
+        toyotaEmblem.position.set(0, 0.98, -2.49);
+        g.add(toyotaEmblem);
+
+        // Lower wide trapezoidal Legender black air-dam grille + silver lower lip
+        const lowerGrille = new THREE.Mesh(
+          new THREE.BoxGeometry(1.38, 0.30, 0.10),
+          grilleMeshMat
+        );
+        lowerGrille.position.set(0, 0.64, -2.45);
+        g.add(lowerGrille);
+
+        const frontPlate = makeFrontPlateMesh();
+        frontPlate.position.set(0, 0.62, -2.51);
+        g.add(frontPlate);
+
+        const lowerSkidLip = new THREE.Mesh(
+          new THREE.BoxGeometry(1.56, 0.07, 0.24),
+          chromeMat
+        );
+        lowerSkidLip.position.set(0, 0.44, -2.42);
+        g.add(lowerSkidLip);
+
+        const rearBumper = new THREE.Mesh(
+          new THREE.BoxGeometry(2.08, 0.24, 0.26),
+          claddingBlackMat
+        );
         rearBumper.position.set(0, 0.56, 2.38);
-        g.add(frontSkid, rearBumper);
+        g.add(rearBumper);
 
-        // Headlights, fog lamps, side mirrors (body-colored shell + BLACK inner mirror glass), roof rails, foot-steps & taillights
+        // 6. Sharp Legender LED headlights, vertical fog lamp housings, black wheel arches & body-colored mirrors with black inner glass
         [-0.84, 0.84].forEach((lx) => {
-          const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.22), trimDarkMat);
-          hlHousing.position.set(lx, 0.90, -2.38);
-          hlHousing.rotation.y = lx < 0 ? 0.14 : -0.14;
+          // Sharp swept-back LED headlight cluster
+          const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.24), legenderBlackTopMat);
+          hlHousing.position.set(lx, 0.98, -2.36);
+          hlHousing.rotation.y = lx < 0 ? 0.18 : -0.18;
           g.add(hlHousing);
 
-          const hlLens = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.06), ledWhiteMat);
-          hlLens.position.set(lx * 1.01, 0.92, -2.48);
-          hlLens.rotation.y = lx < 0 ? 0.14 : -0.14;
-          g.add(hlLens);
+          const hlDrl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.055, 0.06), ledWhiteMat);
+          hlDrl.position.set(lx * 1.01, 1.00, -2.47);
+          hlDrl.rotation.y = lx < 0 ? 0.18 : -0.18;
+          g.add(hlDrl);
 
-          const cutCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(lx - 0.18, 0.85, -2.50),
-            new THREE.Vector3(lx + 0.16, 0.85, -2.48)
-          ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(cutCurve, 8, 0.025, 8, false), ledCutMat));
+          const hlAccent = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.035, 0.06), ledDrlMat);
+          hlAccent.position.set(lx * 1.01, 0.95, -2.47);
+          hlAccent.rotation.y = lx < 0 ? 0.18 : -0.18;
+          g.add(hlAccent);
 
-          const fogLamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.12), fogAmberMat);
-          fogLamp.position.set(lx * 1.06, 0.56, -2.48);
+          // Vertical black triangular fog lamp bezel + bright round LED fog lamp (just like the Legender photo)
+          const fogBezel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.14), claddingBlackMat);
+          fogBezel.position.set(lx * 1.04, 0.68, -2.42);
+          fogBezel.rotation.y = lx < 0 ? 0.16 : -0.16;
+          g.add(fogBezel);
 
+          const fogRoundLed = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), ledWhiteMat);
+          fogRoundLed.position.set(lx * 1.05, 0.70, -2.49);
+          g.add(fogRoundLed);
+
+          // Rear LED tail lamps
           const tailCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(lx - 0.18, 0.92, 2.42),
-            new THREE.Vector3(lx + 0.18, 0.92, 2.42)
+            new THREE.Vector3(lx - 0.18, 0.98, 2.42),
+            new THREE.Vector3(lx + 0.18, 0.98, 2.42)
           ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 8, 0.06, 8, false), tailRedMat));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 8, 0.055, 8, false), tailRedMat));
 
-          // Side mirror outer shell in car body color + inner mirror glass in BLACK
+          // Side mirror: outer shell in car body color + black strip + inner mirror glass in BLACK
           const mirrorShell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), bodyMat);
           mirrorShell.scale.set(1.4, 0.9, 1.5);
-          mirrorShell.position.set(lx * 1.32, 1.16, -0.80);
+          mirrorShell.position.set(lx * 1.32, 1.18, -0.78);
           g.add(mirrorShell);
+
+          const mirrorBlackAccent = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.24), claddingBlackMat);
+          mirrorBlackAccent.position.set(lx * 1.32, 1.13, -0.78);
+          g.add(mirrorBlackAccent);
 
           const innerMirrorGlass = new THREE.Mesh(
             new THREE.BoxGeometry(0.04, 0.14, 0.22),
             innerMirrorBlackMat
           );
-          innerMirrorGlass.position.set(lx * 1.32 + (lx < 0 ? 0.16 : -0.16), 1.16, -0.80);
+          innerMirrorGlass.position.set(lx * 1.32 + (lx < 0 ? 0.16 : -0.16), 1.18, -0.78);
           g.add(innerMirrorGlass);
 
+          // Black wheel arch claddings (front & rear)
+          [-1.52, 1.52].forEach((az) => {
+            const arch = new THREE.Mesh(
+              new THREE.TorusGeometry(0.54, 0.055, 8, 20, Math.PI),
+              claddingBlackMat
+            );
+            arch.rotation.y = Math.PI / 2;
+            arch.position.set(lx * 1.24, 0.47, az);
+            g.add(arch);
+          });
+
+          // Roof rails & side foot-steps
           const railCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(lx * 0.92, 1.62, -0.55),
-            new THREE.Vector3(lx * 0.92, 1.64, 0.25),
-            new THREE.Vector3(lx * 0.92, 1.60, 1.05)
+            new THREE.Vector3(lx * 0.90, 1.64, -0.52),
+            new THREE.Vector3(lx * 0.90, 1.66, 0.28),
+            new THREE.Vector3(lx * 0.90, 1.62, 1.08)
           ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve, 16, 0.038, 8, false), trimDarkMat));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve, 16, 0.036, 8, false), claddingBlackMat));
 
           const stepCurve = new THREE.CatmullRomCurve3([
             new THREE.Vector3(lx * 1.28, 0.44, -0.82),
             new THREE.Vector3(lx * 1.28, 0.44, 0.86)
           ]);
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(stepCurve, 10, 0.055, 8, false), trimDarkMat));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(stepCurve, 10, 0.055, 8, false), claddingBlackMat));
         });
 
-        // Rear roof spoiler curve
+        // Rear roof spoiler
         const spoilerCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-0.88, 1.54, 1.26),
-          new THREE.Vector3(0, 1.58, 1.32),
-          new THREE.Vector3(0.88, 1.54, 1.26)
+          new THREE.Vector3(-0.88, 1.58, 1.28),
+          new THREE.Vector3(0, 1.61, 1.34),
+          new THREE.Vector3(0.88, 1.58, 1.28)
         ]);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(spoilerCurve, 16, 0.05, 8, false), bodyMat));
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(spoilerCurve, 16, 0.05, 8, false), legenderBlackTopMat));
 
         // Nitro exhaust flames
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
@@ -805,9 +893,9 @@
         g.add(flameL, flameR);
         g.userData.flames = [flameL, flameR];
 
-        // Large SUV wheels with 6-spoke silver alloy rims
+        // Large SUV wheels with 6-spoke gunmetal/silver alloy rims
         const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-        const alloyMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
+        const alloyMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.85, roughness: 0.22 });
         const wGeo = new THREE.CylinderGeometry(0.47, 0.47, 0.36, 22); wGeo.rotateZ(Math.PI / 2);
         const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.38, 14); hubGeo.rotateZ(Math.PI / 2);
         const spokeGeo = new THREE.BoxGeometry(0.40, 0.66, 0.11);
@@ -1618,7 +1706,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Fortuner Legender)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
