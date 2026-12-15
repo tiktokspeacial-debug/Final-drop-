@@ -1,17 +1,12 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Aerodrome Circle Minar & Road Drive - 3D</title>
+  <title>Kota Turbo 3D - Flyover & Underpass Edition</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      overflow: hidden;
-      background: linear-gradient(180deg, #8fb8de 0%, #dcebf7 55%, #b8c9a3 100%);
-      color: #f4f6f8;
-      user-select: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { overflow: hidden; background: #0f172a; color: #fff; user-select: none; }
     #canvas-container { width: 100vw; height: 100vh; display: block; }
 
     #hud {
@@ -20,85 +15,80 @@
       pointer-events: none; z-index: 10; gap: 10px; flex-wrap: wrap;
     }
     .panel {
-      background: rgba(18, 22, 28, 0.82);
-      color: #f4f6f8;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 215, 120, 0.32);
-      backdrop-filter: blur(8px);
-      pointer-events: auto;
-      font-size: 13px;
-      line-height: 1.4;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px; padding: 10px 14px;
+      backdrop-filter: blur(8px); pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
-    .panel h1 { font-size: 15px; color: #ffd466; margin-bottom: 4px; }
-    .sub { font-size: 12px; color: #d6dde6; }
-    .speed-box { text-align: right; min-width: 110px; }
-    .speed-val { font-size: 22px; font-weight: 800; color: #ffd466; }
+    .title { font-size: 14px; font-weight: 700; color: #facc15; letter-spacing: 0.5px; }
+    .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .speed-box { text-align: right; }
+    .speed-val { font-size: 24px; font-weight: 800; color: #38bdf8; }
 
     #customizer {
       position: fixed; top: 82px; left: 12px; z-index: 10;
-      display: flex; flex-direction: column; gap: 8px; max-width: 245px;
+      display: flex; flex-direction: column; gap: 8px; max-width: 250px;
     }
     .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
     .swatch {
-      width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
-      border: 2px solid rgba(255,255,255,0.45); transition: transform 0.15s;
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.4); transition: transform 0.15s;
     }
-    .swatch:hover, .swatch.active { transform: scale(1.15); border-color: #ffd466; }
+    .swatch:hover, .swatch.active { transform: scale(1.18); border-color: #facc15; }
 
     .btn-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
     button {
-      padding: 6px 10px; border: none; border-radius: 6px;
-      background: #e3b341; color: #16181d; font-weight: 600;
-      font-size: 12px; cursor: pointer;
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
     }
-    button:hover { background: #f2c557; }
-    button.secondary { background: #262c36; color: #f4f6f8; border: 1px solid rgba(255,255,255,0.18); }
-    button.secondary:hover { background: #343c4a; }
+    button:hover { background: #334155; border-color: #facc15; }
 
     #controls {
-      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      position: fixed; bottom: 18px; left: 16px; right: 16px;
       display: flex; justify-content: space-between; align-items: flex-end;
       pointer-events: none; z-index: 10;
     }
-    .ctrl-group { display: flex; gap: 10px; pointer-events: auto; }
+    .ctrl-group { display: flex; gap: 12px; pointer-events: auto; }
     .ctrl-btn {
-      width: 56px; height: 56px; border-radius: 50%;
-      background: rgba(18, 22, 28, 0.84); border: 2px solid rgba(227, 179, 65, 0.75);
-      color: #ffd466; font-size: 18px; font-weight: bold;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.8); border: 2px solid rgba(250, 204, 21, 0.6);
+      color: #fff; font-size: 20px; font-weight: bold;
       display: flex; align-items: center; justify-content: center;
       touch-action: manipulation;
     }
-    .ctrl-btn:active { background: rgba(227, 179, 65, 0.35); transform: scale(0.95); }
-    .pedal-btn { width: 64px; height: 70px; border-radius: 12px; font-size: 12px; }
+    .ctrl-btn:active { background: rgba(250, 204, 21, 0.35); transform: scale(0.95); }
+    .pedal-btn { width: 66px; height: 74px; border-radius: 14px; font-size: 13px; }
   </style>
 </head>
 <body>
+  <div id="canvas-container"></div>
+
   <div id="hud">
     <div class="panel">
-      <h1>एरोड्रम सर्कल मीनार — रोड ड्राइव</h1>
-      <div class="sub" id="zone-label">WASD / Arrows / Touch: कार चलाएँ • Mouse Drag: 360° कैमरा • R: रीसेट</div>
+      <div class="title">KOTA TURBO 3D — FLYOVER & UNDERPASS EDITION</div>
+      <div class="sub" id="location-label">Location: Gobariya Bawdi Circle & Underpass</div>
     </div>
     <div class="panel speed-box">
       <div class="speed-val"><span id="speed">0</span> <span style="font-size:12px;">KM/H</span></div>
-      <div class="sub" id="cam-label">Cam: Drive</div>
+      <div class="sub">WASD / Arrows / Touch</div>
     </div>
   </div>
 
   <div id="customizer" class="panel">
-    <div style="font-size:13px; font-weight:700; color:#ffd466;">FORTUNER CUSTOMIZER</div>
+    <div class="title">TOYOTA FORTUNER CUSTOMIZER</div>
     <div>
       <div class="sub">Body Paint (7+ Colors):</div>
       <div class="swatch-row" id="body-swatches"></div>
     </div>
     <div>
-      <div class="sub">Front "FORTUNER" Badge:</div>
+      <div class="sub">Front "FORTUNER" Badge Color:</div>
       <div class="swatch-row" id="badge-swatches"></div>
     </div>
     <div class="btn-row">
-      <button id="btn-cam">Switch Camera</button>
-      <button class="secondary" id="btn-reset">Reset (R)</button>
-      <button class="secondary" id="toggleSpin">Spin: OFF</button>
+      <button id="btn-cam">Camera: Chase</button>
+      <button id="btn-reset">Reset Car</button>
     </div>
   </div>
 
@@ -108,439 +98,294 @@
       <div class="ctrl-btn" id="btn-right">▶</div>
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-btn pedal-btn" id="btn-brake">REV</div>
-      <div class="ctrl-btn pedal-btn" id="btn-gas" style="border-color:#4ade80; color:#4ade80;">GAS</div>
+      <div class="ctrl-btn pedal-btn" id="btn-brake">BRAKE</div>
+      <div class="ctrl-btn pedal-btn" id="btn-gas" style="border-color:#22c55e;">GAS</div>
     </div>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-    // Scene & Camera
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xcde0ef, 0.0045);
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0x87ceeb, 0.0016);
 
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 450);
-    camera.position.set(14, 9, 34);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1500);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    document.body.appendChild(renderer.domElement);
+    container.appendChild(renderer.domElement);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI * 0.495;
-    controls.minDistance = 4;
-    controls.maxDistance = 90;
-    controls.autoRotate = false;
-    controls.autoRotateSpeed = 0.8;
-
-    // 360-degree balanced illumination
-    const hemiLight = new THREE.HemisphereLight(0xf3f8ff, 0x7a6a48, 1.15);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.78);
+    hemiLight.position.set(0, 120, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff2cf, 2.1);
-    dirLight.position.set(24, 38, 22);
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+    dirLight.position.set(80, 160, 60);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
-    dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 140;
-    const d = 48;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 500;
+    const d = 160;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
-    const rimLight = new THREE.DirectionalLight(0x9ec5ff, 0.75);
-    rimLight.position.set(-22, 16, -20);
-    scene.add(rimLight);
-
-    // Monument & Road Materials
-    const stoneMainMat = new THREE.MeshStandardMaterial({ color: 0xd9ad43, roughness: 0.72, metalness: 0.05 });
-    const stoneTrimMat = new THREE.MeshStandardMaterial({ color: 0xe8c261, roughness: 0.62, metalness: 0.08 });
-    const stoneDarkMat = new THREE.MeshStandardMaterial({ color: 0xa67c24, roughness: 0.82, metalness: 0.04 });
-    const recessMat = new THREE.MeshStandardMaterial({ color: 0x5c4418, roughness: 0.9, metalness: 0.02 });
-    const finialGoldMat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.35, metalness: 0.65 });
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x6c8754, roughness: 0.92, metalness: 0.0 });
-    const roadAsphaltMat = new THREE.MeshStandardMaterial({ color: 0x2b303a, roughness: 0.85, metalness: 0.05 });
-    const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-
-    // Ground Plane
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), groundMat);
+    // Base Road / Ground
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(2400, 2400),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+    );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Road Network around Aerodrome Circle (North-South & East-West Corridors)
-    const roadGroup = new THREE.Group();
-    scene.add(roadGroup);
-
-    const nsRoad = new THREE.Mesh(new THREE.PlaneGeometry(24, 340), roadAsphaltMat);
-    nsRoad.rotation.x = -Math.PI / 2;
-    nsRoad.position.y = 0.02;
-    nsRoad.receiveShadow = true;
-    roadGroup.add(nsRoad);
-
-    const ewRoad = new THREE.Mesh(new THREE.PlaneGeometry(340, 24), roadAsphaltMat);
-    ewRoad.rotation.x = -Math.PI / 2;
-    ewRoad.position.y = 0.015;
-    ewRoad.receiveShadow = true;
-    roadGroup.add(ewRoad);
-
-    // Outer Circle Road Apron
-    const circleRoadApron = new THREE.Mesh(new THREE.RingGeometry(7.2, 16.5, 64), roadAsphaltMat);
-    circleRoadApron.rotation.x = -Math.PI / 2;
-    circleRoadApron.position.y = 0.025;
-    circleRoadApron.receiveShadow = true;
-    roadGroup.add(circleRoadApron);
-
-    // Lane Markings along N-S Road (outside underpass/circle)
-    for (let z = -150; z <= 150; z += 10) {
-      if (Math.abs(z) < 22 || (z < -42 && z > -106)) continue;
-      [-5.5, 5.5].forEach(lx => {
-        const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 4.5), whiteLineMat);
-        dash.rotation.x = -Math.PI / 2;
-        dash.position.set(lx, 0.04, z);
-        roadGroup.add(dash);
-      });
+    function createLabelSprite(text, bg = '#0f172a', fg = '#facc15') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 504, 120);
+      ctx.fillStyle = fg;
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 64);
+      const tex = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+      sprite.scale.set(18, 4.5, 1);
+      return sprite;
     }
 
-    // --- AERODROME CIRCLE MINAR (360° MONUMENT AT CENTER 0,0) ---
-    const monument = new THREE.Group();
-    scene.add(monument);
+    // NH-52 Highway & Cross Roads
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-    const plinth1 = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.9, 0.7, 48), stoneDarkMat);
-    plinth1.position.y = 0.35;
-    plinth1.castShadow = true;
-    plinth1.receiveShadow = true;
-    monument.add(plinth1);
+    const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(28, 1600), roadMat);
+    mainRoad.rotation.x = -Math.PI / 2;
+    mainRoad.position.y = 0.03;
+    mainRoad.receiveShadow = true;
+    scene.add(mainRoad);
 
-    const plinth2 = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 6.0, 0.65, 48), stoneMainMat);
-    plinth2.position.y = 1.025;
-    plinth2.castShadow = true;
-    plinth2.receiveShadow = true;
-    monument.add(plinth2);
+    for (let z = -780; z <= 780; z += 14) {
+      if (Math.abs(z) < 34) continue;
+      const dashL = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 6), lineMat);
+      dashL.rotation.x = -Math.PI / 2;
+      dashL.position.set(-6.5, 0.05, z);
+      scene.add(dashL);
 
-    const plinthLip = new THREE.Mesh(new THREE.TorusGeometry(5.85, 0.11, 14, 48), stoneTrimMat);
-    plinthLip.rotation.x = Math.PI / 2;
-    plinthLip.position.y = 1.34;
-    monument.add(plinthLip);
-
-    function createPillaredBase(radius, height, pillarCount) {
-      const group = new THREE.Group();
-
-      const core = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius * 0.66, radius * 0.7, height, 28),
-        recessMat
-      );
-      core.position.y = height / 2;
-      core.castShadow = true;
-      core.receiveShadow = true;
-      group.add(core);
-
-      const floorRing = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius, radius * 1.03, 0.25, 36),
-        stoneTrimMat
-      );
-      floorRing.position.y = 0.125;
-      floorRing.castShadow = true;
-      floorRing.receiveShadow = true;
-      group.add(floorRing);
-
-      const topCornice = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius * 1.08, radius * 0.96, 0.42, 36),
-        stoneTrimMat
-      );
-      topCornice.position.y = height;
-      topCornice.castShadow = true;
-      topCornice.receiveShadow = true;
-      group.add(topCornice);
-
-      for (let i = 0; i < pillarCount; i++) {
-        const angle = (i / pillarCount) * Math.PI * 2;
-        const px = Math.cos(angle) * (radius * 0.86);
-        const pz = Math.sin(angle) * (radius * 0.86);
-
-        const pillarGroup = new THREE.Group();
-        pillarGroup.position.set(px, 0, pz);
-        pillarGroup.rotation.y = -angle;
-
-        const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.45), stoneDarkMat);
-        baseBlock.position.y = 0.35;
-        baseBlock.castShadow = true;
-        pillarGroup.add(baseBlock);
-
-        const shaft = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.16, 0.19, height - 0.75, 14),
-          stoneMainMat
-        );
-        shaft.position.y = 0.5 + (height - 0.75) / 2;
-        shaft.castShadow = true;
-        shaft.receiveShadow = true;
-        pillarGroup.add(shaft);
-
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.48), stoneTrimMat);
-        cap.position.y = height - 0.22;
-        cap.castShadow = true;
-        pillarGroup.add(cap);
-
-        const nextAngle = ((i + 1) / pillarCount) * Math.PI * 2;
-        const nx = Math.cos(nextAngle) * (radius * 0.86);
-        const nz = Math.sin(nextAngle) * (radius * 0.86);
-        const span = Math.hypot(nx - px, nz - pz);
-
-        const arch = new THREE.Mesh(
-          new THREE.TorusGeometry(span * 0.46, 0.09, 10, 20, Math.PI),
-          stoneTrimMat
-        );
-        arch.position.set(0, height - span * 0.48, span * 0.5);
-        arch.rotation.y = Math.PI / 2;
-        arch.castShadow = true;
-        pillarGroup.add(arch);
-
-        group.add(pillarGroup);
-      }
-
-      return group;
+      const dashR = dashL.clone();
+      dashR.position.x = 6.5;
+      scene.add(dashR);
     }
 
-    function createMinarShaft(totalHeight, baseR, topR, tiers) {
-      const group = new THREE.Group();
-      let currentY = 0;
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(600, 24), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.y = 0.025;
+    crossRoad.receiveShadow = true;
+    scene.add(crossRoad);
 
-      for (let t = 0; t < tiers; t++) {
-        const frac0 = t / tiers;
-        const frac1 = (t + 1) / tiers;
-        const h = totalHeight / tiers;
-        const r0 = THREE.MathUtils.lerp(baseR, topR, frac0);
-        const r1 = THREE.MathUtils.lerp(baseR, topR, frac1);
+    // --- GOBARIYA BAWDI CIRCLE ---
+    // Two white borders + dark green dense grass between them + subtle small flowers + NO side grass
+    const circleGroup = new THREE.Group();
+    scene.add(circleGroup);
 
-        const shaft = new THREE.Mesh(
-          new THREE.CylinderGeometry(r1, r0, h, 32),
-          t % 2 === 0 ? stoneMainMat : stoneTrimMat
-        );
-        shaft.position.y = currentY + h / 2;
-        shaft.castShadow = true;
-        shaft.receiveShadow = true;
-        group.add(shaft);
+    const outerWhite = new THREE.Mesh(
+      new THREE.RingGeometry(15.5, 16.5, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    outerWhite.rotation.x = -Math.PI / 2;
+    outerWhite.position.y = 0.06;
+    circleGroup.add(outerWhite);
 
-        const ribCount = 12;
-        for (let r = 0; r < ribCount; r++) {
-          const a = (r / ribCount) * Math.PI * 2;
-          const midR = (r0 + r1) * 0.5;
-          const rib = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.055, 0.065, h * 0.86, 8),
-            stoneDarkMat
-          );
-          rib.position.set(Math.cos(a) * (midR + 0.02), currentY + h * 0.48, Math.sin(a) * (midR + 0.02));
-          rib.castShadow = true;
-          group.add(rib);
-        }
+    const grassRing = new THREE.Mesh(
+      new THREE.RingGeometry(10.5, 15.5, 64),
+      new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.92 })
+    );
+    grassRing.rotation.x = -Math.PI / 2;
+    grassRing.position.y = 0.07;
+    circleGroup.add(grassRing);
 
-        const balcony = new THREE.Mesh(
-          new THREE.CylinderGeometry(r1 * 1.24, r1 * 1.04, 0.28, 32),
-          stoneTrimMat
-        );
-        balcony.position.y = currentY + h;
-        balcony.castShadow = true;
-        balcony.receiveShadow = true;
-        group.add(balcony);
+    const innerWhite = new THREE.Mesh(
+      new THREE.RingGeometry(9.6, 10.5, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    innerWhite.rotation.x = -Math.PI / 2;
+    innerWhite.position.y = 0.08;
+    circleGroup.add(innerWhite);
 
-        const railRing = new THREE.Mesh(
-          new THREE.TorusGeometry(r1 * 1.22, 0.045, 10, 32),
-          stoneDarkMat
-        );
-        railRing.rotation.x = Math.PI / 2;
-        railRing.position.y = currentY + h + 0.24;
-        group.add(railRing);
+    const innerIsland = new THREE.Mesh(
+      new THREE.CylinderGeometry(9.6, 9.6, 0.35, 48),
+      new THREE.MeshStandardMaterial({ color: 0x475569 })
+    );
+    innerIsland.position.y = 0.18;
+    circleGroup.add(innerIsland);
 
-        currentY += h;
-      }
+    const monument = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.4, 2.2, 6, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.3, roughness: 0.4 })
+    );
+    monument.position.y = 3.2;
+    monument.castShadow = true;
+    circleGroup.add(monument);
 
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(topR * 1.08, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.65),
-        stoneTrimMat
+    const flowerColors = [0xfef08a, 0xfda4af, 0xffffff, 0xfde047];
+    for (let i = 0; i < 96; i++) {
+      const angle = (i / 96) * Math.PI * 2 + (i % 3) * 0.05;
+      const radius = 11.2 + (i % 5) * 0.85;
+      const flower = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 6, 6),
+        new THREE.MeshBasicMaterial({ color: flowerColors[i % flowerColors.length] })
       );
-      dome.position.y = currentY - 0.05;
-      dome.castShadow = true;
-      group.add(dome);
-
-      const spireBase = new THREE.Mesh(
-        new THREE.CylinderGeometry(topR * 0.25, topR * 0.48, 1.1, 16),
-        finialGoldMat
-      );
-      spireBase.position.y = currentY + topR * 1.05;
-      spireBase.castShadow = true;
-      group.add(spireBase);
-
-      const spireTip = new THREE.Mesh(
-        new THREE.ConeGeometry(topR * 0.22, 1.4, 16),
-        finialGoldMat
-      );
-      spireTip.position.y = currentY + topR * 1.05 + 1.2;
-      spireTip.castShadow = true;
-      group.add(spireTip);
-
-      return group;
+      flower.position.set(Math.cos(angle) * radius, 0.17, Math.sin(angle) * radius);
+      circleGroup.add(flower);
     }
 
-    // Tall Main Minar
-    const mainMinarGroup = new THREE.Group();
-    mainMinarGroup.position.set(0.3, 1.35, -0.7);
-    mainMinarGroup.add(createPillaredBase(2.15, 3.2, 8));
-    const mainShaft = createMinarShaft(13.5, 1.35, 0.45, 4);
-    mainShaft.position.y = 3.2;
-    mainMinarGroup.add(mainShaft);
-    monument.add(mainMinarGroup);
+    const gobariyaLabel = createLabelSprite('GOBARIYA BAWDI CIRCLE');
+    gobariyaLabel.position.set(0, 9.5, 0);
+    scene.add(gobariyaLabel);
 
-    // Shorter Companion Minar
-    const subMinarGroup = new THREE.Group();
-    subMinarGroup.position.set(-2.15, 1.35, 1.45);
-    subMinarGroup.add(createPillaredBase(1.65, 2.7, 7));
-    const subShaft = createMinarShaft(8.4, 1.02, 0.36, 3);
-    subShaft.position.y = 2.7;
-    subMinarGroup.add(subShaft);
-    monument.add(subMinarGroup);
-
-    // Decorative Shrubs around Plinth
-    const shrubMat = new THREE.MeshStandardMaterial({ color: 0x3f6b2f, roughness: 0.85 });
-    for (let i = 0; i < 24; i++) {
-      const angle = (i / 24) * Math.PI * 2;
-      const dist = 7.4 + (i % 2) * 0.6;
-      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38 + (i % 3) * 0.1, 1), shrubMat);
-      bush.position.set(Math.cos(angle) * dist, 0.25, Math.sin(angle) * dist);
-      bush.castShadow = true;
-      bush.receiveShadow = true;
-      scene.add(bush);
-    }
-
-    // --- UNDERPASS & BRIDGE SYSTEM (REPLACING PREVIOUS UNDERPASS & BRIDGES) ---
-    // Includes:
+    // --- UNDERPASS & OVERBRIDGE SYSTEM ---
     // 1. Decorated facing left & right walls near crossing ceiling
     // 2. Central divider with pole lights & load-bearing pillars from divider to ceiling
     // 3. Raised rectangular wall panels along both ramps + low short ramps + bridge deck
-    function createUnderpassAndBridge(zPos, bridgeSpanZ = 22) {
-      const group = new THREE.Group();
-      group.position.set(0, 0, zPos);
+    function buildUnderpassSection(zCenter, bridgeLengthZ = 26, isSmallerOrangeBridge = false) {
+      const upGroup = new THREE.Group();
+      upGroup.position.set(0, 0, zCenter);
 
-      const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x3f4652, roughness: 0.75 });
-      const wallFacingMat = new THREE.MeshStandardMaterial({ color: 0xc9963b, roughness: 0.65 });
-      const panelMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.5 });
-      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.6 });
-      const poleMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.5, roughness: 0.35 });
-      const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff3a1 });
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: isSmallerOrangeBridge ? 0xea580c : 0xd97706,
+        roughness: 0.6
+      });
+      const panelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+      const deckMat = new THREE.MeshStandardMaterial({
+        color: isSmallerOrangeBridge ? 0xc2410c : 0x334155,
+        roughness: 0.7
+      });
 
-      // Overbridge Deck above Underpass Crossing
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(30, 1.1, bridgeSpanZ), bridgeDeckMat);
-      deck.position.set(0, 5.8, 0);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(34, 1.2, bridgeLengthZ), deckMat);
+      deck.position.set(0, 6.2, 0);
       deck.castShadow = true;
       deck.receiveShadow = true;
-      group.add(deck);
+      upGroup.add(deck);
 
-      // Bridge Side Parapets
-      [-14.6, 14.6].forEach(bx => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.9, bridgeSpanZ), stoneTrimMat);
-        rail.position.set(bx, 6.75, 0);
-        rail.castShadow = true;
-        group.add(rail);
+      [-14.2, 14.2].forEach(xPos => {
+        const mainWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.8, 76), wallMat);
+        mainWall.position.set(xPos, 2.9, 0);
+        mainWall.castShadow = true;
+        upGroup.add(mainWall);
+
+        // Decorated facing wall band near crossing ceiling
+        const facingBand = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 1.1, bridgeLengthZ + 6),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 })
+        );
+        facingBand.position.set(xPos, 5.2, 0);
+        upGroup.add(facingBand);
+
+        // Raised rectangular wall panels along both ramps
+        for (let pz = -32; pz <= 32; pz += 8) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.6, 5.5), panelMat);
+          panel.position.set(xPos, 2.6, pz);
+          upGroup.add(panel);
+        }
       });
 
-      // Left & Right Underpass Retaining Walls + Decorative Facing Walls near Crossing Ceiling
-      [-11.6, 11.6].forEach(wx => {
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 5.4, 62), wallFacingMat);
-        wall.position.set(wx, 2.7, 0);
-        wall.castShadow = true;
-        wall.receiveShadow = true;
-        group.add(wall);
+      // Central Divider
+      const divider = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 84), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      divider.position.set(0, 0.42, 0);
+      upGroup.add(divider);
 
-        // Decorative Facing Wall Strip near Crossing Ceiling
-        const decoStrip = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.2, bridgeSpanZ + 6), stoneTrimMat);
-        decoStrip.position.set(wx, 4.7, 0);
-        group.add(decoStrip);
-
-        // Raised Rectangular Wall Panels along Both Ramps (North & South)
-        [-22, -14, 14, 22].forEach(pz => {
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.4, 5.2), panelMat);
-          panel.position.set(wx, 2.4, pz);
-          panel.castShadow = true;
-          group.add(panel);
-        });
-      });
-
-      // Central Divider along Underpass
-      const divider = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 68), stoneTrimMat);
-      divider.position.set(0, 0.4, 0);
-      divider.receiveShadow = true;
-      group.add(divider);
-
-      // Load-Bearing Pillars (from Divider to Ceiling) & Pole Lights along Divider
-      for (let dz = -28; dz <= 28; dz += 14) {
-        if (Math.abs(dz) <= bridgeSpanZ * 0.5) {
-          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.85, 5.2, 1.2), pillarMat);
-          pillar.position.set(0, 2.8, dz);
+      // Load-bearing pillars (divider to ceiling) & pole lights along central divider
+      for (let dz = -36; dz <= 36; dz += 12) {
+        if (Math.abs(dz) <= bridgeLengthZ * 0.5) {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.0, 5.6, 1.4), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+          pillar.position.set(0, 3.0, dz);
           pillar.castShadow = true;
-          pillar.receiveShadow = true;
-          group.add(pillar);
+          upGroup.add(pillar);
         } else {
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 4.5, 8), poleMat);
-          pole.position.set(0, 2.6, dz);
-          pole.castShadow = true;
-          group.add(pole);
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.8, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+          pole.position.set(0, 2.8, dz);
+          upGroup.add(pole);
 
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.09, 0.09), poleMat);
-          arm.position.set(0, 4.8, dz);
-          group.add(arm);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.1), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+          arm.position.set(0, 5.1, dz);
+          upGroup.add(arm);
 
-          [-0.9, 0.9].forEach(lx => {
-            const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.18), lampMat);
-            bulb.position.set(lx, 4.72, dz);
-            group.add(bulb);
-          });
+          const bulbL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.2), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          bulbL.position.set(-1.0, 5.02, dz);
+          upGroup.add(bulbL);
+
+          const bulbR = bulbL.clone();
+          bulbR.position.x = 1.0;
+          upGroup.add(bulbR);
         }
       }
 
-      // Low Short Ramps at Both Ends of Underpass
-      const rampGeo = new THREE.BoxGeometry(22.4, 0.25, 14);
-      const northRamp = new THREE.Mesh(rampGeo, roadAsphaltMat);
-      northRamp.position.set(0, 0.125, -38);
-      northRamp.rotation.x = 0.018;
-      northRamp.receiveShadow = true;
-      group.add(northRamp);
+      // Low short ramps
+      const rampGeo = new THREE.BoxGeometry(27, 0.3, 16);
+      const rampN = new THREE.Mesh(rampGeo, roadMat);
+      rampN.position.set(0, 0.15, -45);
+      rampN.rotation.x = 0.018;
+      upGroup.add(rampN);
 
-      const southRamp = new THREE.Mesh(rampGeo, roadAsphaltMat);
-      southRamp.position.set(0, 0.125, 38);
-      southRamp.rotation.x = -0.018;
-      southRamp.receiveShadow = true;
-      group.add(southRamp);
+      const rampS = new THREE.Mesh(rampGeo, roadMat);
+      rampS.position.set(0, 0.15, 45);
+      rampS.rotation.x = -0.018;
+      upGroup.add(rampS);
 
-      scene.add(group);
+      scene.add(upGroup);
     }
 
-    // Place Underpass & Bridge along North Road Corridor
-    createUnderpassAndBridge(-74, 22);
+    buildUnderpassSection(-95, 26, false);
+    const vigyanLabel = createLabelSprite('VIGYAN NAGAR UNDERPASS');
+    vigyanLabel.position.set(0, 10.5, -95);
+    scene.add(vigyanLabel);
 
-    // --- DRIVABLE 3D TOYOTA FORTUNER (CENTERED FRONT BADGE ABOVE HEADLIGHTS, 7+ COLORS) ---
+    buildUnderpassSection(-240, 18, true);
+    const cityMallLabel = createLabelSprite('CITY MALL OVERBRIDGE');
+    cityMallLabel.position.set(0, 10.5, -240);
+    scene.add(cityMallLabel);
+
+    const anantpuraLabel = createLabelSprite('ANANTPURA GATE (NH-52)');
+    anantpuraLabel.position.set(0, 8, 140);
+    scene.add(anantpuraLabel);
+
+    const kotriLabel = createLabelSprite('KOTRI CHAURAHA & KST');
+    kotriLabel.position.set(0, 8, -390);
+    scene.add(kotriLabel);
+
+    const junctionLabel = createLabelSprite('KOTA JUNCTION');
+    junctionLabel.position.set(0, 9, -560);
+    scene.add(junctionLabel);
+
+    const bldgColors = [0x475569, 0x64748b, 0x334155, 0x78716c, 0x57534e];
+    for (let z = -650; z <= 350; z += 45) {
+      if (Math.abs(z) < 40) continue;
+      [-34, 34].forEach((bx, idx) => {
+        const h = 10 + ((Math.abs(z) + idx * 17) % 24);
+        const bldg = new THREE.Mesh(
+          new THREE.BoxGeometry(18, h, 22),
+          new THREE.MeshStandardMaterial({ color: bldgColors[(Math.abs(z) + idx) % bldgColors.length], roughness: 0.8 })
+        );
+        bldg.position.set(bx, h / 2, z);
+        bldg.castShadow = true;
+        bldg.receiveShadow = true;
+        scene.add(bldg);
+      });
+    }
+
+    // --- 3D TOYOTA FORTUNER MODEL ---
     const carGroup = new THREE.Group();
-    const startPos = new THREE.Vector3(5.5, 0, 24);
-    carGroup.position.copy(startPos);
+    carGroup.position.set(6, 0, 32);
     scene.add(carGroup);
 
     const bodyPaintMat = new THREE.MeshStandardMaterial({
@@ -554,70 +399,66 @@
       roughness: 0.08
     });
 
-    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.76, 4.65), bodyPaintMat);
+    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.78, 4.75), bodyPaintMat);
     lowerBody.position.set(0, 0.72, 0);
     lowerBody.castShadow = true;
     carGroup.add(lowerBody);
 
-    const bonnet = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.22, 1.4), bodyPaintMat);
-    bonnet.position.set(0, 1.12, -1.5);
+    const bonnet = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.22, 1.45), bodyPaintMat);
+    bonnet.position.set(0, 1.14, -1.55);
     bonnet.rotation.x = 0.04;
     bonnet.castShadow = true;
     carGroup.add(bonnet);
 
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.7, 2.8), bodyPaintMat);
-    cabin.position.set(0, 1.42, 0.35);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.72, 2.85), bodyPaintMat);
+    cabin.position.set(0, 1.44, 0.35);
     cabin.castShadow = true;
     carGroup.add(cabin);
 
-    const frontWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 0.66), blackGlassMat);
-    frontWindshield.position.set(0, 1.42, -1.04);
+    const frontWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.68), blackGlassMat);
+    frontWindshield.position.set(0, 1.44, -1.08);
     frontWindshield.rotation.x = -0.36;
     carGroup.add(frontWindshield);
 
-    const rearWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.6), blackGlassMat);
-    rearWindshield.position.set(0, 1.43, 1.74);
+    const rearWindshield = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 0.62), blackGlassMat);
+    rearWindshield.position.set(0, 1.45, 1.78);
     rearWindshield.rotation.x = 0.25;
     rearWindshield.rotation.y = Math.PI;
     carGroup.add(rearWindshield);
 
-    [-0.96, 0.96].forEach(sx => {
-      const sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.52), blackGlassMat);
-      sideGlass.position.set(sx, 1.44, 0.35);
+    [-0.98, 0.98].forEach(sx => {
+      const sideGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 0.54), blackGlassMat);
+      sideGlass.position.set(sx, 1.46, 0.36);
       sideGlass.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
       carGroup.add(sideGlass);
 
       const mirrorHousing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.18), bodyPaintMat);
-      mirrorHousing.position.set(sx * 1.12, 1.16, -0.86);
+      mirrorHousing.position.set(sx * 1.14, 1.18, -0.88);
       carGroup.add(mirrorHousing);
 
       const mirrorGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.12), blackGlassMat);
-      mirrorGlass.position.set(sx * 1.12, 1.16, -0.765);
+      mirrorGlass.position.set(sx * 1.14, 1.18, -0.785);
       carGroup.add(mirrorGlass);
     });
 
-    const grille = new THREE.Mesh(
-      new THREE.BoxGeometry(1.16, 0.4, 0.1),
-      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 })
-    );
-    grille.position.set(0, 0.76, -2.32);
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.42, 0.1), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 }));
+    grille.position.set(0, 0.76, -2.36);
     carGroup.add(grille);
 
     const headlightMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-    [-0.76, 0.76].forEach(hx => {
-      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.12), headlightMat);
-      hl.position.set(hx, 0.91, -2.32);
+    [-0.78, 0.78].forEach(hx => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.12), headlightMat);
+      hl.position.set(hx, 0.92, -2.36);
       carGroup.add(hl);
     });
 
     const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-    [-0.74, 0.74].forEach(tx => {
-      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.15, 0.1), tailMat);
-      tl.position.set(tx, 0.95, 2.34);
+    [-0.76, 0.76].forEach(tx => {
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.1), tailMat);
+      tl.position.set(tx, 0.96, 2.38);
       carGroup.add(tl);
     });
 
-    // Centered "FORTUNER" Front Badge Above Headlights
     const badgeCanvas = document.createElement('canvas');
     badgeCanvas.width = 512; badgeCanvas.height = 96;
     const badgeCtx = badgeCanvas.getContext('2d');
@@ -635,10 +476,10 @@
     updateFortunerBadge('#d4af37');
 
     const frontBadgeMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.12, 0.21),
+      new THREE.PlaneGeometry(1.15, 0.22),
       new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true })
     );
-    frontBadgeMesh.position.set(0, 1.05, -2.345);
+    frontBadgeMesh.position.set(0, 1.07, -2.385);
     frontBadgeMesh.rotation.y = Math.PI;
     carGroup.add(frontBadgeMesh);
 
@@ -646,8 +487,8 @@
     const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
     const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
     [
-      [-1.04, 0.42, -1.45], [1.04, 0.42, -1.45],
-      [-1.04, 0.42, 1.45],  [1.04, 0.42, 1.45]
+      [-1.06, 0.42, -1.48], [1.06, 0.42, -1.48],
+      [-1.06, 0.42, 1.48],  [1.06, 0.42, 1.48]
     ].forEach(([wx, wy, wz]) => {
       const wGroup = new THREE.Group();
       wGroup.position.set(wx, wy, wz);
@@ -661,31 +502,30 @@
       wheels.push(wGroup);
     });
 
-    // 7+ Color Customizer Swatches
     const paintOptions = [
-      { name: 'Silver', hex: '#c0c0c0' },
-      { name: 'Bronze', hex: '#7c5e42' },
+      { name: 'Silver Metallic', hex: '#c0c0c0' },
+      { name: 'Avant-Garde Bronze', hex: '#7c5e42' },
       { name: 'Pearl White', hex: '#f8fafc' },
       { name: 'Attitude Black', hex: '#111827' },
-      { name: 'Sparkling Black', hex: '#1e293b' },
+      { name: 'Sparkling Black Crystal', hex: '#1e293b' },
       { name: 'Phantom Brown', hex: '#4a3525' },
       { name: 'Super Red', hex: '#b91c1c' },
       { name: 'Royal Blue', hex: '#1d4ed8' }
     ];
     const badgeOptions = [
       { name: 'Champagne Gold', hex: '#d4af37' },
-      { name: 'Chrome', hex: '#f1f5f9' },
-      { name: 'Black', hex: '#090d16' },
-      { name: 'Red', hex: '#ef4444' },
-      { name: 'Blue', hex: '#38bdf8' },
-      { name: 'Green', hex: '#22c55e' },
-      { name: 'Copper', hex: '#d97706' }
+      { name: 'Chrome Silver', hex: '#f1f5f9' },
+      { name: 'Gloss Black', hex: '#090d16' },
+      { name: 'Sport Red', hex: '#ef4444' },
+      { name: 'Electric Blue', hex: '#38bdf8' },
+      { name: 'Emerald Green', hex: '#22c55e' },
+      { name: 'Copper Bronze', hex: '#d97706' }
     ];
 
     const bodySwatchesEl = document.getElementById('body-swatches');
-    paintOptions.forEach((opt, idx) => {
+    paintOptions.forEach((opt, i) => {
       const sw = document.createElement('div');
-      sw.className = 'swatch' + (idx === 0 ? ' active' : '');
+      sw.className = 'swatch' + (i === 0 ? ' active' : '');
       sw.style.background = opt.hex;
       sw.title = opt.name;
       sw.onclick = () => {
@@ -697,9 +537,9 @@
     });
 
     const badgeSwatchesEl = document.getElementById('badge-swatches');
-    badgeOptions.forEach((opt, idx) => {
+    badgeOptions.forEach((opt, i) => {
       const sw = document.createElement('div');
-      sw.className = 'swatch' + (idx === 0 ? ' active' : '');
+      sw.className = 'swatch' + (i === 0 ? ' active' : '');
       sw.style.background = opt.hex;
       sw.title = opt.name;
       sw.onclick = () => {
@@ -710,124 +550,98 @@
       badgeSwatchesEl.appendChild(sw);
     });
 
-    // Controls & Driving State
-    const keys = {};
-    const touchState = { gas: false, brake: false, left: false, right: false };
-
-    function resetCameraAndCar() {
-      carGroup.position.copy(startPos);
-      carGroup.rotation.y = 0;
-      speed = 0;
-      heading = 0;
-      camera.position.set(startPos.x + 8, 5.5, startPos.z + 11);
-      controls.target.copy(carGroup.position).add(new THREE.Vector3(0, 1.2, 0));
-    }
-
-    window.addEventListener('keydown', (e) => {
-      keys[e.code] = true;
-      if (e.code === 'KeyR') resetCameraAndCar();
+    const keys = { forward: false, backward: false, left: false, right: false };
+    window.addEventListener('keydown', e => {
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') keys.forward = true;
+      if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') keys.backward = true;
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.left = true;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.right = true;
     });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') keys.forward = false;
+      if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') keys.backward = false;
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.left = false;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.right = false;
+    });
 
-    function bindTouchBtn(id, key) {
+    function bindTouch(id, prop) {
       const el = document.getElementById(id);
-      const setOn = (e) => { e.preventDefault(); touchState[key] = true; };
-      const setOff = (e) => { e.preventDefault(); touchState[key] = false; };
-      el.addEventListener('touchstart', setOn);
-      el.addEventListener('touchend', setOff);
-      el.addEventListener('mousedown', setOn);
-      el.addEventListener('mouseup', setOff);
-      el.addEventListener('mouseleave', setOff);
+      el.addEventListener('touchstart', e => { e.preventDefault(); keys[prop] = true; });
+      el.addEventListener('touchend', e => { e.preventDefault(); keys[prop] = false; });
+      el.addEventListener('mousedown', () => keys[prop] = true);
+      el.addEventListener('mouseup', () => keys[prop] = false);
+      el.addEventListener('mouseleave', () => keys[prop] = false);
     }
-    bindTouchBtn('btn-gas', 'gas');
-    bindTouchBtn('btn-brake', 'brake');
-    bindTouchBtn('btn-left', 'left');
-    bindTouchBtn('btn-right', 'right');
-
-    const spinBtn = document.getElementById('toggleSpin');
-    spinBtn.addEventListener('click', () => {
-      controls.autoRotate = !controls.autoRotate;
-      spinBtn.textContent = `Spin: ${controls.autoRotate ? 'ON' : 'OFF'}`;
-    });
-
-    let camMode = 0; // 0 = Follow Car, 1 = Monument Orbit View
-    const camLabelEl = document.getElementById('cam-label');
-    document.getElementById('btn-cam').addEventListener('click', () => {
-      camMode = (camMode + 1) % 2;
-      if (camMode === 1) {
-        camLabelEl.textContent = 'Cam: 360° Minar';
-        camera.position.set(16, 11, 18);
-        controls.target.set(0, 5.5, 0);
-      } else {
-        camLabelEl.textContent = 'Cam: Drive';
-      }
-    });
-
-    document.getElementById('btn-reset').addEventListener('click', resetCameraAndCar);
+    bindTouch('btn-gas', 'forward');
+    bindTouch('btn-brake', 'backward');
+    bindTouch('btn-left', 'left');
+    bindTouch('btn-right', 'right');
 
     let speed = 0;
     let heading = 0;
-    const speedEl = document.getElementById('speed');
-    const zoneEl = document.getElementById('zone-label');
-    const upAxis = new THREE.Vector3(0, 1, 0);
-    let prevCarPos = startPos.clone();
+    let camMode = 0;
 
-    function updateZoneLabel(z) {
-      if (z < -42 && z > -106) {
-        zoneEl.textContent = 'Zone: Underpass & Overbridge • WASD/Arrows/Touch: Drive';
-      } else if (Math.abs(z) <= 22) {
-        zoneEl.textContent = 'Zone: Aerodrome Circle Minar • WASD/Arrows/Touch: Drive';
-      } else {
-        zoneEl.textContent = 'WASD / Arrows / Touch: कार चलाएँ • Mouse Drag: 360° कैमरा • R: रीसेट';
-      }
+    document.getElementById('btn-cam').onclick = () => {
+      camMode = (camMode + 1) % 3;
+      const names = ['Chase', 'Front Badge', 'Top Map'];
+      document.getElementById('btn-cam').textContent = 'Camera: ' + names[camMode];
+    };
+
+    document.getElementById('btn-reset').onclick = () => {
+      carGroup.position.set(6, 0, 32);
+      speed = 0;
+      heading = 0;
+    };
+
+    const speedEl = document.getElementById('speed');
+    const locEl = document.getElementById('location-label');
+
+    function updateLocationHUD(z) {
+      if (z > 80) locEl.textContent = 'Location: Anantpura Gate & DCM Road Cut (NH-52)';
+      else if (z >= -40) locEl.textContent = 'Location: Gobariya Bawdi Circle';
+      else if (z >= -165) locEl.textContent = 'Location: Vigyan Nagar Underpass';
+      else if (z >= -310) locEl.textContent = 'Location: City Mall & PVR Overbridge';
+      else if (z >= -470) locEl.textContent = 'Location: Kotri Chauraha & Kishore Sagar Talab';
+      else locEl.textContent = 'Location: JDB College Circle & Kota Junction';
     }
 
     function animate() {
       requestAnimationFrame(animate);
 
-      const gas = keys['KeyW'] || keys['ArrowUp'] || touchState.gas;
-      const brake = keys['KeyS'] || keys['ArrowDown'] || touchState.brake;
-      const steerLeft = keys['KeyA'] || keys['ArrowLeft'] || touchState.left;
-      const steerRight = keys['KeyD'] || keys['ArrowRight'] || touchState.right;
+      if (keys.forward) speed += 0.025;
+      else if (keys.backward) speed -= 0.03;
+      else speed *= 0.97;
 
-      if (gas) speed += 0.024;
-      else if (brake) speed -= 0.028;
-      else speed *= 0.965;
+      speed = Math.max(-0.55, Math.min(1.35, speed));
 
-      speed = Math.max(-0.5, Math.min(1.25, speed));
-
-      if (Math.abs(speed) > 0.008) {
+      if (Math.abs(speed) > 0.01) {
         const dir = speed > 0 ? 1 : -1;
-        if (steerLeft) heading += 0.032 * dir;
-        if (steerRight) heading -= 0.032 * dir;
+        if (keys.left) heading += 0.032 * dir;
+        if (keys.right) heading -= 0.032 * dir;
       }
 
-      prevCarPos.copy(carGroup.position);
       carGroup.rotation.y = heading;
       carGroup.position.x -= Math.sin(heading) * speed;
       carGroup.position.z -= Math.cos(heading) * speed;
 
-      // Prevent driving straight through the central minar plinth
-      const distFromMinar = Math.hypot(carGroup.position.x, carGroup.position.z);
-      if (distFromMinar < 7.2) {
-        carGroup.position.copy(prevCarPos);
-        speed *= -0.25;
-      }
-
-      wheels.forEach(w => { w.children[0].rotation.x -= speed * 0.85; });
+      wheels.forEach(w => { w.children[0].rotation.x -= speed * 0.8; });
 
       if (camMode === 0) {
-        const offset = new THREE.Vector3(0, 4.0, 9.0).applyAxisAngle(upAxis, heading);
-        const desiredCamPos = carGroup.position.clone().add(offset);
-        camera.position.lerp(desiredCamPos, 0.14);
-        const lookTarget = carGroup.position.clone().add(new THREE.Vector3(0, 1.3, 0));
-        controls.target.lerp(lookTarget, 0.22);
+        const camOffset = new THREE.Vector3(0, 4.4, 9.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
+        camera.position.lerp(carGroup.position.clone().add(camOffset), 0.14);
+        camera.lookAt(carGroup.position.x, carGroup.position.y + 1.2, carGroup.position.z);
+      } else if (camMode === 1) {
+        const frontOffset = new THREE.Vector3(0, 1.6, -5.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
+        camera.position.lerp(carGroup.position.clone().add(frontOffset), 0.18);
+        camera.lookAt(carGroup.position.x, carGroup.position.y + 1.0, carGroup.position.z);
+      } else {
+        camera.position.lerp(new THREE.Vector3(carGroup.position.x, 38, carGroup.position.z + 18), 0.15);
+        camera.lookAt(carGroup.position);
       }
 
       speedEl.textContent = Math.abs(Math.round(speed * 110));
-      updateZoneLabel(carGroup.position.z);
+      updateLocationHUD(carGroup.position.z);
 
-      controls.update();
       renderer.render(scene, camera);
     }
 
@@ -837,7 +651,6 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    resetCameraAndCar();
     animate();
   </script>
 </body>
