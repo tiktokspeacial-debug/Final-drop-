@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Matching Ramp Walls & Zero Screen Vibration</title>
+  <title>Kota Turbo 3D - Left & Right Ramp Walls Same Color Combination</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • MATCHING RAMP WALLS & ZERO VIBRATION</p>
+      <p>GOBARIYA UNDERPASS • MATCHING LEFT & RIGHT RAMP WALL COLORS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v68.0 (Identical Left & Right Ramp Wall Pattern + Rock-Steady Non-Vibrating Camera & Physics)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v69.0 (Left & Right Ramp Walls Matched to Left Wall Color Combination)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Matching Ramp Walls • Smooth Driving • Gobariya Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Matched Left & Right Ramp Walls • Smooth Driving</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Underpass Identical Ramp Walls</b>
-          <span style="color:#94a3b8;">Left and right ramp walls use the exact same pattern, colors, and zero-vibration physics!</span>
+          <b>1. Gobariya Underpass Matched Ramp Walls</b>
+          <span style="color:#94a3b8;">Right ramp wall matches the left ramp wall's slate-grey & cream-yellow color combination!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -595,25 +595,26 @@
       const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xbdb9b0 });
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
-      const creamWallMat = new THREE.MeshLambertMaterial({ color: 0xd8c7a3 });
-      const sandstoneMat = new THREE.MeshLambertMaterial({ color: 0x8d6748 });
-      const orangeBaseMat = new THREE.MeshLambertMaterial({ color: 0xfb923c });
-      const steelRodMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.82, roughness: 0.2 });
+      const creamWallMat = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
+      const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0x8d6748 });
+      const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+      const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
 
-      const crossingMustardWallMat = new THREE.MeshLambertMaterial({ color: 0x8c673b });
-      const whiteCreamWaveMat      = new THREE.MeshLambertMaterial({ color: 0xf8f3e6 });
-      const reddishBrownCurbMat    = new THREE.MeshLambertMaterial({ color: 0x6b2f24 });
-      const vCutPillarBeigeMat     = new THREE.MeshLambertMaterial({ color: 0xc2b092 });
-      const whitePlanterMat        = new THREE.MeshLambertMaterial({ color: 0xebe8e1 });
+      const crossingMustardWallMat = new THREE.MeshBasicMaterial({ color: 0x8c673b });
+      const whiteCreamWaveMat      = new THREE.MeshBasicMaterial({ color: 0xf8f3e6 });
+      const reddishBrownCurbMat    = new THREE.MeshBasicMaterial({ color: 0xc85a32 });
+      const vCutPillarBeigeMat     = new THREE.MeshBasicMaterial({ color: 0xc2b092 });
+      const whitePlanterMat        = new THREE.MeshBasicMaterial({ color: 0xebe8e1 });
 
-      const rampGreyStripMat       = new THREE.MeshLambertMaterial({ color: 0x8c939c });
-      const rampCreamStripMat      = new THREE.MeshLambertMaterial({ color: 0xb89f74 });
-      const rampWalkwayCreamMat    = new THREE.MeshLambertMaterial({ color: 0xc5b599 });
-      const darkDrainBaseMat       = new THREE.MeshLambertMaterial({ color: 0x26292e });
-      const blackPoleMat           = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.5, roughness: 0.4 });
+      // Matched to left ramp wall color combination in the screenshot: cool slate-grey + soft cream-yellow strips
+      const rampGreyStripMat       = new THREE.MeshBasicMaterial({ color: 0x9fb2be });
+      const rampCreamStripMat      = new THREE.MeshBasicMaterial({ color: 0xf3e5ab });
+      const rampWalkwayCreamMat    = new THREE.MeshBasicMaterial({ color: 0xd5d0c5 });
+      const darkDrainBaseMat       = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const blackPoleMat           = new THREE.MeshBasicMaterial({ color: 0x18181b });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -709,8 +710,8 @@
       addPlainRoad(0, Z_AERODROME_CENTER - 190, 0, Z_JUNCTION - 180, 42, "Main Kota Corridor (North)");
 
       (function buildGrandGate() {
-        const gateMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-        const archMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+        const gateMat = new THREE.MeshBasicMaterial({ color: 0xd97706 });
+        const archMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
         [-28, 28].forEach(gx => {
           const col = new THREE.Mesh(unitBoxGeo, gateMat);
           col.scale.set(8, 30, 8);
@@ -958,7 +959,7 @@
         return grp;
       }
 
-      // Identical color & strip pattern on both left and right ramp walls
+      // Same color combination on both left & right ramp walls matching the left wall in the screenshot[span_2](start_span)[span_2](end_span)
       function buildExactRampWallSection(wallX, yBase, zPos, segLen, inwardSign, stepIndex) {
         const grp = new THREE.Group();
         const wallH = Math.max(1.2, 0.25 - yBase);
@@ -1516,12 +1517,12 @@
 
       addSmallCircleAt(0, Z_JDB, 5, 36, "जेडीबी कॉलेज सर्कल (217s)");
       addSmallCircleAt(0, Z_JUNCTION, 6, 42, "कोटा जंक्शन स्टेशन (257s)");
-      const stationBld = new THREE.Mesh(unitBoxGeo, new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
+      const stationBld = new THREE.Mesh(unitBoxGeo, new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
       stationBld.scale.set(160, 26, 44);
       stationBld.position.set(0, 13, Z_JUNCTION - 105);
       cityGroup.add(stationBld);
 
-      const colMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
+      const colMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
       for (let bz = Z_JUNCTION + 160; bz <= Z_GATE - 160; bz += 260) {
         if (Math.abs(bz - Z_AERODROME_CENTER) < 240) continue;
         [-115, 115].forEach(bx => {
