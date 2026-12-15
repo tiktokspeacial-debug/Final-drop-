@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v96.0 (7 Body Colors + 7 FORTUNER Badge Colors)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v97.0 (New Fortuner 3D • 7 Body & 7 Badge Colors with Black & White)</div>
   </div>
 
   <div id="matchLoad">
@@ -297,11 +297,11 @@
 
       <div class="custom-panel" id="fortunerCustomPanel">
         <div>
-          <div class="custom-row-title">🎨 FORTUNER BODY COLOR (7 Rare Colors): <span id="activeBodyColorName"></span></div>
+          <div class="custom-row-title">🎨 FORTUNER BODY COLOR (7 Colors • Black & White Compulsory): <span id="activeBodyColorName"></span></div>
           <div class="swatch-grid" id="bodyColorSwatches"></div>
         </div>
         <div>
-          <div class="custom-row-title">🏷️ "FORTUNER" BADGE / NAME COLOR (7 Rare Colors): <span id="activeBadgeColorName"></span></div>
+          <div class="custom-row-title">🏷️ "FORTUNER" BADGE / NAME COLOR (7 Colors • Black & White Compulsory): <span id="activeBadgeColorName"></span></div>
           <div class="swatch-grid" id="badgeColorSwatches"></div>
         </div>
       </div>
@@ -317,7 +317,7 @@
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
           <b>1. Toyota Fortuner 3D SUV Drive</b>
-          <span style="color:#fde047;">Customize 7 body colors & 7 FORTUNER badge colors in Car Shop and drive across Kota Corridor!</span>
+          <span style="color:#fde047;">Customize 7 body colors & 7 FORTUNER badge colors (Black & White compulsory) in Car Shop and drive across Kota Corridor!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -386,24 +386,26 @@
 
       const BASE_RATE = 34;
 
+      // 7 Body Colors (Black & White Compulsory)
       const FORTUNER_BODY_COLORS = [
-        { name: "Avant-Garde Bronze", hex: 0x6b5b4b, css: "#6b5b4b" },
-        { name: "Attitude Black",      hex: 0x14171d, css: "#14171d" },
-        { name: "Super White",         hex: 0xf8fafc, css: "#f8fafc" },
-        { name: "Silver Metallic",     hex: 0xcbd5e1, css: "#cbd5e1" },
-        { name: "Crimson Red",         hex: 0xdc2626, css: "#dc2626" },
-        { name: "Royal Blue",          hex: 0x1d4ed8, css: "#1d4ed8" },
-        { name: "Champagne Gold",      hex: 0xd4af37, css: "#d4af37" }
+        { name: "Avant-Garde Bronze", hex: 0x946a43, css: "#946a43" },
+        { name: "Attitude Black",     hex: 0x111317, css: "#111317" },
+        { name: "Super White",        hex: 0xf8fafc, css: "#f8fafc" },
+        { name: "Silver Metallic",    hex: 0xcbd5e1, css: "#cbd5e1" },
+        { name: "Crimson Red",        hex: 0xdc2626, css: "#dc2626" },
+        { name: "Royal Blue",         hex: 0x1d4ed8, css: "#1d4ed8" },
+        { name: "Champagne Gold",     hex: 0xd4af37, css: "#d4af37" }
       ];
 
+      // 7 "FORTUNER" Badge / Name Colors (Black & White Compulsory)
       const FORTUNER_BADGE_COLORS = [
-        { name: "Champagne Gold", hex: 0xfacc15, css: "#facc15" },
-        { name: "Silver Chrome",  hex: 0xe2e8f0, css: "#e2e8f0" },
-        { name: "Sport Red",      hex: 0xff2a4b, css: "#ff2a4b" },
-        { name: "Sky Blue",       hex: 0x38bdf8, css: "#38bdf8" },
-        { name: "Emerald Green",  hex: 0x22c55e, css: "#22c55e" },
-        { name: "Pearl White",    hex: 0xffffff, css: "#ffffff" },
-        { name: "Sunset Orange",  hex: 0xf97316, css: "#f97316" }
+        { name: "Champagne Gold", hex: 0xf6d879, textColor: "#f6d879", css: "#f6d879" },
+        { name: "Pearl White",    hex: 0xffffff, textColor: "#ffffff", css: "#ffffff" },
+        { name: "Obsidian Black", hex: 0x090a0d, textColor: "#090a0d", css: "#090a0d" },
+        { name: "Silver Chrome",  hex: 0xe2e8f0, textColor: "#e2e8f0", css: "#e2e8f0" },
+        { name: "Sport Red",      hex: 0xff2a4b, textColor: "#ff2a4b", css: "#ff2a4b" },
+        { name: "Sky Blue",       hex: 0x38bdf8, textColor: "#38bdf8", css: "#38bdf8" },
+        { name: "Sunset Orange",  hex: 0xf97316, textColor: "#f97316", css: "#f97316" }
       ];
 
       const CARS = [
@@ -412,7 +414,7 @@
         { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 72, accel: 30 },
         { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 74, accel: 31 },
         { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 76, accel: 32 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x6b5b4b, top: 82, accel: 35, fortuner: true, rare: true },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x946a43, top: 82, accel: 35, fortuner: true, rare: true },
         { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 80, accel: 34 },
         { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 82, accel: 35 },
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
@@ -445,8 +447,8 @@
       function getFortunerBodyColor() {
         return FORTUNER_BODY_COLORS[fortunerBodyIdx].hex;
       }
-      function getFortunerBadgeColor() {
-        return FORTUNER_BADGE_COLORS[fortunerBadgeIdx].hex;
+      function getFortunerBadgeObj() {
+        return FORTUNER_BADGE_COLORS[fortunerBadgeIdx];
       }
 
       window.saveState = function() {
@@ -559,158 +561,235 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // Detailed 3D Toyota Fortuner SUV with customizable 7 Body Colors & 7 FORTUNER Badge/Name Colors
+      // Helper textures for the new 3D Toyota Fortuner
+      function createFrontTextTexture(text, fontSize, color) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 96;
+        const ctx = canvas.getContext("2d");
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+
+        ctx.fillStyle = color;
+        ctx.font = `800 ${fontSize}px "Segoe UI", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        return texture;
+      }
+
+      function createPlateTexture(badgeTextColor) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 96;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+        ctx.fillStyle = badgeTextColor || "#0f172a";
+        ctx.font = "bold 34px \"Segoe UI\", Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("FORTUNER", canvas.width / 2, canvas.height / 2 + 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        return texture;
+      }
+
+      // Replaced 3D Toyota Fortuner SUV Model with 7 Body Colors & 7 Badge Colors
       function buildToyotaFortunerMesh(spec) {
         const g = new THREE.Group();
-        const bodyHex = (spec.id === selectedCarId || spec.useCustomFortuner) ? getFortunerBodyColor() : spec.color;
-        const badgeHex = (spec.id === selectedCarId || spec.useCustomFortuner) ? getFortunerBadgeColor() : 0xfacc15;
+        const useCustom = (spec.id === selectedCarId || spec.useCustomFortuner);
+        const bodyHex = useCustom ? getFortunerBodyColor() : spec.color;
+        const badgeObj = useCustom ? getFortunerBadgeObj() : FORTUNER_BADGE_COLORS[0];
 
-        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, metalness: 0.62, roughness: 0.24 });
-        const trimDarkMat = new THREE.MeshStandardMaterial({ color: 0x11151c, metalness: 0.35, roughness: 0.55 });
-        const grilleMeshMat = new THREE.MeshStandardMaterial({ color: 0x1a1f29, metalness: 0.45, roughness: 0.4 });
-        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
-        const badgeMat = new THREE.MeshStandardMaterial({ color: badgeHex, metalness: 0.85, roughness: 0.18 });
-        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b121c, metalness: 0.86, roughness: 0.12 });
-        const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const fogAmberMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-        const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: bodyHex,
+          metalness: 0.48,
+          roughness: 0.28
+        });
+        const darkGlassMat = new THREE.MeshStandardMaterial({
+          color: 0x090c10,
+          metalness: 0.25,
+          roughness: 0.12
+        });
+        const trimBlackMat = new THREE.MeshStandardMaterial({
+          color: 0x161920,
+          roughness: 0.65
+        });
+        const badgeMat = new THREE.MeshStandardMaterial({
+          color: badgeObj.hex,
+          metalness: 0.82,
+          roughness: 0.22
+        });
+        const headlightMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xe0f2fe,
+          emissiveIntensity: 1.35
+        });
+        const taillightMat = new THREE.MeshStandardMaterial({
+          color: 0xdc2626,
+          emissive: 0x991b1b,
+          emissiveIntensity: 0.85
+        });
 
-        // Lower body & front/rear skid bumper
-        const lowerChassis = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.56, 4.92), bodyMat);
-        lowerChassis.position.set(0, 0.72, 0.02);
-        g.add(lowerChassis);
+        // Lower Main Body
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 4.1), bodyMat);
+        chassis.position.set(0, 0.78, 0);
+        g.add(chassis);
 
-        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.28, 0.34), trimDarkMat);
-        frontBumper.position.set(0, 0.50, -2.38);
-        const frontSkid = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.08, 0.26), chromeMat);
-        frontSkid.position.set(0, 0.38, -2.44);
-
-        const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.28, 0.30), trimDarkMat);
-        rearBumper.position.set(0, 0.52, 2.42);
-        g.add(frontBumper, frontSkid, rearBumper);
-
-        // Tall Fortuner hood with center power bulge & raised "FORTUNER" lettering badge
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 1.62), bodyMat);
-        hood.position.set(0, 1.04, -1.52);
-        hood.rotation.x = 0.04;
+        // Clean Smooth Bonnet / Hood
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 1.44), bodyMat);
+        hood.position.set(0, 1.13, 1.33);
         g.add(hood);
 
-        const hoodBulge = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 1.38), bodyMat);
-        hoodBulge.position.set(0, 1.16, -1.48);
-        hoodBulge.rotation.x = 0.03;
-        g.add(hoodBulge);
-
-        // Raised "FORTUNER" letters across front hood lip
-        const badgePlate = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.08, 0.12), trimDarkMat);
-        badgePlate.position.set(0, 1.14, -2.28);
-        badgePlate.rotation.x = 0.06;
-        g.add(badgePlate);
-
-        const letterCount = 8;
-        const letterSpan = 0.94;
-        const letterStep = letterSpan / (letterCount - 1);
-        for (let i = 0; i < letterCount; i++) {
-          const lx = -letterSpan / 2 + i * letterStep;
-          const letterBar = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.14), badgeMat);
-          letterBar.position.set(lx, 1.19, -2.28);
-          letterBar.rotation.x = 0.06;
-          g.add(letterBar);
-        }
-
-        // Signature Fortuner front grille with thick surround & horizontal bars
-        const grilleOuter = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.44, 0.14), chromeMat);
-        grilleOuter.position.set(0, 0.84, -2.46);
-        const grilleInner = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.34, 0.16), grilleMeshMat);
-        grilleInner.position.set(0, 0.84, -2.47);
-        g.add(grilleOuter, grilleInner);
-
-        [-0.08, 0.08].forEach((gy) => {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.035, 0.17), chromeMat);
-          bar.position.set(0, 0.84 + gy, -2.475);
-          g.add(bar);
+        // Front Nose "FORTUNER" Lettering (Centered above headlights & grille)
+        const frontTextMat = new THREE.MeshStandardMaterial({
+          map: createFrontTextTexture("F O R T U N E R", 46, badgeObj.textColor),
+          transparent: true,
+          metalness: 0.75,
+          roughness: 0.2
         });
+        const frontTextMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.18), frontTextMat);
+        frontTextMesh.position.set(0, 1.12, 2.056);
+        g.add(frontTextMesh);
 
-        // Sharp LED headlights, fog lamps & rear LED tail lamps
-        [-0.84, 0.84].forEach((lx) => {
-          const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.18), ledWhiteMat);
-          headLight.position.set(lx, 0.94, -2.38);
-          headLight.rotation.y = lx < 0 ? 0.14 : -0.14;
+        // Sleek Tinted Cabin + Roof Cap
+        const cabinGeo = new THREE.CylinderGeometry(0.86, 1.05, 0.56, 4);
+        cabinGeo.rotateY(Math.PI / 4);
+        cabinGeo.scale(1.22, 1, 1.66);
+        const cabin = new THREE.Mesh(cabinGeo, darkGlassMat);
+        cabin.position.set(0, 1.38, -0.24);
+        g.add(cabin);
 
-          const fogLamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.12), fogAmberMat);
-          fogLamp.position.set(lx * 1.04, 0.52, -2.52);
+        const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.05, 1.98), bodyMat);
+        roofCap.position.set(0, 1.665, -0.24);
+        g.add(roofCap);
 
-          const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.10), tailRedMat);
-          tailLight.position.set(lx, 0.96, 2.46);
+        // Front Grille
+        const grille = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.34, 0.08), trimBlackMat);
+        grille.position.set(0, 0.84, 2.05);
+        g.add(grille);
 
-          g.add(headLight, fogLamp, tailLight);
+        // Front Logo using Badge Color
+        const frontLogoGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.09, 24);
+        frontLogoGeo.rotateX(Math.PI / 2);
+        const frontLogo = new THREE.Mesh(frontLogoGeo, badgeMat);
+        frontLogo.position.set(0, 0.86, 2.06);
+        g.add(frontLogo);
+
+        // Main LED Headlights
+        const hlGeo = new THREE.BoxGeometry(0.36, 0.12, 0.08);
+        const hlLeft = new THREE.Mesh(hlGeo, headlightMat);
+        hlLeft.position.set(-0.74, 0.90, 2.05);
+        const hlRight = new THREE.Mesh(hlGeo, headlightMat);
+        hlRight.position.set(0.74, 0.90, 2.05);
+        g.add(hlLeft, hlRight);
+
+        // Lower Fog Lamps
+        const fogGeo = new THREE.BoxGeometry(0.14, 0.14, 0.08);
+        const fogLeft = new THREE.Mesh(fogGeo, headlightMat);
+        fogLeft.position.set(-0.76, 0.62, 2.05);
+        const fogRight = new THREE.Mesh(fogGeo, headlightMat);
+        fogRight.position.set(0.76, 0.62, 2.05);
+        g.add(fogLeft, fogRight);
+
+        // Front Bumper & License Plate
+        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.18), trimBlackMat);
+        frontBumper.position.set(0, 0.50, 2.04);
+        g.add(frontBumper);
+
+        const plateMat = new THREE.MeshStandardMaterial({
+          map: createPlateTexture(badgeObj.textColor),
+          roughness: 0.35
         });
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.20, 0.04), plateMat);
+        plate.position.set(0, 0.58, 2.13);
+        g.add(plate);
 
-        // Tall SUV cabin, glass, roof & roof rails
-        const cabinBody = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.56, 2.38), bodyMat);
-        cabinBody.position.set(0, 1.28, 0.24);
-        g.add(cabinBody);
+        // Side Skirt Step
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 2.1), trimBlackMat);
+        skirt.position.set(0, 0.45, 0);
+        g.add(skirt);
 
-        const cabinGlass = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.44, 2.04), glassMat);
-        cabinGlass.position.set(0, 1.30, 0.22);
-        g.add(cabinGlass);
+        // Rear Bumper & Taillights
+        const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 0.18), trimBlackMat);
+        rearBumper.position.set(0, 0.52, -2.04);
+        g.add(rearBumper);
 
-        const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.10, 2.16), bodyMat);
-        roofPanel.position.set(0, 1.58, 0.24);
-        g.add(roofPanel);
+        const tlGeo = new THREE.BoxGeometry(0.42, 0.14, 0.08);
+        const tlLeft = new THREE.Mesh(tlGeo, taillightMat);
+        tlLeft.position.set(-0.7, 0.92, -2.05);
+        const tlRight = new THREE.Mesh(tlGeo, taillightMat);
+        tlRight.position.set(0.7, 0.92, -2.05);
+        g.add(tlLeft, tlRight);
 
-        const rearSpoiler = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.09, 0.34), bodyMat);
-        rearSpoiler.position.set(0, 1.56, 1.36);
-        rearSpoiler.rotation.x = 0.16;
-        g.add(rearSpoiler);
+        // Rounded Side Mirrors
+        const mirrorGeo = new THREE.SphereGeometry(0.13, 16, 12);
+        mirrorGeo.scale(1.15, 0.72, 0.9);
+        const mirrorLeft = new THREE.Mesh(mirrorGeo, bodyMat);
+        mirrorLeft.position.set(-1.05, 1.12, 0.65);
+        const mirrorRight = new THREE.Mesh(mirrorGeo, bodyMat);
+        mirrorRight.position.set(1.05, 1.12, 0.65);
+        g.add(mirrorLeft, mirrorRight);
 
-        [-0.78, 0.78].forEach((rx) => {
-          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.92), trimDarkMat);
-          rail.position.set(rx, 1.66, 0.24);
-          g.add(rail);
-        });
-
-        [-1.12, 1.12].forEach((sx) => {
-          const sideStep = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 1.72), trimDarkMat);
-          sideStep.position.set(sx, 0.42, 0.06);
-          g.add(sideStep);
-
-          const sideMirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.24), bodyMat);
-          sideMirror.position.set(sx * 1.04, 1.16, -0.82);
-          g.add(sideMirror);
-        });
-
+        // Nitro Flames (at rear -Z)
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.88, 8), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.56, 0.46, 2.66); flameL.visible = false;
-        const flameR = flameL.clone(); flameR.position.x = 0.56;
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.82, 8), flameMat);
+        flameL.rotation.x = -Math.PI / 2; flameL.position.set(-0.46, 0.48, -2.45); flameL.visible = false;
+        const flameR = flameL.clone(); flameR.position.x = 0.46;
         g.add(flameL, flameR);
         g.userData.flames = [flameL, flameR];
 
-        const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-        const alloyMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
-        const wGeo = new THREE.CylinderGeometry(0.47, 0.47, 0.36, 20); wGeo.rotateZ(Math.PI / 2);
-        const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.38, 12); hubGeo.rotateZ(Math.PI / 2);
-        const spokeGeo = new THREE.BoxGeometry(0.40, 0.66, 0.11);
+        // Wheels & Wheel Arches
+        const tireMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.85 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.3 });
+        const hubMat = trimBlackMat;
+
+        const wGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.32, 28); wGeo.rotateZ(Math.PI / 2);
+        const rGeo = new THREE.CylinderGeometry(0.29, 0.29, 0.34, 14); rGeo.rotateZ(Math.PI / 2);
+        const hGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.36, 12); hGeo.rotateZ(Math.PI / 2);
 
         const frontWheels = [];
         const allWheels = [];
-        [[-1.08, 0.47, -1.52, true], [1.08, 0.47, -1.52, true], [-1.08, 0.47, 1.52, false], [1.08, 0.47, 1.52, false]].forEach(([wx, wy, wz, isFront]) => {
+        [
+          [-0.92, 0.46, 1.32, true],
+          [0.92, 0.46, 1.32, true],
+          [-0.92, 0.46, -1.32, false],
+          [0.92, 0.46, -1.32, false]
+        ].forEach(([wx, wy, wz, isFront]) => {
           const pivot = new THREE.Group();
           pivot.position.set(wx, wy, wz);
           const wheel = new THREE.Group();
-          const tire = new THREE.Mesh(wGeo, tireMat);
-          const hub = new THREE.Mesh(hubGeo, alloyMat);
-          wheel.add(tire, hub);
-          for (let sp = 0; sp < 6; sp++) {
-            const spoke = new THREE.Mesh(spokeGeo, alloyMat);
-            spoke.rotation.x = (sp * Math.PI) / 6;
-            wheel.add(spoke);
-          }
+          wheel.add(
+            new THREE.Mesh(wGeo, tireMat),
+            new THREE.Mesh(rGeo, rimMat),
+            new THREE.Mesh(hGeo, hubMat)
+          );
           pivot.add(wheel);
           g.add(pivot);
           allWheels.push(wheel);
           if (isFront) frontWheels.push(pivot);
+
+          const archGeo = new THREE.TorusGeometry(0.51, 0.07, 10, 24, Math.PI);
+          archGeo.rotateY(Math.PI / 2);
+          const arch = new THREE.Mesh(archGeo, trimBlackMat);
+          arch.position.set(wx + (wx < 0 ? -0.02 : 0.02), wy, wz);
+          g.add(arch);
         });
+
         g.userData.frontWheels = frontWheels;
         g.userData.allWheels = allWheels;
         return g;
