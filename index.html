@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Smooth White Wave & Vibration Fix</title>
+  <title>Kota Turbo 3D - Matching Ramp Walls & Zero Screen Vibration</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -217,16 +217,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • SMOOTH WHITE WAVE & VIBRATION FIX</p>
+      <p>GOBARIYA UNDERPASS • MATCHING RAMP WALLS & ZERO VIBRATION</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v67.0 (Green Line Removed, Wide Smooth White Wave & Driving Vibration Fix)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v68.0 (Identical Left & Right Ramp Wall Pattern + Rock-Steady Non-Vibrating Camera & Physics)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Smooth White Wave • Vibration-Free Driving • Gobariya Underpass</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Matching Ramp Walls • Smooth Driving • Gobariya Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -282,8 +282,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card">
-          <b>1. Gobariya Underpass Smooth White Wave</b>
-          <span style="color:#94a3b8;">Wide smooth white-cream wave without green line and smooth camera/physics!</span>
+          <b>1. Gobariya Underpass Identical Ramp Walls</b>
+          <span style="color:#94a3b8;">Left and right ramp walls use the exact same pattern, colors, and zero-vibration physics!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -456,6 +456,8 @@
       let isOrbitDragging = false;
       let lastOrbitX = 0, lastOrbitY = 0;
       const camLookTarget = new THREE.Vector3(0, 1.2, 0);
+      const desiredCamPos = new THREE.Vector3(0, 4.2, 8.2);
+      const desiredLookPos = new THREE.Vector3(0, 1.2, 0);
 
       const CAM_NAMES = ["CHASE", "HOOD", "FULL VIEW"];
       window.cycleCamera = function() {
@@ -858,7 +860,6 @@
         return pg;
       }
 
-      // Smooth wide white-cream wave without green line below it[span_3](start_span)[span_3](end_span)
       function buildCrossingWallDecor(wallX, yFloor, zStart, zEnd, inwardSign) {
         const grp = new THREE.Group();
         const spanZ = Math.abs(zStart - zEnd);
@@ -957,6 +958,7 @@
         return grp;
       }
 
+      // Identical color & strip pattern on both left and right ramp walls
       function buildExactRampWallSection(wallX, yBase, zPos, segLen, inwardSign, stepIndex) {
         const grp = new THREE.Group();
         const wallH = Math.max(1.2, 0.25 - yBase);
@@ -968,14 +970,15 @@
 
         const stripsPerSeg = 4;
         const singleStripZ = segLen / stripsPerSeg;
+        const stripH = Math.max(0.6, wallH - 0.55);
         for (let s = 0; s < stripsPerSeg; s++) {
           const sz = (zPos + segLen / 2) - (s + 0.5) * singleStripZ;
           const isCream = ((stepIndex * stripsPerSeg + s) % 2 === 1);
           const stripMat = isCream ? rampCreamStripMat : rampGreyStripMat;
 
           const vStrip = new THREE.Mesh(unitBoxGeo, stripMat);
-          vStrip.scale.set(0.14, Math.max(0.6, wallH - 0.55), singleStripZ * 0.94);
-          vStrip.position.set(wallX + inwardSign * 0.50, yBase + 0.45 + Math.max(0.6, wallH - 0.55) / 2, sz);
+          vStrip.scale.set(0.14, stripH, singleStripZ * 0.94);
+          vStrip.position.set(wallX + inwardSign * 0.50, yBase + 0.45 + stripH / 2, sz);
           grp.add(vStrip);
         }
 
@@ -1176,7 +1179,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Smooth White Wave)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Matching Ramp Walls)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1805,6 +1808,7 @@
         playerUpperLocked = false;
         camMode = 0;
         camLookTarget.set(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
+        camera.position.set(playerMesh.position.x, playerMesh.position.y + 4.2, playerMesh.position.z + 8.2);
         document.getElementById("camBtn").textContent = "📷 CAM: CHASE";
 
         currentTaskIdx = 0;
@@ -1898,7 +1902,7 @@
             if (carSpeed > 0.5) carSpeed = Math.max(0, carSpeed - 48 * dt);
             else carSpeed = Math.max(-32, carSpeed - 24 * dt);
           } else {
-            carSpeed *= Math.pow(0.28, dt);
+            carSpeed *= Math.exp(-3.2 * dt);
             if (Math.abs(carSpeed) < 0.08) carSpeed = 0;
           }
 
@@ -1915,8 +1919,8 @@
 
           const pState = { get upperLocked() { return playerUpperLocked; }, set upperLocked(v) { playerUpperLocked = v; } };
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
-          const yBlend = Math.min(1, dt * 22);
-          playerMesh.position.y += (elev.y - playerMesh.position.y) * yBlend;
+          const yAlpha = 1 - Math.exp(-28 * dt);
+          playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
           playerMesh.rotation.y = carYaw;
 
           if (playerMesh.userData.frontWheels) {
@@ -1933,17 +1937,20 @@
             const insideUnderpass = playerMesh.position.y < -1.2;
             const camDist = insideUnderpass ? 7.2 : (nitroActive ? 9.8 : 8.2);
             const camHeight = insideUnderpass ? 3.2 : 4.2;
-            const desiredCamPos = new THREE.Vector3(
+            desiredCamPos.set(
               playerMesh.position.x + Math.sin(carYaw) * camDist,
               playerMesh.position.y + camHeight,
               playerMesh.position.z + Math.cos(carYaw) * camDist
             );
-            camera.position.lerp(desiredCamPos, Math.min(1, dt * 14));
-            camLookTarget.lerp(new THREE.Vector3(
+            desiredLookPos.set(
               playerMesh.position.x,
               playerMesh.position.y + 1.2,
               playerMesh.position.z
-            ), Math.min(1, dt * 18));
+            );
+            const posAlpha = 1 - Math.exp(-16 * dt);
+            const lookAlpha = 1 - Math.exp(-22 * dt);
+            camera.position.lerp(desiredCamPos, posAlpha);
+            camLookTarget.lerp(desiredLookPos, lookAlpha);
             camera.lookAt(camLookTarget);
           } else if (camMode === 1) {
             camera.position.set(
@@ -1959,16 +1966,18 @@
           } else {
             const totalAngle = carYaw + fullViewOrbitYaw;
             const radius = fullViewHeight * 0.85;
-            camera.position.lerp(new THREE.Vector3(
+            desiredCamPos.set(
               playerMesh.position.x + Math.sin(totalAngle) * radius,
               playerMesh.position.y + fullViewHeight,
               playerMesh.position.z + Math.cos(totalAngle) * radius
-            ), Math.min(1, dt * 12));
-            camLookTarget.lerp(new THREE.Vector3(
+            );
+            desiredLookPos.set(
               playerMesh.position.x,
               playerMesh.position.y + 2,
               playerMesh.position.z
-            ), Math.min(1, dt * 15));
+            );
+            camera.position.lerp(desiredCamPos, 1 - Math.exp(-14 * dt));
+            camLookTarget.lerp(desiredLookPos, 1 - Math.exp(-18 * dt));
             camera.lookAt(camLookTarget);
           }
 
