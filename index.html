@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.14 (Full HTML • Symmetrical Curved Roads & White Markings)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.15 (Corner-Matched Service Roads & Visible Drivable Lanes)</div>
   </div>
 
   <div id="matchLoad">
@@ -985,7 +985,7 @@
         return sp;
       }
 
-      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.265) {
+      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.305) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         if (len < 2) return;
@@ -996,7 +996,7 @@
         const edgeOffset = width * 0.44;
         [-edgeOffset, edgeOffset].forEach((off) => {
           const edgeStripe = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-          edgeStripe.scale.set(0.45, 0.04, len);
+          edgeStripe.scale.set(0.5, 0.05, len);
           edgeStripe.position.set(mx + perpX * off, yTop, mz + perpZ * off);
           edgeStripe.rotation.y = yaw;
           cityGroup.add(edgeStripe);
@@ -1010,14 +1010,14 @@
         for (let i = 0; i < count; i++) {
           const dCenter = -len / 2 + (i + 0.5) * step;
           const dash = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-          dash.scale.set(0.36, 0.04, dashLen);
+          dash.scale.set(0.4, 0.05, dashLen);
           dash.position.set(mx + dirX * dCenter, yTop, mz + dirZ * dCenter);
           dash.rotation.y = yaw;
           cityGroup.add(dash);
         }
       }
 
-      function addPlainRoad(x1, z1, x2, z2, width = 42, label = "", withWhiteMarks = false) {
+      function addPlainRoad(x1, z1, x2, z2, width = 42, label = "", withWhiteMarks = false, yTop = 0.25) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         const ang = Math.atan2(dx, dz);
@@ -1025,12 +1025,12 @@
 
         const road = new THREE.Mesh(unitBoxGeo, plainDamarMat);
         road.scale.set(width, 0.25, len);
-        road.position.set(mx, 0.125, mz);
+        road.position.set(mx, yTop - 0.125, mz);
         road.rotation.y = ang;
         cityGroup.add(road);
 
         if (withWhiteMarks) {
-          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, 0.265);
+          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.03);
         }
 
         if (label) {
@@ -1834,6 +1834,7 @@
         return tGrp;
       }
 
+      // Corner-aligned symmetrical service roads (visible on top of ground, matched to bridge/underpass corners)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1844,40 +1845,44 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        // 4 Symmetrical Curved Roads: same width & curve starting from junction edges
+        // 4 Symmetrical Service Roads aligned with left/right bridge corners & outer road edges
         const srvRoadWidth = 22;
-        const xStartInner = 11;
-        const xMidCurve = 58;
-        const xEndOuter = outerRoadStart + 16;
-        const zMidCurveOffset = 88;
-        const zEndOuterOffset = 22;
+        const xCornerBridge = 21;   // aligns with bridge/underpass edge
+        const xMidCurve = 62;
+        const xEndOuter = outerRoadStart + 10;
+        const zMidCurveOffset = 92;
+        const zEndOuterOffset = 21;
 
         const fourSymmetricalCurvedRoads = [
+          // South-West road (starts from bridge/junction corner, curves smoothly to West outer road)
           [
-            new THREE.Vector3(-xStartInner, 0.25, zSouthConnect),
-            new THREE.Vector3(-xMidCurve, 0.25, cz + zMidCurveOffset),
-            new THREE.Vector3(-xEndOuter, 0.25, cz + zEndOuterOffset)
+            new THREE.Vector3(-xCornerBridge, 0.28, zSouthConnect),
+            new THREE.Vector3(-xMidCurve, 0.28, cz + zMidCurveOffset),
+            new THREE.Vector3(-xEndOuter, 0.28, cz + zEndOuterOffset)
           ],
+          // South-East road (starts from right bridge corner, curves smoothly to East outer road)
           [
-            new THREE.Vector3(xStartInner, 0.25, zSouthConnect),
-            new THREE.Vector3(xMidCurve, 0.25, cz + zMidCurveOffset),
-            new THREE.Vector3(xEndOuter, 0.25, cz + zEndOuterOffset)
+            new THREE.Vector3(xCornerBridge, 0.28, zSouthConnect),
+            new THREE.Vector3(xMidCurve, 0.28, cz + zMidCurveOffset),
+            new THREE.Vector3(xEndOuter, 0.28, cz + zEndOuterOffset)
           ],
+          // North-West road (starts from North bridge corner, curves smoothly to West outer road)
           [
-            new THREE.Vector3(-xStartInner, 0.25, zNorthConnect),
-            new THREE.Vector3(-xMidCurve, 0.25, cz - zMidCurveOffset),
-            new THREE.Vector3(-xEndOuter, 0.25, cz - zEndOuterOffset)
+            new THREE.Vector3(-xCornerBridge, 0.28, zNorthConnect),
+            new THREE.Vector3(-xMidCurve, 0.28, cz - zMidCurveOffset),
+            new THREE.Vector3(-xEndOuter, 0.28, cz - zEndOuterOffset)
           ],
+          // North-East road (starts from North bridge corner, curves smoothly to East outer road)
           [
-            new THREE.Vector3(xStartInner, 0.25, zNorthConnect),
-            new THREE.Vector3(xMidCurve, 0.25, cz - zMidCurveOffset),
-            new THREE.Vector3(xEndOuter, 0.25, cz - zEndOuterOffset)
+            new THREE.Vector3(xCornerBridge, 0.28, zNorthConnect),
+            new THREE.Vector3(xMidCurve, 0.28, cz - zMidCurveOffset),
+            new THREE.Vector3(xEndOuter, 0.28, cz - zEndOuterOffset)
           ]
         ];
 
         fourSymmetricalCurvedRoads.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
-          const segs = 64;
+          const segs = 68;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
@@ -1886,15 +1891,16 @@
             const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
 
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(srvRoadWidth, 0.25, len);
-            roadMesh.position.set(mx, 0.125, mz);
+            roadMesh.scale.set(srvRoadWidth, 0.26, len);
+            roadMesh.position.set(mx, 0.15, mz);
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
 
-            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.265);
+            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.30);
           }
         });
 
+        // Curved Flyover Bridges
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1967,6 +1973,7 @@
           });
         });
 
+        // Underpass & Tapered Walls
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -2037,8 +2044,8 @@
           tag: " (Aerodrome Wide Underpass)"
         });
 
-        addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true);
-        addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true);
+        addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true, 0.28);
+        addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true, 0.28);
 
         const flyoverTopY = peakH + 0.25;
         const monumentGrp = new THREE.Group();
@@ -2066,7 +2073,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (समान कर्व रोड्स • फ़िनिश्ड जंक्शन)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (कॉर्नर-मैच्ड रोड्स • साफ़ रास्ता)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
