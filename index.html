@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Toyota Fortuner 3D</title>
+  <title>Kota Turbo 3D - True Coupe Jaguar F-Type</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -101,7 +101,7 @@
       display: none; justify-content: center; align-items: center; padding: 16px;
     }
     .modal-box {
-      width: min(94%, 720px); max-height: 88%; overflow-y: auto;
+      width: min(92%, 680px); max-height: 86%; overflow-y: auto;
       background: #0f172a; border: 1px solid rgba(56,189,248,0.4);
       border-radius: 16px; padding: 16px;
     }
@@ -123,27 +123,27 @@
     .car-card button.owned { background: #16a34a; }
     .car-card button.selected { background: #f59e0b; color: #000; }
 
-    .custom-panel {
-      margin-top: 14px; padding: 12px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(250, 204, 21, 0.45);
-      display: flex; flex-direction: column; gap: 12px;
+    .jag-custom-box {
+      margin-top: 4px; padding: 6px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(250, 204, 21, 0.35);
     }
-    .custom-row-title {
-      font-size: 12px; font-weight: 800; color: #fde047; margin-bottom: 6px; letter-spacing: 0.4px;
+    .jag-custom-title {
+      font-size: 10px; font-weight: 800; color: #fde047; margin-bottom: 5px; letter-spacing: 0.4px;
     }
-    .swatch-grid {
-      display: flex; flex-wrap: wrap; gap: 8px;
+    .jag-swatches {
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
     }
-    .swatch-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
-      background: #1e293b; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+    .jag-swatch {
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.45); transition: transform 0.12s ease, border-color 0.12s ease;
     }
-    .swatch-btn.active {
-      border: 2px solid #fde047; background: #334155; box-shadow: 0 0 10px rgba(250,204,21,0.35);
+    .jag-swatch:active { transform: scale(0.92); }
+    .jag-swatch.active {
+      border-color: #fde047; transform: scale(1.12);
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
     }
-    .swatch-dot {
-      width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.6); flex-shrink: 0;
+    .jag-color-label {
+      font-size: 11px; color: #e2e8f0; font-weight: 700; margin-top: 4px;
     }
 
     #gameHud { position: fixed; inset: 0; z-index: 25; display: none; pointer-events: none; }
@@ -240,16 +240,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • TOYOTA FORTUNER 3D</p>
+      <p>GOBARIYA UNDERPASS • TRUE COUPE JAGUAR F-TYPE</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.7 (Underpass Base Removed, Minar Base Aligned Above Road)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v82.1 (Minar Starting From Upper Road Surface)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Solid Underpass • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Jaguar F-Type • Solid Underpass • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -263,7 +263,7 @@
     </div>
 
     <div class="left-menu">
-      <button class="menu-btn" onclick="openModal('shopModal')">🚗 Car Shop (14)</button>
+      <button class="menu-btn" onclick="openModal('shopModal')">🚗 Car Shop (15)</button>
       <button class="menu-btn" onclick="openModal('eventModal')">🏆 Events</button>
       <button class="menu-btn" onclick="openModal('ctrlModal')">🎮 Controls</button>
     </div>
@@ -290,21 +290,10 @@
   <div class="modal" id="shopModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🚗 Car Shop (14 Cars • +1000 Gap)</h3>
+        <h3>🚗 Car Shop (15 Cars • +1000 Gap)</h3>
         <button class="close-btn" onclick="closeModal('shopModal')">Close</button>
       </div>
       <div class="shop-grid" id="shopGrid"></div>
-
-      <div class="custom-panel" id="fortunerCustomPanel">
-        <div>
-          <div class="custom-row-title">🎨 FORTUNER BODY COLOR (7 Colors • Black & White Compulsory): <span id="activeBodyColorName"></span></div>
-          <div class="swatch-grid" id="bodyColorSwatches"></div>
-        </div>
-        <div>
-          <div class="custom-row-title">🏷️ "FORTUNER" BADGE / NAME COLOR (7 Colors • Black & White Compulsory): <span id="activeBadgeColorName"></span></div>
-          <div class="swatch-grid" id="badgeColorSwatches"></div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -316,8 +305,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Toyota Fortuner 3D SUV Drive</b>
-          <span style="color:#fde047;">Customize 7 body colors & 7 FORTUNER badge colors (Black & White compulsory) in Car Shop and drive across Kota Corridor!</span>
+          <b>1. Jaguar F-Type Official Black & Color Customizer</b>
+          <span style="color:#fde047;">Jaguar F-Type comes in Official Black and can be customized in Red, White, Black, Blue & Sky Blue inside the Car Shop!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -385,25 +374,12 @@
       }
 
       const BASE_RATE = 34;
-
-      const FORTUNER_BODY_COLORS = [
-        { name: "Avant-Garde Bronze", hex: 0x946a43, css: "#946a43" },
-        { name: "Attitude Black",     hex: 0x111317, css: "#111317" },
-        { name: "Super White",        hex: 0xf8fafc, css: "#f8fafc" },
-        { name: "Silver Metallic",    hex: 0xcbd5e1, css: "#cbd5e1" },
-        { name: "Crimson Red",        hex: 0xdc2626, css: "#dc2626" },
-        { name: "Royal Blue",         hex: 0x1d4ed8, css: "#1d4ed8" },
-        { name: "Champagne Gold",     hex: 0xd4af37, css: "#d4af37" }
-      ];
-
-      const FORTUNER_BADGE_COLORS = [
-        { name: "Champagne Gold", hex: 0xf6d879, textColor: "#f6d879", css: "#f6d879" },
-        { name: "Pearl White",    hex: 0xffffff, textColor: "#ffffff", css: "#ffffff" },
-        { name: "Obsidian Black", hex: 0x090a0d, textColor: "#090a0d", css: "#090a0d" },
-        { name: "Silver Chrome",  hex: 0xe2e8f0, textColor: "#e2e8f0", css: "#e2e8f0" },
-        { name: "Sport Red",      hex: 0xff2a4b, textColor: "#ff2a4b", css: "#ff2a4b" },
-        { name: "Sky Blue",       hex: 0x38bdf8, textColor: "#38bdf8", css: "#38bdf8" },
-        { name: "Sunset Orange",  hex: 0xf97316, textColor: "#f97316", css: "#f97316" }
+      const JAGUAR_COLORS = [
+        { id: "black", name: "Official Black", hex: 0x101216, css: "#101216" },
+        { id: "red", name: "Red", hex: 0xdc2626, css: "#dc2626" },
+        { id: "white", name: "White", hex: 0xf8fafc, css: "#f8fafc" },
+        { id: "blue", name: "Blue", hex: 0x1d4ed8, css: "#1d4ed8" },
+        { id: "skyblue", name: "Sky Blue", hex: 0x38bdf8, css: "#38bdf8" }
       ];
 
       const CARS = [
@@ -412,7 +388,7 @@
         { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 72, accel: 30 },
         { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 74, accel: 31 },
         { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 76, accel: 32 },
-        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x946a43, top: 82, accel: 35, fortuner: true, rare: true },
+        { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x334155, top: 78, accel: 33 },
         { id: 6, name: "Octavia RS", price: 6000, color: 0x16a34a, top: 80, accel: 34 },
         { id: 7, name: "BMW M3", price: 7000, color: 0x1d4ed8, top: 82, accel: 35 },
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
@@ -420,33 +396,33 @@
         { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 88, accel: 38 },
         { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 90, accel: 39 },
         { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 92, accel: 40 },
-        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 }
+        { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 },
+        { id: 14, name: "Jaguar F-Type (RARE)", price: 14000, color: 0x101216, top: 100, accel: 44, rare: true, jaguar: true }
       ];
 
       let coins = Number(localStorage.getItem("kota_coins") || 0);
       let ownedCars = [0];
       try {
         const saved = JSON.parse(localStorage.getItem("kota_owned") || "null");
-        if (Array.isArray(saved) && saved.length) {
-          ownedCars = saved.filter(id => id >= 0 && id < CARS.length);
-          if (!ownedCars.includes(0)) ownedCars.unshift(0);
-        }
+        if (Array.isArray(saved) && saved.length) ownedCars = saved;
       } catch (e) { ownedCars = [0]; }
       let selectedCarId = Number(localStorage.getItem("kota_sel") || 0);
       if (!CARS[selectedCarId]) selectedCarId = 0;
       let ctrlMode = localStorage.getItem("kota_ctrl") || "joystick";
+      let jaguarColorId = localStorage.getItem("kota_jag_color") || "black";
+      if (!JAGUAR_COLORS.some(c => c.id === jaguarColorId)) jaguarColorId = "black";
 
-      let fortunerBodyIdx = Number(localStorage.getItem("fortuner_body_idx") || 0);
-      if (!FORTUNER_BODY_COLORS[fortunerBodyIdx]) fortunerBodyIdx = 0;
-
-      let fortunerBadgeIdx = Number(localStorage.getItem("fortuner_badge_idx") || 0);
-      if (!FORTUNER_BADGE_COLORS[fortunerBadgeIdx]) fortunerBadgeIdx = 0;
-
-      function getFortunerBodyColor() {
-        return FORTUNER_BODY_COLORS[fortunerBodyIdx].hex;
+      function getJaguarColorSpec() {
+        return JAGUAR_COLORS.find(c => c.id === jaguarColorId) || JAGUAR_COLORS[0];
       }
-      function getFortunerBadgeObj() {
-        return FORTUNER_BADGE_COLORS[fortunerBadgeIdx];
+
+      function getEffectiveCarSpec(carId) {
+        const base = CARS[carId] || CARS[0];
+        if (base.jaguar) {
+          const jc = getJaguarColorSpec();
+          return Object.assign({}, base, { color: jc.hex, colorName: jc.name });
+        }
+        return base;
       }
 
       window.saveState = function() {
@@ -454,12 +430,11 @@
         localStorage.setItem("kota_owned", JSON.stringify(ownedCars));
         localStorage.setItem("kota_sel", selectedCarId);
         localStorage.setItem("kota_ctrl", ctrlMode);
-        localStorage.setItem("fortuner_body_idx", fortunerBodyIdx);
-        localStorage.setItem("fortuner_badge_idx", fortunerBadgeIdx);
+        localStorage.setItem("kota_jag_color", jaguarColorId);
         document.getElementById("coinTxt").textContent = coins;
         document.getElementById("hudCoins").textContent = coins;
-        const c = CARS[selectedCarId] || CARS[0];
-        const extra = c.price === 0 ? " (FREE)" : "";
+        const c = getEffectiveCarSpec(selectedCarId);
+        const extra = c.jaguar ? ` • ${c.colorName}` : (c.price === 0 ? " (FREE)" : "");
         document.getElementById("selCarName").textContent = c.name + extra;
       };
 
@@ -559,231 +534,124 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      function createFrontTextTexture(text, fontSize, color) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 96;
-        const ctx = canvas.getContext("2d");
+      function buildJaguarFTypeMesh(spec) {
+        const g = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.65, roughness: 0.22 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x12151b, metalness: 0.35, roughness: 0.55 });
+        const grilleDarkMat = new THREE.MeshStandardMaterial({ color: 0x181c24, metalness: 0.45, roughness: 0.4 });
+        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.16 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b1018, metalness: 0.85, roughness: 0.12 });
+        const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const tailRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetY = 2;
+        const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.44, 4.66), bodyMat);
+        lowerBody.position.set(0, 0.56, 0);
 
-        ctx.fillStyle = color;
-        ctx.font = `800 ${fontSize}px "Segoe UI", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+        const frontLip = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 0.24), darkMat);
+        frontLip.position.set(0, 0.36, -2.28);
 
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.anisotropy = 8;
-        return texture;
-      }
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.18, 1.76), bodyMat);
+        hood.position.set(0, 0.80, -1.36);
+        hood.rotation.x = 0.05;
 
-      function createPlateTexture(badgeTextColor) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 256;
-        canvas.height = 96;
-        const ctx = canvas.getContext("2d");
+        [-0.45, 0.45].forEach(hx => {
+          const hoodContour = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.05, 1.38), bodyMat);
+          hoodContour.position.set(hx, 0.90, -1.32);
+          hoodContour.rotation.x = 0.04;
 
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const vent = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.38), darkMat);
+          vent.position.set(hx, 0.925, -1.34);
 
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
-
-        ctx.fillStyle = badgeTextColor || "#0f172a";
-        ctx.font = "bold 34px \"Segoe UI\", Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("FORTUNER", canvas.width / 2, canvas.height / 2 + 2);
-
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.anisotropy = 8;
-        return texture;
-      }
-
-      function buildToyotaFortunerMesh(spec) {
-        const root = new THREE.Group();
-        const bodyShell = new THREE.Group();
-        bodyShell.rotation.y = Math.PI;
-        root.add(bodyShell);
-
-        const useCustom = (spec.id === selectedCarId || spec.useCustomFortuner);
-        const bodyHex = useCustom ? getFortunerBodyColor() : spec.color;
-        const badgeObj = useCustom ? getFortunerBadgeObj() : FORTUNER_BADGE_COLORS[0];
-
-        const bodyMat = new THREE.MeshStandardMaterial({
-          color: bodyHex,
-          metalness: 0.48,
-          roughness: 0.28
-        });
-        const darkGlassMat = new THREE.MeshStandardMaterial({
-          color: 0x090c10,
-          metalness: 0.25,
-          roughness: 0.12
-        });
-        const trimBlackMat = new THREE.MeshStandardMaterial({
-          color: 0x161920,
-          roughness: 0.65
-        });
-        const badgeMat = new THREE.MeshStandardMaterial({
-          color: badgeObj.hex,
-          metalness: 0.82,
-          roughness: 0.22
-        });
-        const headlightMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          emissive: 0xe0f2fe,
-          emissiveIntensity: 1.35
-        });
-        const taillightMat = new THREE.MeshStandardMaterial({
-          color: 0xdc2626,
-          emissive: 0x991b1b,
-          emissiveIntensity: 0.85
+          g.add(hoodContour, vent);
         });
 
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 4.1), bodyMat);
-        chassis.position.set(0, 0.78, 0);
-        bodyShell.add(chassis);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.42, 1.88), glassMat);
+        cabin.position.set(0, 1.05, 0.10);
 
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 1.44), bodyMat);
-        hood.position.set(0, 1.13, 1.33);
-        bodyShell.add(hood);
+        const roofMain = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.09, 1.26), bodyMat);
+        roofMain.position.set(0, 1.28, 0.06);
 
-        const frontTextMat = new THREE.MeshStandardMaterial({
-          map: createFrontTextTexture("F O R T U N E R", 46, badgeObj.textColor),
-          transparent: true,
-          metalness: 0.75,
-          roughness: 0.2
+        const fastbackSlope = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.09, 1.12), bodyMat);
+        fastbackSlope.position.set(0, 1.12, 1.04);
+        fastbackSlope.rotation.x = -0.32;
+
+        const rearDeck = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.26, 1.48), bodyMat);
+        rearDeck.position.set(0, 0.81, 1.52);
+        rearDeck.rotation.x = -0.06;
+
+        [-0.84, 0.84].forEach(sx => {
+          const sillTrim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.035, 1.66), chromeMat);
+          sillTrim.position.set(sx, 1.24, 0.12);
+          g.add(sillTrim);
         });
-        const frontTextMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.18), frontTextMat);
-        frontTextMesh.position.set(0, 1.12, 2.056);
-        bodyShell.add(frontTextMesh);
 
-        const cabinGeo = new THREE.CylinderGeometry(0.86, 1.05, 0.56, 4);
-        cabinGeo.rotateY(Math.PI / 4);
-        cabinGeo.scale(1.22, 1, 1.66);
-        const cabin = new THREE.Mesh(cabinGeo, darkGlassMat);
-        cabin.position.set(0, 1.38, -0.24);
-        bodyShell.add(cabin);
-
-        const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.05, 1.98), bodyMat);
-        roofCap.position.set(0, 1.665, -0.24);
-        bodyShell.add(roofCap);
-
-        const grille = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.34, 0.08), trimBlackMat);
-        grille.position.set(0, 0.84, 2.05);
-        bodyShell.add(grille);
-
-        const frontLogoGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.09, 24);
-        frontLogoGeo.rotateX(Math.PI / 2);
-        const frontLogo = new THREE.Mesh(frontLogoGeo, badgeMat);
-        frontLogo.position.set(0, 0.86, 2.06);
-        bodyShell.add(frontLogo);
-
-        const hlGeo = new THREE.BoxGeometry(0.36, 0.12, 0.08);
-        const hlLeft = new THREE.Mesh(hlGeo, headlightMat);
-        hlLeft.position.set(-0.74, 0.90, 2.05);
-        const hlRight = new THREE.Mesh(hlGeo, headlightMat);
-        hlRight.position.set(0.74, 0.90, 2.05);
-        bodyShell.add(hlLeft, hlRight);
-
-        const fogGeo = new THREE.BoxGeometry(0.14, 0.14, 0.08);
-        const fogLeft = new THREE.Mesh(fogGeo, headlightMat);
-        fogLeft.position.set(-0.76, 0.62, 2.05);
-        const fogRight = new THREE.Mesh(fogGeo, headlightMat);
-        fogRight.position.set(0.76, 0.62, 2.05);
-        bodyShell.add(fogLeft, fogRight);
-
-        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.18), trimBlackMat);
-        frontBumper.position.set(0, 0.50, 2.04);
-        bodyShell.add(frontBumper);
-
-        const plateMat = new THREE.MeshStandardMaterial({
-          map: createPlateTexture(badgeObj.textColor),
-          roughness: 0.35
+        [-1.03, 1.03].forEach(fx => {
+          const fenderVent = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.10, 0.34), chromeMat);
+          fenderVent.position.set(fx, 0.72, -1.04);
+          g.add(fenderVent);
         });
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.20, 0.04), plateMat);
-        plate.position.set(0, 0.58, 2.13);
-        bodyShell.add(plate);
 
-        const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 2.1), trimBlackMat);
-        skirt.position.set(0, 0.45, 0);
-        bodyShell.add(skirt);
+        const grilleFrame = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.40, 0.10), chromeMat);
+        grilleFrame.position.set(0, 0.58, -2.33);
 
-        const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 0.18), trimBlackMat);
-        rearBumper.position.set(0, 0.52, -2.04);
-        bodyShell.add(rearBumper);
+        const grilleCore = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.30, 0.12), grilleDarkMat);
+        grilleCore.position.set(0, 0.58, -2.34);
 
-        const tlGeo = new THREE.BoxGeometry(0.42, 0.14, 0.08);
-        const tlLeft = new THREE.Mesh(tlGeo, taillightMat);
-        tlLeft.position.set(-0.7, 0.92, -2.05);
-        const tlRight = new THREE.Mesh(tlGeo, taillightMat);
-        tlRight.position.set(0.7, 0.92, -2.05);
-        bodyShell.add(tlLeft, tlRight);
+        [-0.72, 0.72].forEach(lx => {
+          const headLight = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.075, 0.14), ledWhiteMat);
+          headLight.position.set(lx, 0.73, -2.29);
 
-        const mirrorGeo = new THREE.SphereGeometry(0.13, 16, 12);
-        mirrorGeo.scale(1.15, 0.72, 0.9);
-        const mirrorLeft = new THREE.Mesh(mirrorGeo, bodyMat);
-        mirrorLeft.position.set(-1.05, 1.12, 0.65);
-        const mirrorRight = new THREE.Mesh(mirrorGeo, bodyMat);
-        mirrorRight.position.set(1.05, 1.12, 0.65);
-        bodyShell.add(mirrorLeft, mirrorRight);
+          const intake = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.10), grilleDarkMat);
+          intake.position.set(lx * 1.06, 0.50, -2.32);
+
+          const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 0.08), tailRedMat);
+          tailLight.position.set(lx, 0.80, 2.33);
+
+          g.add(headLight, intake, tailLight);
+        });
+
+        g.add(lowerBody, frontLip, hood, cabin, roofMain, fastbackSlope, rearDeck, grilleFrame, grilleCore);
 
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.82, 8), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.48, 2.45); flameL.visible = false;
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
+        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.38, 2.52); flameL.visible = false;
         const flameR = flameL.clone(); flameR.position.x = 0.46;
-        root.add(flameL, flameR);
-        root.userData.flames = [flameL, flameR];
+        g.add(flameL, flameR);
+        g.userData.flames = [flameL, flameR];
 
-        const tireMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.85 });
-        const rimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.3 });
-        const hubMat = trimBlackMat;
-
-        const wGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.32, 28); wGeo.rotateZ(Math.PI / 2);
-        const rGeo = new THREE.CylinderGeometry(0.29, 0.29, 0.34, 14); rGeo.rotateZ(Math.PI / 2);
-        const hGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.36, 12); hGeo.rotateZ(Math.PI / 2);
+        const tireMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const alloyMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
+        const wGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 18); wGeo.rotateZ(Math.PI / 2);
+        const hubGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.34, 12); hubGeo.rotateZ(Math.PI / 2);
+        const spokeGeo = new THREE.BoxGeometry(0.36, 0.58, 0.11);
 
         const frontWheels = [];
         const allWheels = [];
-        [
-          [-0.92, 0.46, -1.32, true],
-          [0.92, 0.46, -1.32, true],
-          [-0.92, 0.46, 1.32, false],
-          [0.92, 0.46, 1.32, false]
-        ].forEach(([wx, wy, wz, isFront]) => {
+        [[-1.03, 0.42, -1.42, true], [1.03, 0.42, -1.42, true], [-1.03, 0.42, 1.42, false], [1.03, 0.42, 1.42, false]].forEach(([wx, wy, wz, isFront]) => {
           const pivot = new THREE.Group();
           pivot.position.set(wx, wy, wz);
           const wheel = new THREE.Group();
-          wheel.add(
-            new THREE.Mesh(wGeo, tireMat),
-            new THREE.Mesh(rGeo, rimMat),
-            new THREE.Mesh(hGeo, hubMat)
-          );
+          const tire = new THREE.Mesh(wGeo, tireMat);
+          const hub = new THREE.Mesh(hubGeo, alloyMat);
+          wheel.add(tire, hub);
+          for (let sp = 0; sp < 5; sp++) {
+            const spoke = new THREE.Mesh(spokeGeo, alloyMat);
+            spoke.rotation.x = (sp * Math.PI) / 5;
+            wheel.add(spoke);
+          }
           pivot.add(wheel);
-          root.add(pivot);
+          g.add(pivot);
           allWheels.push(wheel);
           if (isFront) frontWheels.push(pivot);
-
-          const archGeo = new THREE.TorusGeometry(0.51, 0.07, 10, 24, Math.PI);
-          archGeo.rotateY(Math.PI / 2);
-          const arch = new THREE.Mesh(archGeo, trimBlackMat);
-          arch.position.set(wx + (wx < 0 ? -0.02 : 0.02), wy, wz);
-          root.add(arch);
         });
-
-        root.userData.frontWheels = frontWheels;
-        root.userData.allWheels = allWheels;
-        return root;
+        g.userData.frontWheels = frontWheels;
+        g.userData.allWheels = allWheels;
+        return g;
       }
 
       function buildCarMesh(spec) {
-        if (spec.fortuner) {
-          return buildToyotaFortunerMesh(spec);
+        if (spec.jaguar) {
+          return buildJaguarFTypeMesh(spec);
         }
 
         const g = new THREE.Group();
@@ -869,7 +737,7 @@
       let lobbyCarMesh = null;
       function refreshLobbyCar() {
         if (lobbyCarMesh) showroomGroup.remove(lobbyCarMesh);
-        lobbyCarMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
+        lobbyCarMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
         showroomGroup.add(lobbyCarMesh);
       }
 
@@ -892,6 +760,7 @@
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
       const creamWallMat = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
       const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0x8d6748 });
+      const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -1562,7 +1431,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Toyota Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (True Coupe Jaguar)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1623,158 +1492,50 @@
         });
       }
 
-      function buildThreeMinarStructure(cx, yBase, cz) {
-        const stoneMain = new THREE.MeshStandardMaterial({ color: 0xdfb84c, roughness: 0.65 });
-        const stoneTrim = new THREE.MeshStandardMaterial({ color: 0xb88e28, roughness: 0.7 });
-        const darkArch = new THREE.MeshStandardMaterial({ color: 0x2b210a, roughness: 0.9 });
-
-        function createMinar(scaleH = 1, scaleR = 1) {
-          const minar = new THREE.Group();
-
-          const base = new THREE.Mesh(new THREE.BoxGeometry(2.2 * scaleR, 3.6 * scaleH, 2.2 * scaleR), stoneMain);
-          base.position.y = 1.8 * scaleH;
-          minar.add(base);
-
-          const archGeo = new THREE.BoxGeometry(1.0 * scaleR, 2.5 * scaleH, 2.26 * scaleR);
-          const arch1 = new THREE.Mesh(archGeo, darkArch);
-          arch1.position.y = 1.25 * scaleH;
-          minar.add(arch1);
-
-          const arch2 = new THREE.Mesh(new THREE.BoxGeometry(2.26 * scaleR, 2.5 * scaleH, 1.0 * scaleR), darkArch);
-          arch2.position.y = 1.25 * scaleH;
-          minar.add(arch2);
-
-          const crown = new THREE.Mesh(new THREE.BoxGeometry(2.5 * scaleR, 0.35 * scaleH, 2.5 * scaleR), stoneTrim);
-          crown.position.y = 3.75 * scaleH;
-          minar.add(crown);
-
-          const spireGeo = new THREE.ConeGeometry(0.18 * scaleR, 0.8 * scaleH, 6);
-          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-            const spire = new THREE.Mesh(spireGeo, stoneMain);
-            spire.position.set(sx * 1.05 * scaleR, 4.3 * scaleH, sz * 1.05 * scaleR);
-            minar.add(spire);
-          });
-
-          const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.85 * scaleR, 0.92 * scaleR, 3.2 * scaleH, 16), stoneMain);
-          lowerShaft.position.y = 5.5 * scaleH;
-          minar.add(lowerShaft);
-
-          const balc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.15 * scaleR, 1.05 * scaleR, 0.35 * scaleH, 16), stoneTrim);
-          balc1.position.y = 7.2 * scaleH;
-          minar.add(balc1);
-
-          const midShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.65 * scaleR, 0.72 * scaleR, 2.5 * scaleH, 16), stoneMain);
-          midShaft.position.y = 8.6 * scaleH;
-          minar.add(midShaft);
-
-          const balc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.92 * scaleR, 0.82 * scaleR, 0.3 * scaleH, 16), stoneTrim);
-          balc2.position.y = 9.95 * scaleH;
-          minar.add(balc2);
-
-          const topShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * scaleR, 0.55 * scaleR, 2.0 * scaleH, 16), stoneMain);
-          topShaft.position.y = 11.1 * scaleH;
-          minar.add(topShaft);
-
-          const balc3 = new THREE.Mesh(new THREE.CylinderGeometry(0.72 * scaleR, 0.62 * scaleR, 0.25 * scaleH, 16), stoneTrim);
-          balc3.position.y = 12.2 * scaleH;
-          minar.add(balc3);
-
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.55 * scaleR, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), stoneMain);
-          dome.position.y = 12.35 * scaleH;
-          minar.add(dome);
-
-          const finial = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scaleR, 0.95 * scaleH, 12), stoneTrim);
-          finial.position.y = 13.3 * scaleH;
-          minar.add(finial);
-
-          return minar;
-        }
-
-        const group3Minar = new THREE.Group();
-        group3Minar.position.set(cx, yBase, cz);
-
-        const mainMinar = createMinar(3.4, 3.1);
-        mainMinar.position.set(0, 0, 0);
-        group3Minar.add(mainMinar);
-
-        const leftMinar = createMinar(2.65, 2.45);
-        leftMinar.position.set(-10.8, 0, 2.6);
-        group3Minar.add(leftMinar);
-
-        const rightMinar = createMinar(2.65, 2.45);
-        rightMinar.position.set(10.8, 0, 2.6);
-        group3Minar.add(rightMinar);
-
-        cityGroup.add(group3Minar);
-      }
-
-      function buildSmoothRampStrip(xStart, xEnd, yStart, yEnd, widthZ, segments = 64) {
-        const grp = new THREE.Group();
-        for (let i = 0; i < segments; i++) {
-          const t1 = i / segments;
-          const t2 = (i + 1) / segments;
-          const x1 = xStart + (xEnd - xStart) * t1;
-          const x2 = xStart + (xEnd - xStart) * t2;
-          const y1 = yStart + (yEnd - yStart) * t1;
-          const y2 = yStart + (yEnd - yStart) * t2;
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const segLen = Math.hypot(dx, dy) + 1.25;
-          const pitchZ = Math.atan2(dy, dx);
-
-          const segMesh = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-          segMesh.scale.set(segLen, 0.72, widthZ);
-          segMesh.position.set((x1 + x2) / 2, (y1 + y2) / 2, 0);
-          segMesh.rotation.z = pitchZ;
-          grp.add(segMesh);
-        }
-        return grp;
-      }
-
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
         const zNorthConnect = cz - 190;
-        const uDepth = -9.5;
-        const uFlatHalf = 95;
-        const uRampLen = 105;
-        const uW = 48;
+        const uDepth = -7.5;
+        const uFlatHalf = 110;
+        const uRampLen = 110;
+        const uW = 58;
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const greenLineRoads = [
           [
-            new THREE.Vector3(-12, 0.25, cz + 205),
-            new THREE.Vector3(-56, 0.25, cz + 145),
-            new THREE.Vector3(-120, 0.25, cz + 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 20)
+            new THREE.Vector3(-14, 0.25, cz + 205),
+            new THREE.Vector3(-62, 0.25, cz + 145),
+            new THREE.Vector3(-135, 0.25, cz + 68),
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 26)
           ],
           [
-            new THREE.Vector3(12, 0.25, cz + 205),
-            new THREE.Vector3(56, 0.25, cz + 145),
-            new THREE.Vector3(120, 0.25, cz + 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 20)
+            new THREE.Vector3(14, 0.25, cz + 205),
+            new THREE.Vector3(62, 0.25, cz + 145),
+            new THREE.Vector3(135, 0.25, cz + 68),
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 26)
           ],
           [
-            new THREE.Vector3(-12, 0.25, cz - 205),
-            new THREE.Vector3(-56, 0.25, cz - 145),
-            new THREE.Vector3(-120, 0.25, cz - 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 20)
+            new THREE.Vector3(-14, 0.25, cz - 205),
+            new THREE.Vector3(-62, 0.25, cz - 145),
+            new THREE.Vector3(-135, 0.25, cz - 68),
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 26)
           ],
           [
-            new THREE.Vector3(12, 0.25, cz - 205),
-            new THREE.Vector3(56, 0.25, cz - 145),
-            new THREE.Vector3(120, 0.25, cz - 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 20)
+            new THREE.Vector3(14, 0.25, cz - 205),
+            new THREE.Vector3(62, 0.25, cz - 145),
+            new THREE.Vector3(135, 0.25, cz - 68),
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 26)
           ]
         ];
 
         greenLineRoads.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
-          const segs = 52;
+          const segs = 44;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 2.0;
+            const len = p1.distanceTo(p2) + 1.5;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
             roadMesh.scale.set(24, 0.26, len);
@@ -1793,21 +1554,21 @@
             new THREE.Vector3(side * 10, 0.25, zNorthConnect)
           ];
           const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 96;
-          const bWidth = 22;
+          const segs = 36;
+          const bWidth = 20;
 
           for (let i = 0; i < segs; i++) {
             const t1 = i / segs, t2 = (i + 1) / segs;
             const p1 = curve.getPoint(t1), p2 = curve.getPoint(t2);
             const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
             const horizLen = Math.hypot(dx, dz);
-            const segLen = Math.hypot(horizLen, dy) + 2.4;
+            const segLen = Math.hypot(horizLen, dy) + 1.3;
             const yaw = Math.atan2(dx, dz);
             const pitch = Math.atan2(dy, horizLen);
             const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, mz = (p1.z + p2.z) / 2;
 
             const deck = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
-            deck.scale.set(bWidth, 0.72, segLen);
+            deck.scale.set(bWidth, 0.65, segLen);
             deck.position.set(mx, my, mz);
             deck.rotation.order = "YXZ";
             deck.rotation.y = yaw;
@@ -1817,15 +1578,15 @@
             const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
             [-bWidth / 2 + 0.5, bWidth / 2 - 0.5].forEach(wOff => {
               const wLine = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              wLine.scale.set(1.1, 0.78, segLen);
-              wLine.position.set(mx + perpX * wOff, my + 0.36, mz + perpZ * wOff);
+              wLine.scale.set(1.1, 0.75, segLen);
+              wLine.position.set(mx + perpX * wOff, my + 0.35, mz + perpZ * wOff);
               wLine.rotation.order = "YXZ";
               wLine.rotation.y = yaw;
               wLine.rotation.x = pitch;
               cityGroup.add(wLine);
             });
 
-            if (i % 14 === 0 && my > 1.8) {
+            if (i % 6 === 0 && my > 1.8) {
               const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, my, 8), pillarMat);
               pier.position.set(mx, my / 2, mz);
               cityGroup.add(pier);
@@ -1836,7 +1597,7 @@
             cx: side * 26,
             zMin: zNorthConnect,
             zMax: zSouthConnect,
-            halfW: 19,
+            halfW: 16,
             level: "upper",
             getY: (z) => {
               const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
@@ -1846,33 +1607,37 @@
           });
         });
 
-        // Underpass road with open entry/exit ramps and clean walls (no unwanted base in underpass)
-        const uGroup = new THREE.Group();
-        uGroup.position.set(0, 0, cz);
+        const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
+        const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
 
         const uFloor = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        uFloor.scale.set(uFlatHalf * 2 + 2, 0.65, uW);
-        uFloor.position.set(0, uDepth, 0);
-        uGroup.add(uFloor);
+        uFloor.scale.set(uFlatHalf * 2 + 4, 0.55, uW);
+        uFloor.position.set(0, uDepth, cz);
+        cityGroup.add(uFloor);
 
-        const smoothWRamp = buildSmoothRampStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, uW, 64);
-        const smoothERamp = buildSmoothRampStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, uW, 64);
-        uGroup.add(smoothWRamp, smoothERamp);
+        const wRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        wRamp.scale.set(uRampHyp + 3, 0.55, uW);
+        wRamp.position.set(-(uFlatHalf + uRampLen / 2), uDepth / 2, cz);
+        wRamp.rotation.z = -uSlopeAng;
+        cityGroup.add(wRamp);
+
+        const eRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+        eRamp.scale.set(uRampHyp + 3, 0.55, uW);
+        eRamp.position.set(uFlatHalf + uRampLen / 2, uDepth / 2, cz);
+        eRamp.rotation.z = uSlopeAng;
+        cityGroup.add(eRamp);
 
         const uStripe = new THREE.Mesh(unitBoxGeo, railYellowMat);
-        uStripe.scale.set(uFlatHalf * 2, 0.70, 0.85);
-        uStripe.position.set(0, uDepth, 0);
-        uGroup.add(uStripe);
+        uStripe.scale.set(uFlatHalf * 2, 0.58, 0.8);
+        uStripe.position.set(0, uDepth, cz);
+        cityGroup.add(uStripe);
 
-        const tallWallH = Math.abs(uDepth) + peakH + 0.6;
         [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + 12, tallWallH, 1.3);
-          wall.position.set(0, uDepth + tallWallH / 2, wz);
-          uGroup.add(wall);
+          wall.scale.set(uFlatHalf * 2 + uRampLen * 2, 7.8, 1.0);
+          wall.position.set(0, uDepth + 3.9, cz + wz);
+          cityGroup.add(wall);
         });
-
-        cityGroup.add(uGroup);
 
         const getUnderpassSlabY = (x) => {
           if (x <= -(uFlatHalf + uRampLen) || x >= (uFlatHalf + uRampLen)) return 0.3;
@@ -1891,7 +1656,7 @@
           cz,
           xMin: -(uFlatHalf + uRampLen),
           xMax: uFlatHalf + uRampLen,
-          halfD: uW * 0.56,
+          halfD: uW * 0.55,
           getY: getUnderpassSlabY,
           tag: " (Aerodrome Wide Underpass)"
         });
@@ -1899,15 +1664,33 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        // Seat 3-minar structure directly above road surface without any overhanging orange disc over underpass
+        // Start minar base and towers cleanly from the upper road surface (roadTopY = 0.25)
         const roadTopY = 0.25;
-        const minarX = -18;
-        const minarZ = cz + 6;
-        buildThreeMinarStructure(minarX, roadTopY, minarZ);
+        const baseH = 1.4;
+        const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, baseH, 32), orangeBaseMat);
+        orangeBase.position.set(0, roadTopY + baseH / 2, cz);
+        cityGroup.add(orangeBase);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • कर्व्ड ब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.scale.set(74, 11.8, 1);
-        lbl.position.set(minarX, roadTopY + 52, minarZ);
+        const towerStartY = roadTopY + baseH;
+        const mainSpireH = 36;
+        const mainSpire = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 5.2, mainSpireH, 16), sandstoneMat);
+        mainSpire.position.set(0, towerStartY + mainSpireH / 2, cz);
+        const spireFinial = new THREE.Mesh(new THREE.ConeGeometry(2.6, 8, 16), railYellowMat);
+        spireFinial.position.set(0, towerStartY + mainSpireH + 4, cz);
+        cityGroup.add(mainSpire, spireFinial);
+
+        const miniH = 16;
+        [-7.2, 7.2].forEach(mx => {
+          const miniTower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.8, miniH, 12), sandstoneMat);
+          miniTower.position.set(mx, towerStartY + miniH / 2, cz + 2);
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(2.0, 12, 8), creamWallMat);
+          dome.position.set(mx, towerStartY + miniH + 1.4, cz + 2);
+          cityGroup.add(miniTower, dome);
+        });
+
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (व्हाइट-लाइन कर्व्ड ब्रिज • सेफ कर्व्ड मोड़)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.scale.set(72, 11.5, 1);
+        lbl.position.set(0, towerStartY + mainSpireH + 10, cz);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
@@ -2010,7 +1793,6 @@
       }
 
       let playerUpperLocked = false;
-      let playerAeroLock = null;
 
       function getCarElevationForEntity(x, z, prevY, stateObj) {
         const inGobZone = z <= Z_GOBARIYA_UNDER_START + 25 && z >= Z_GOBARIYA_UNDER_END - 25;
@@ -2024,32 +1806,6 @@
 
         if (inGobZone && stateObj.upperLocked) {
           return { y: 0.45, tag: " (गोबरिया बावड़ी - ऊपर लॉक)" };
-        }
-
-        const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 210 && Math.abs(x) <= 240;
-        if (inAeroZone) {
-          for (let i = 0; i < continuousRamps.length; i++) {
-            const r = continuousRamps[i];
-            if (r.tag && r.tag.indexOf("Aerodrome") !== -1 && Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
-              const bridgeY = r.getY(z, x);
-              if (bridgeY > 1.2 || prevY > 1.0) {
-                stateObj.aeroLock = "bridge";
-                return { y: Math.max(1.2, bridgeY), tag: " (Aerodrome Curved Bridge - Locked)" };
-              }
-            }
-          }
-
-          if (stateObj.aeroLock === "bridge") {
-            return { y: Math.max(1.2, prevY), tag: " (Aerodrome Curved Bridge - Locked)" };
-          }
-
-          const cr = crossRamps[0];
-          if (cr && Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax) {
-            stateObj.aeroLock = "underpass";
-            return { y: cr.getY(x), tag: " (Aerodrome Underpass)" };
-          }
-        } else {
-          stateObj.aeroLock = null;
         }
 
         for (let i = 0; i < crossRamps.length; i++) {
@@ -2089,7 +1845,7 @@
         rivals.length = 0;
         if (document.getElementById("modeSelect").value !== "multi") return;
         for (let i = 0; i < 6; i++) {
-          const spec = CARS[(i * 2 + 1) % CARS.length];
+          const spec = getEffectiveCarSpec((i * 2 + 1) % CARS.length);
           const m = buildCarMesh(spec);
           const startZ = Z_GATE - 200 - i * 1300;
           m.position.set(i % 2 === 0 ? 7 : -7, 0.3, startZ);
@@ -2100,8 +1856,7 @@
             laneX: i % 2 === 0 ? 7 : -7,
             dir: i % 2 === 0 ? -1 : 1,
             speed: 52 + Math.random() * 16,
-            upperLocked: false,
-            aeroLock: null
+            upperLocked: false
           });
         }
       }
@@ -2170,11 +1925,11 @@
             carSpeed *= 0.45;
           }
 
-          const dxA = playerMesh.position.x - (-18);
-          const dzA = playerMesh.position.z - (Z_AERODROME_CENTER + 6);
+          const dxA = playerMesh.position.x - 0;
+          const dzA = playerMesh.position.z - Z_AERODROME_CENTER;
           const distA = Math.hypot(dxA, dzA);
-          if (distA < 19.5 && distA > 0.01) {
-            const push = 19.5 - distA;
+          if (distA < 17.5 && distA > 0.01) {
+            const push = 17.5 - distA;
             playerMesh.position.x += (dxA / distA) * push;
             playerMesh.position.z += (dzA / distA) * push;
             carSpeed *= 0.45;
@@ -2224,46 +1979,31 @@
         }
       }
 
-      function renderFortunerCustomizer() {
-        document.getElementById("activeBodyColorName").textContent = FORTUNER_BODY_COLORS[fortunerBodyIdx].name;
-        document.getElementById("activeBadgeColorName").textContent = FORTUNER_BADGE_COLORS[fortunerBadgeIdx].name;
-
-        const bodyWrap = document.getElementById("bodyColorSwatches");
-        bodyWrap.innerHTML = "";
-        FORTUNER_BODY_COLORS.forEach((col, idx) => {
-          const btn = document.createElement("button");
-          btn.className = "swatch-btn" + (idx === fortunerBodyIdx ? " active" : "");
-          btn.innerHTML = `<span class="swatch-dot" style="background:${col.css};"></span><span>${col.name}</span>`;
-          btn.onclick = () => {
-            fortunerBodyIdx = idx;
-            selectedCarId = 5;
-            if (!ownedCars.includes(5)) ownedCars.push(5);
-            saveState();
-            refreshLobbyCar();
-            renderShop();
-            showToast(`Fortuner Body: ${col.name}`);
-          };
-          bodyWrap.appendChild(btn);
-        });
-
-        const badgeWrap = document.getElementById("badgeColorSwatches");
-        badgeWrap.innerHTML = "";
-        FORTUNER_BADGE_COLORS.forEach((col, idx) => {
-          const btn = document.createElement("button");
-          btn.className = "swatch-btn" + (idx === fortunerBadgeIdx ? " active" : "");
-          btn.innerHTML = `<span class="swatch-dot" style="background:${col.css};"></span><span>${col.name}</span>`;
-          btn.onclick = () => {
-            fortunerBadgeIdx = idx;
-            selectedCarId = 5;
-            if (!ownedCars.includes(5)) ownedCars.push(5);
-            saveState();
-            refreshLobbyCar();
-            renderShop();
-            showToast(`FORTUNER Badge: ${col.name}`);
-          };
-          badgeWrap.appendChild(btn);
-        });
+      function syncActivePlayerCarColor() {
+        if (gameState === "playing" && playerMesh && CARS[selectedCarId]?.jaguar) {
+          const pos = playerMesh.position.clone();
+          const rotY = playerMesh.rotation.y;
+          cityGroup.remove(playerMesh);
+          playerMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
+          playerMesh.position.copy(pos);
+          playerMesh.rotation.y = rotY;
+          cityGroup.add(playerMesh);
+        }
       }
+
+      window.selectJaguarColor = function(colorId) {
+        jaguarColorId = colorId;
+        selectedCarId = 14;
+        if (!ownedCars.includes(14)) {
+          ownedCars.push(14);
+        }
+        saveState();
+        refreshLobbyCar();
+        syncActivePlayerCarColor();
+        renderShop();
+        const jc = getJaguarColorSpec();
+        showToast(`Jaguar F-Type Color: ${jc.name}`);
+      };
 
       function renderShop() {
         const grid = document.getElementById("shopGrid");
@@ -2271,6 +2011,7 @@
         CARS.forEach(c => {
           const owned = ownedCars.includes(c.id);
           const sel = selectedCarId === c.id;
+          const spec = getEffectiveCarSpec(c.id);
           const div = document.createElement("div");
           div.className = "car-card" + (c.rare ? " rare" : "");
           div.innerHTML = `
@@ -2279,6 +2020,36 @@
             <span style="font-size:13px;color:#facc15;font-weight:800;">${c.price === 0 ? "FREE" : "🪙 " + c.price}</span>
           `;
 
+          if (c.jaguar) {
+            const jcSpec = getJaguarColorSpec();
+            const customWrap = document.createElement("div");
+            customWrap.className = "jag-custom-box";
+            customWrap.innerHTML = `<div class="jag-custom-title">🎨 JAGUAR COLOR CUSTOMIZE</div>`;
+
+            const swatchRow = document.createElement("div");
+            swatchRow.className = "jag-swatches";
+            JAGUAR_COLORS.forEach(col => {
+              const sw = document.createElement("button");
+              sw.type = "button";
+              sw.className = "jag-swatch" + (col.id === jaguarColorId ? " active" : "");
+              sw.style.background = col.css;
+              sw.title = col.name;
+              sw.onclick = (ev) => {
+                ev.stopPropagation();
+                window.selectJaguarColor(col.id);
+              };
+              swatchRow.appendChild(sw);
+            });
+
+            const lbl = document.createElement("div");
+            lbl.className = "jag-color-label";
+            lbl.textContent = `Color: ${jcSpec.name}`;
+
+            customWrap.appendChild(swatchRow);
+            customWrap.appendChild(lbl);
+            div.appendChild(customWrap);
+          }
+
           const btn = document.createElement("button");
           if (sel) { btn.textContent = "SELECTED"; btn.className = "selected"; }
           else if (owned) { btn.textContent = "SELECT"; btn.className = "owned"; }
@@ -2286,13 +2057,13 @@
           btn.onclick = () => {
             if (owned) {
               selectedCarId = c.id;
-              saveState(); refreshLobbyCar(); renderShop();
+              saveState(); refreshLobbyCar(); syncActivePlayerCarColor(); renderShop();
             } else if (coins >= c.price) {
               coins -= c.price;
               ownedCars.push(c.id);
               selectedCarId = c.id;
-              saveState(); refreshLobbyCar(); renderShop();
-              showToast(`${c.name} Unlocked!`);
+              saveState(); refreshLobbyCar(); syncActivePlayerCarColor(); renderShop();
+              showToast(`${c.name} (${spec.colorName || "Official Black"}) Unlocked!`);
             } else {
               showToast(`Need ${c.price - coins} more coins!`);
             }
@@ -2300,8 +2071,6 @@
           div.appendChild(btn);
           grid.appendChild(div);
         });
-
-        renderFortunerCustomizer();
       }
 
       window.openModal = function(id) {
@@ -2413,12 +2182,11 @@
         cityGroup.visible = true;
 
         if (playerMesh) cityGroup.remove(playerMesh);
-        playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
+        playerMesh = buildCarMesh(getEffectiveCarSpec(selectedCarId));
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
         playerUpperLocked = false;
-        playerAeroLock = null;
         camMode = 0;
         camLookTarget.set(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
         camera.position.set(playerMesh.position.x, playerMesh.position.y + 4.2, playerMesh.position.z + 8.2);
@@ -2496,7 +2264,7 @@
           camera.position.set(0, 2.7, 7.2);
           camera.lookAt(0, 0.85, 0);
         } else if (gameState === "playing" && playerMesh) {
-          const spec = CARS[selectedCarId] || CARS[0];
+          const spec = getEffectiveCarSpec(selectedCarId);
           const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
           if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
           else nitroFuel = Math.min(100, nitroFuel + 12 * dt);
@@ -2530,12 +2298,7 @@
 
           resolveCollisions();
 
-          const pState = {
-            get upperLocked() { return playerUpperLocked; },
-            set upperLocked(v) { playerUpperLocked = v; },
-            get aeroLock() { return playerAeroLock; },
-            set aeroLock(v) { playerAeroLock = v; }
-          };
+          const pState = { get upperLocked() { return playerUpperLocked; }, set upperLocked(v) { playerUpperLocked = v; } };
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
