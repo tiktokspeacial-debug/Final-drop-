@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.5 (Aerodrome Minar Seated Above Road)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.6 (Minar Base Aligned to Road Arrow, Clean Underpass)</div>
   </div>
 
   <div id="matchLoad">
@@ -1847,6 +1847,7 @@
           });
         });
 
+        // Underpass road with open entry/exit ramps and clean walls (no unwanted base in underpass)
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -1871,11 +1872,6 @@
           wall.position.set(0, uDepth + tallWallH / 2, wz);
           uGroup.add(wall);
         });
-
-        const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
-        roofSlab.scale.set(96, 1.0, 56);
-        roofSlab.position.set(0, peakH - 0.25, 0);
-        uGroup.add(roofSlab);
 
         cityGroup.add(uGroup);
 
@@ -1904,19 +1900,21 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        // Seat orange base & 3-minar structure cleanly above road surface (y = 0.25)
+        // Seat 3-minar base cleanly on road surface (y = 0.25) at the second image's arrow position
         const roadTopY = 0.25;
         const baseH = 1.4;
+        const minarX = -18;
+        const minarZ = cz + 6;
         const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(18, 19.5, baseH, 32), orangeBaseMat);
-        orangeBase.position.set(0, roadTopY + baseH / 2, cz);
+        orangeBase.position.set(minarX, roadTopY + baseH / 2, minarZ);
         cityGroup.add(orangeBase);
 
         const minarBaseY = roadTopY + baseH;
-        buildThreeMinarStructure(0, minarBaseY, cz);
+        buildThreeMinarStructure(minarX, minarBaseY, minarZ);
 
         const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • कर्व्ड ब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
-        lbl.position.set(0, minarBaseY + 54, cz);
+        lbl.position.set(minarX, minarBaseY + 54, minarZ);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
@@ -2179,8 +2177,8 @@
             carSpeed *= 0.45;
           }
 
-          const dxA = playerMesh.position.x - 0;
-          const dzA = playerMesh.position.z - Z_AERODROME_CENTER;
+          const dxA = playerMesh.position.x - (-18);
+          const dzA = playerMesh.position.z - (Z_AERODROME_CENTER + 6);
           const distA = Math.hypot(dxA, dzA);
           if (distA < 19.5 && distA > 0.01) {
             const push = 19.5 - distA;
