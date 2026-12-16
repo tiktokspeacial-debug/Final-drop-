@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.9 (Matched 2nd Image Minar Design on Flyover)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.10 (Wider Aerodrome Underpass & Normal Walls)</div>
   </div>
 
   <div id="matchLoad">
@@ -946,7 +946,7 @@
       const gobZMax = Z_GOBARIYA_UNDER_START;
       const gobZMin = Z_GOBARIYA_UNDER_END;
 
-      const aeroTrenchHalfZ = 31;
+      const aeroTrenchHalfZ = 38;
       const aeroTrenchHalfX = 222;
       const zAeroSouth = Z_AERODROME_CENTER + aeroTrenchHalfZ;
       const zAeroNorth = Z_AERODROME_CENTER - aeroTrenchHalfZ;
@@ -1649,7 +1649,6 @@
         return grp;
       }
 
-      // Ornate golden-sandstone minar modeled directly after 2nd image (`116833.png`)
       function buildTowersOfLibertyMinar(x, z, baseTopY, towerH, s, flameMat) {
         const tGrp = new THREE.Group();
         tGrp.position.set(x, baseTopY, z);
@@ -1658,7 +1657,6 @@
         const rMid = 1.72 * s;
         const rUpper = 0.96 * s;
 
-        // 1. Tall arched colonnade base with twin/quad stone pillars & dark arch recess
         const plinthRing = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 1.15, rFoot * 1.25, towerH * 0.04, 24), creamWallMat);
         plinthRing.position.y = towerH * 0.02;
         tGrp.add(plinthRing);
@@ -1675,7 +1673,6 @@
           tGrp.add(col);
         }
 
-        // Pointed arch cornice ring + dense cluster of mini arched chhatris above colonnade
         const archCornice = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 1.28, rFoot * 1.05, towerH * 0.045, 24), deepGoldStoneMat);
         archCornice.position.y = towerH * 0.23;
         tGrp.add(archCornice);
@@ -1691,7 +1688,6 @@
           tGrp.add(miniBody, miniDome);
         }
 
-        // 2. Lower fluted barrel shaft + scalloped ring molding
         const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.06, rFoot * 0.88, towerH * 0.22, 24), sandstoneMat);
         lowerShaft.position.y = towerH * 0.39;
         tGrp.add(lowerShaft);
@@ -1708,7 +1704,6 @@
           tGrp.add(rib);
         }
 
-        // Mid-tier cantilevered balcony + arched niche collar
         const midBandY = towerH * 0.505;
         const midBracket = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.38, rMid * 1.04, towerH * 0.035, 24), deepGoldStoneMat);
         midBracket.position.y = midBandY;
@@ -1716,7 +1711,6 @@
         midBalcony.position.y = midBandY + towerH * 0.025;
         tGrp.add(midBracket, midBalcony);
 
-        // 3. Upper tiered shaft sections & ornate galleries
         const upperShaft1 = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 0.84, rMid * 0.96, towerH * 0.15, 22), sandstoneMat);
         upperShaft1.position.y = towerH * 0.59;
         tGrp.add(upperShaft1);
@@ -1738,7 +1732,6 @@
         topLedge.position.y = topGalleryY;
         tGrp.add(topLedge);
 
-        // 4. Slender top column + capital + flaming torch spire
         const spireBaseY = topGalleryY + towerH * 0.015;
         const spireH = towerH * 0.115;
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 0.68, rUpper * 0.88, spireH, 18), sandstoneMat);
@@ -1757,7 +1750,7 @@
         return tGrp;
       }
 
-      // Aerodrome Circle with 2nd image minar design + Round Base ON TOP OF THE FLYOVER
+      // Aerodrome Circle with wider underpass (uW = 64) and normal-height underpass walls (wallH = 4.6)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1765,7 +1758,7 @@
         const uDepth = -9.5;
         const uFlatHalf = 95;
         const uRampLen = 105;
-        const uW = 48;
+        const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const greenLineRoads = [
@@ -1890,11 +1883,11 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        const tallWallH = Math.abs(uDepth) + peakH + 0.6;
+        const normalWallH = 4.6;
         [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + 12, tallWallH, 1.3);
-          wall.position.set(0, uDepth + tallWallH / 2, wz);
+          wall.scale.set(uFlatHalf * 2 + 12, normalWallH, 1.3);
+          wall.position.set(0, uDepth + normalWallH / 2, wz);
           uGroup.add(wall);
         });
 
@@ -1930,7 +1923,6 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        // Round Base + 3 Minars matching 2nd image (`116833.png`) ON TOP OF THE FLYOVER deck
         const flyoverTopY = peakH + 0.25;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, flyoverTopY, cz);
