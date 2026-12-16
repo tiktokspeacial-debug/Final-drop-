@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.16 (External Visible Service Roads to Sanjay Nagar & Dussehra Maidan)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.17 (All Service Roads Connected to Outer Roads)</div>
   </div>
 
   <div id="matchLoad">
@@ -1834,8 +1834,7 @@
         return tGrp;
       }
 
-      // External visible service roads starting from Vigyan Nagar (South) & Chhawani (North) bridge sides
-      // curving outward to Sanjay Nagar (-X) and Dussehra Maidan (+X) without clipping into bridge or underpass
+      // All 4 service roads extended and connected into Sanjay Nagar (-620, cz) & Dussehra Maidan (+620, cz) roads
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1847,44 +1846,42 @@
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const srvRoadWidth = 22;
-        const xOuterEnd = outerRoadStart + 4;
+        const xOuterEnd = -620; // connects straight into Sanjay Nagar (-620) & Dussehra Maidan (+620)
 
-        // From Vigyan Nagar side (South):
-        // 1) Left -> Sanjay Nagar (-X)
-        // 2) Right -> Dussehra Maidan (+X)
-        // From Chhawani side (North):
-        // 3) Left -> Sanjay Nagar (-X)
-        // 4) Right -> Dussehra Maidan (+X)
         const externalServiceRoads = [
-          // South -> West (Sanjay Nagar)
+          // South -> West (Sanjay Nagar road end at x = -620)
           [
             new THREE.Vector3(-24, 0.28, zSouthConnect),
-            new THREE.Vector3(-76, 0.28, cz + 132),
-            new THREE.Vector3(-xOuterEnd, 0.28, cz + 44)
+            new THREE.Vector3(-82, 0.28, cz + 132),
+            new THREE.Vector3(-(outerRoadStart + 4), 0.28, cz + 44),
+            new THREE.Vector3(xOuterEnd, 0.28, cz + 18)
           ],
-          // South -> East (Dussehra Maidan)
+          // South -> East (Dussehra Maidan road end at x = +620)
           [
             new THREE.Vector3(24, 0.28, zSouthConnect),
-            new THREE.Vector3(76, 0.28, cz + 132),
-            new THREE.Vector3(xOuterEnd, 0.28, cz + 44)
+            new THREE.Vector3(82, 0.28, cz + 132),
+            new THREE.Vector3(outerRoadStart + 4, 0.28, cz + 44),
+            new THREE.Vector3(-xOuterEnd, 0.28, cz + 18)
           ],
-          // North -> West (Sanjay Nagar)
+          // North -> West (Sanjay Nagar road end at x = -620)
           [
             new THREE.Vector3(-24, 0.28, zNorthConnect),
-            new THREE.Vector3(-76, 0.28, cz - 132),
-            new THREE.Vector3(-xOuterEnd, 0.28, cz - 44)
+            new THREE.Vector3(-82, 0.28, cz - 132),
+            new THREE.Vector3(-(outerRoadStart + 4), 0.28, cz - 44),
+            new THREE.Vector3(xOuterEnd, 0.28, cz - 18)
           ],
-          // North -> East (Dussehra Maidan)
+          // North -> East (Dussehra Maidan road end at x = +620)
           [
             new THREE.Vector3(24, 0.28, zNorthConnect),
-            new THREE.Vector3(76, 0.28, cz - 132),
-            new THREE.Vector3(xOuterEnd, 0.28, cz - 44)
+            new THREE.Vector3(82, 0.28, cz - 132),
+            new THREE.Vector3(outerRoadStart + 4, 0.28, cz - 44),
+            new THREE.Vector3(-xOuterEnd, 0.28, cz - 18)
           ]
         ];
 
         externalServiceRoads.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
-          const segs = 68;
+          const segs = 84;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
@@ -2075,7 +2072,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (बाहर से स्पष्ट सर्विस रोड्स)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (पूरा कनेक्टेड रोड नेटवर्क)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
