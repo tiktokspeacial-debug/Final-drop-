@@ -1,4 +1,4 @@
-l<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -244,7 +244,7 @@ l<!DOCTYPE html>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.4 (Open Underpass Entry + Drivable Curved Bridges)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.5 (Aerodrome 3-Minar Removed)</div>
   </div>
 
   <div id="matchLoad">
@@ -1624,91 +1624,6 @@ l<!DOCTYPE html>
         });
       }
 
-      function buildThreeMinarStructure(cx, yBase, cz) {
-        const stoneMain = new THREE.MeshStandardMaterial({ color: 0xdfb84c, roughness: 0.65 });
-        const stoneTrim = new THREE.MeshStandardMaterial({ color: 0xb88e28, roughness: 0.7 });
-        const darkArch = new THREE.MeshStandardMaterial({ color: 0x2b210a, roughness: 0.9 });
-
-        function createMinar(scaleH = 1, scaleR = 1) {
-          const minar = new THREE.Group();
-
-          const base = new THREE.Mesh(new THREE.BoxGeometry(2.2 * scaleR, 3.6 * scaleH, 2.2 * scaleR), stoneMain);
-          base.position.y = 1.8 * scaleH;
-          minar.add(base);
-
-          const archGeo = new THREE.BoxGeometry(1.0 * scaleR, 2.5 * scaleH, 2.26 * scaleR);
-          const arch1 = new THREE.Mesh(archGeo, darkArch);
-          arch1.position.y = 1.25 * scaleH;
-          minar.add(arch1);
-
-          const arch2 = new THREE.Mesh(new THREE.BoxGeometry(2.26 * scaleR, 2.5 * scaleH, 1.0 * scaleR), darkArch);
-          arch2.position.y = 1.25 * scaleH;
-          minar.add(arch2);
-
-          const crown = new THREE.Mesh(new THREE.BoxGeometry(2.5 * scaleR, 0.35 * scaleH, 2.5 * scaleR), stoneTrim);
-          crown.position.y = 3.75 * scaleH;
-          minar.add(crown);
-
-          const spireGeo = new THREE.ConeGeometry(0.18 * scaleR, 0.8 * scaleH, 6);
-          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
-            const spire = new THREE.Mesh(spireGeo, stoneMain);
-            spire.position.set(sx * 1.05 * scaleR, 4.3 * scaleH, sz * 1.05 * scaleR);
-            minar.add(spire);
-          });
-
-          const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.85 * scaleR, 0.92 * scaleR, 3.2 * scaleH, 16), stoneMain);
-          lowerShaft.position.y = 5.5 * scaleH;
-          minar.add(lowerShaft);
-
-          const balc1 = new THREE.Mesh(new THREE.CylinderGeometry(1.15 * scaleR, 1.05 * scaleR, 0.35 * scaleH, 16), stoneTrim);
-          balc1.position.y = 7.2 * scaleH;
-          minar.add(balc1);
-
-          const midShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.65 * scaleR, 0.72 * scaleR, 2.5 * scaleH, 16), stoneMain);
-          midShaft.position.y = 8.6 * scaleH;
-          minar.add(midShaft);
-
-          const balc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.92 * scaleR, 0.82 * scaleR, 0.3 * scaleH, 16), stoneTrim);
-          balc2.position.y = 9.95 * scaleH;
-          minar.add(balc2);
-
-          const topShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * scaleR, 0.55 * scaleR, 2.0 * scaleH, 16), stoneMain);
-          topShaft.position.y = 11.1 * scaleH;
-          minar.add(topShaft);
-
-          const balc3 = new THREE.Mesh(new THREE.CylinderGeometry(0.72 * scaleR, 0.62 * scaleR, 0.25 * scaleH, 16), stoneTrim);
-          balc3.position.y = 12.2 * scaleH;
-          minar.add(balc3);
-
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.55 * scaleR, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), stoneMain);
-          dome.position.y = 12.35 * scaleH;
-          minar.add(dome);
-
-          const finial = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scaleR, 0.95 * scaleH, 12), stoneTrim);
-          finial.position.y = 13.3 * scaleH;
-          minar.add(finial);
-
-          return minar;
-        }
-
-        const group3Minar = new THREE.Group();
-        group3Minar.position.set(cx, yBase, cz);
-
-        const mainMinar = createMinar(3.4, 3.1);
-        mainMinar.position.set(0, 0, 0);
-        group3Minar.add(mainMinar);
-
-        const leftMinar = createMinar(2.65, 2.45);
-        leftMinar.position.set(-10.8, 0, 2.6);
-        group3Minar.add(leftMinar);
-
-        const rightMinar = createMinar(2.65, 2.45);
-        rightMinar.position.set(10.8, 0, 2.6);
-        group3Minar.add(rightMinar);
-
-        cityGroup.add(group3Minar);
-      }
-
       function buildSmoothRampStrip(xStart, xEnd, yStart, yEnd, widthZ, segments = 64) {
         const grp = new THREE.Group();
         for (let i = 0; i < segments; i++) {
@@ -1732,9 +1647,7 @@ l<!DOCTYPE html>
         return grp;
       }
 
-      // Aerodrome Circle with:
-      // - Open, smooth underpass entry/exit + deep trench & tall walls in the center
-      // - Both curved flyover bridges smoothly connected so cars can drive up onto them
+      // Aerodrome Circle with 3-Minar structure removed; curved flyover bridges & underpass intact
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1788,7 +1701,6 @@ l<!DOCTYPE html>
           }
         });
 
-        // Both curved flyover bridges: smoothly connected at both ends and drivable
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1851,7 +1763,6 @@ l<!DOCTYPE html>
           });
         });
 
-        // Underpass road with open entry/exit ramps on East & West, and deep trench + tall walls in middle
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -1869,7 +1780,6 @@ l<!DOCTYPE html>
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        // Tall walls only along the deep central trench so entry/exit ramps remain wide open
         const tallWallH = Math.abs(uDepth) + peakH + 0.6;
         [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
@@ -1878,7 +1788,6 @@ l<!DOCTYPE html>
           uGroup.add(wall);
         });
 
-        // Roof slab over the central crossing zone while keeping East/West underpass entries open
         const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
         roofSlab.scale.set(96, 1.0, 56);
         roofSlab.position.set(0, peakH - 0.25, 0);
@@ -1915,11 +1824,9 @@ l<!DOCTYPE html>
         orangeBase.position.set(0, 1.0, cz);
         cityGroup.add(orangeBase);
 
-        buildThreeMinarStructure(0, 1.7, cz);
-
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • कर्व्ड ब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (कर्व्ड ब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
-        lbl.position.set(0, 56, cz);
+        lbl.position.set(0, 22, cz);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
@@ -2040,7 +1947,6 @@ l<!DOCTYPE html>
 
         const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 210 && Math.abs(x) <= 240;
         if (inAeroZone) {
-          // Check curved bridge first so cars can climb onto either bridge smoothly
           for (let i = 0; i < continuousRamps.length; i++) {
             const r = continuousRamps[i];
             if (r.tag && r.tag.indexOf("Aerodrome") !== -1 && Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
@@ -2056,7 +1962,6 @@ l<!DOCTYPE html>
             return { y: Math.max(1.2, prevY), tag: " (Aerodrome Curved Bridge - Locked)" };
           }
 
-          // Allow smooth entry into the underpass when on or near the underpass corridor
           const cr = crossRamps[0];
           if (cr && Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax) {
             stateObj.aeroLock = "underpass";
