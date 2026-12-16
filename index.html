@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.1 (Original Roads Restored + 3-Minar Structure Only)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.3 (Smooth Flyover + Roof Slab + Deep High-Wall Underpass)</div>
   </div>
 
   <div id="matchLoad">
@@ -1697,30 +1697,57 @@
         const group3Minar = new THREE.Group();
         group3Minar.position.set(cx, yBase, cz);
 
-        const mainMinar = createMinar(2.4, 2.2);
+        const mainMinar = createMinar(3.4, 3.1);
         mainMinar.position.set(0, 0, 0);
         group3Minar.add(mainMinar);
 
-        const leftMinar = createMinar(1.85, 1.75);
-        leftMinar.position.set(-7.5, 0, 2.0);
+        const leftMinar = createMinar(2.65, 2.45);
+        leftMinar.position.set(-10.8, 0, 2.6);
         group3Minar.add(leftMinar);
 
-        const rightMinar = createMinar(1.85, 1.75);
-        rightMinar.position.set(7.5, 0, 2.0);
+        const rightMinar = createMinar(2.65, 2.45);
+        rightMinar.position.set(10.8, 0, 2.6);
         group3Minar.add(rightMinar);
 
         cityGroup.add(group3Minar);
       }
 
-      // Original Aerodrome Road + Curved Bridges + Underpass + 3-Minar Structure
+      // Smooth plane ramp strip with overlapping segments so no step/box cuts appear
+      function buildSmoothRampStrip(xStart, xEnd, yStart, yEnd, widthZ, segments = 64) {
+        const grp = new THREE.Group();
+        for (let i = 0; i < segments; i++) {
+          const t1 = i / segments;
+          const t2 = (i + 1) / segments;
+          const x1 = xStart + (xEnd - xStart) * t1;
+          const x2 = xStart + (xEnd - xStart) * t2;
+          const y1 = yStart + (yEnd - yStart) * t1;
+          const y2 = yStart + (yEnd - yStart) * t2;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const segLen = Math.hypot(dx, dy) + 1.25;
+          const pitchZ = Math.atan2(dy, dx);
+
+          const segMesh = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
+          segMesh.scale.set(segLen, 0.72, widthZ);
+          segMesh.position.set((x1 + x2) / 2, (y1 + y2) / 2, 0);
+          segMesh.rotation.z = pitchZ;
+          grp.add(segMesh);
+        }
+        return grp;
+      }
+
+      // Aerodrome Junction with:
+      // 1. Purple markup flyover: smooth ramp + plane road surface (no step cuts)
+      // 2. Red markup area: roof slab connecting both flyovers cleanly
+      // 3. Blue markup area: deeper underpass + taller walls
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
         const zNorthConnect = cz - 190;
-        const uDepth = -7.5;
+        const uDepth = -11.5; // Deeper underpass for blue markup area
         const uFlatHalf = 110;
         const uRampLen = 110;
-        const uW = 58;
+        const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const greenLineRoads = [
@@ -1752,11 +1779,11 @@
 
         greenLineRoads.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
-          const segs = 44;
+          const segs = 52;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 1.5;
+            const len = p1.distanceTo(p2) + 2.0;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
             roadMesh.scale.set(24, 0.26, len);
@@ -1766,6 +1793,7 @@
           }
         });
 
+        // Purple markup flyover roads: smooth ramp + flat/plane-like surface with overlapping segments
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1775,21 +1803,21 @@
             new THREE.Vector3(side * 10, 0.25, zNorthConnect)
           ];
           const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 36;
-          const bWidth = 20;
+          const segs = 96; // High segment count for smooth plane-like flyover ramp
+          const bWidth = 22;
 
           for (let i = 0; i < segs; i++) {
             const t1 = i / segs, t2 = (i + 1) / segs;
             const p1 = curve.getPoint(t1), p2 = curve.getPoint(t2);
             const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
             const horizLen = Math.hypot(dx, dz);
-            const segLen = Math.hypot(horizLen, dy) + 1.3;
+            const segLen = Math.hypot(horizLen, dy) + 2.4;
             const yaw = Math.atan2(dx, dz);
             const pitch = Math.atan2(dy, horizLen);
             const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, mz = (p1.z + p2.z) / 2;
 
             const deck = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
-            deck.scale.set(bWidth, 0.65, segLen);
+            deck.scale.set(bWidth, 0.72, segLen);
             deck.position.set(mx, my, mz);
             deck.rotation.order = "YXZ";
             deck.rotation.y = yaw;
@@ -1799,15 +1827,15 @@
             const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
             [-bWidth / 2 + 0.5, bWidth / 2 - 0.5].forEach(wOff => {
               const wLine = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              wLine.scale.set(1.1, 0.75, segLen);
-              wLine.position.set(mx + perpX * wOff, my + 0.35, mz + perpZ * wOff);
+              wLine.scale.set(1.1, 0.78, segLen);
+              wLine.position.set(mx + perpX * wOff, my + 0.36, mz + perpZ * wOff);
               wLine.rotation.order = "YXZ";
               wLine.rotation.y = yaw;
               wLine.rotation.x = pitch;
               cityGroup.add(wLine);
             });
 
-            if (i % 6 === 0 && my > 1.8) {
+            if (i % 14 === 0 && my > 1.8) {
               const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, my, 8), pillarMat);
               pier.position.set(mx, my / 2, mz);
               cityGroup.add(pier);
@@ -1818,7 +1846,7 @@
             cx: side * 26,
             zMin: zNorthConnect,
             zMax: zSouthConnect,
-            halfW: 16,
+            halfW: 18,
             level: "upper",
             getY: (z) => {
               const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
@@ -1828,37 +1856,47 @@
           });
         });
 
-        const uSlopeAng = Math.atan2(Math.abs(uDepth), uRampLen);
-        const uRampHyp = Math.hypot(uRampLen, Math.abs(uDepth));
+        // Red markup area: roof slab connecting both flyovers cleanly over the underpass
+        const roofSpanX = 112;
+        const roofSpanZ = 68;
+        const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
+        roofSlab.scale.set(roofSpanX, 1.1, roofSpanZ);
+        roofSlab.position.set(0, peakH - 0.25, cz);
+        cityGroup.add(roofSlab);
+
+        const roofTrim = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+        roofTrim.scale.set(roofSpanX + 0.8, 0.35, roofSpanZ + 0.8);
+        roofTrim.position.set(0, peakH + 0.32, cz);
+        cityGroup.add(roofTrim);
+
+        // Blue markup area: deeper underpass + tall side walls
+        const uGroup = new THREE.Group();
+        uGroup.position.set(0, 0, cz);
 
         const uFloor = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        uFloor.scale.set(uFlatHalf * 2 + 4, 0.55, uW);
-        uFloor.position.set(0, uDepth, cz);
-        cityGroup.add(uFloor);
+        uFloor.scale.set(uFlatHalf * 2 + 2, 0.65, uW);
+        uFloor.position.set(0, uDepth, 0);
+        uGroup.add(uFloor);
 
-        const wRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        wRamp.scale.set(uRampHyp + 3, 0.55, uW);
-        wRamp.position.set(-(uFlatHalf + uRampLen / 2), uDepth / 2, cz);
-        wRamp.rotation.z = -uSlopeAng;
-        cityGroup.add(wRamp);
-
-        const eRamp = new THREE.Mesh(unitBoxGeo, concreteRoadMat);
-        eRamp.scale.set(uRampHyp + 3, 0.55, uW);
-        eRamp.position.set(uFlatHalf + uRampLen / 2, uDepth / 2, cz);
-        eRamp.rotation.z = uSlopeAng;
-        cityGroup.add(eRamp);
+        const smoothWRamp = buildSmoothRampStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, uW, 64);
+        const smoothERamp = buildSmoothRampStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, uW, 64);
+        uGroup.add(smoothWRamp, smoothERamp);
 
         const uStripe = new THREE.Mesh(unitBoxGeo, railYellowMat);
-        uStripe.scale.set(uFlatHalf * 2, 0.58, 0.8);
-        uStripe.position.set(0, uDepth, cz);
-        cityGroup.add(uStripe);
+        uStripe.scale.set(uFlatHalf * 2, 0.70, 0.85);
+        uStripe.position.set(0, uDepth, 0);
+        uGroup.add(uStripe);
 
+        // Taller underpass side walls extending from uDepth up to flyover roof height
+        const tallWallH = Math.abs(uDepth) + peakH + 1.2;
         [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + uRampLen * 2, 7.8, 1.0);
-          wall.position.set(0, uDepth + 3.9, cz + wz);
-          cityGroup.add(wall);
+          wall.scale.set(uFlatHalf * 2 + uRampLen * 2, tallWallH, 1.4);
+          wall.position.set(0, uDepth + tallWallH / 2, wz);
+          uGroup.add(wall);
         });
+
+        cityGroup.add(uGroup);
 
         const getUnderpassSlabY = (x) => {
           if (x <= -(uFlatHalf + uRampLen) || x >= (uFlatHalf + uRampLen)) return 0.3;
@@ -1885,16 +1923,15 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 1.4, 32), orangeBaseMat);
+        const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(18, 19.5, 1.4, 32), orangeBaseMat);
         orangeBase.position.set(0, 1.0, cz);
         cityGroup.add(orangeBase);
 
-        // Replace monument towers with the 3-Minar 3D Structure only
         buildThreeMinarStructure(0, 1.7, cz);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • व्हाइट-लाइन कर्व्ड ब्रिज)", "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.scale.set(72, 11.5, 1);
-        lbl.position.set(0, 44, cz);
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • स्मूथ रैंप • पाथ लॉक)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.scale.set(74, 11.8, 1);
+        lbl.position.set(0, 56, cz);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
@@ -1997,6 +2034,7 @@
       }
 
       let playerUpperLocked = false;
+      let playerAeroLock = null; // "underpass" | "bridge" | "ground" | null
 
       function getCarElevationForEntity(x, z, prevY, stateObj) {
         const inGobZone = z <= Z_GOBARIYA_UNDER_START + 25 && z >= Z_GOBARIYA_UNDER_END - 25;
@@ -2010,6 +2048,39 @@
 
         if (inGobZone && stateObj.upperLocked) {
           return { y: 0.45, tag: " (गोबरिया बावड़ी - ऊपर लॉक)" };
+        }
+
+        // Aerodrome Circle lock: once car enters flyover/upper deck, lock upper height so car cannot drop below
+        const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 220 && Math.abs(x) <= 245;
+        if (inAeroZone) {
+          if (!stateObj.aeroLock) {
+            if (Math.abs(z - Z_AERODROME_CENTER) <= 34 && prevY < -0.4) {
+              stateObj.aeroLock = "underpass";
+            } else if (prevY > 1.2 || (Math.abs(z - Z_AERODROME_CENTER) <= 190 && Math.abs(x) >= 16)) {
+              stateObj.aeroLock = "bridge";
+            } else {
+              stateObj.aeroLock = "ground";
+            }
+          }
+
+          if (stateObj.aeroLock === "underpass") {
+            const cr = crossRamps[0];
+            if (cr) {
+              return { y: cr.getY(x), tag: " (Aerodrome Underpass - Locked)" };
+            }
+          } else if (stateObj.aeroLock === "bridge") {
+            for (let i = 0; i < continuousRamps.length; i++) {
+              const r = continuousRamps[i];
+              if (r.tag && r.tag.indexOf("Aerodrome") !== -1 && Math.abs(x - r.cx) <= r.halfW + 16 && z >= r.zMin - 10 && z <= r.zMax + 10) {
+                return { y: Math.max(1.2, r.getY(z, x)), tag: " (Aerodrome Flyover - Upper Locked)" };
+              }
+            }
+            return { y: Math.max(1.2, prevY), tag: " (Aerodrome Flyover - Upper Locked)" };
+          } else if (stateObj.aeroLock === "ground") {
+            return { y: 0.3, tag: " (Aerodrome Road - Locked)" };
+          }
+        } else {
+          stateObj.aeroLock = null;
         }
 
         for (let i = 0; i < crossRamps.length; i++) {
@@ -2060,7 +2131,8 @@
             laneX: i % 2 === 0 ? 7 : -7,
             dir: i % 2 === 0 ? -1 : 1,
             speed: 52 + Math.random() * 16,
-            upperLocked: false
+            upperLocked: false,
+            aeroLock: null
           });
         }
       }
@@ -2132,8 +2204,8 @@
           const dxA = playerMesh.position.x - 0;
           const dzA = playerMesh.position.z - Z_AERODROME_CENTER;
           const distA = Math.hypot(dxA, dzA);
-          if (distA < 17.5 && distA > 0.01) {
-            const push = 17.5 - distA;
+          if (distA < 19.5 && distA > 0.01) {
+            const push = 19.5 - distA;
             playerMesh.position.x += (dxA / distA) * push;
             playerMesh.position.z += (dzA / distA) * push;
             carSpeed *= 0.45;
@@ -2377,6 +2449,7 @@
         cityGroup.add(playerMesh);
         carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
         playerUpperLocked = false;
+        playerAeroLock = null;
         camMode = 0;
         camLookTarget.set(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
         camera.position.set(playerMesh.position.x, playerMesh.position.y + 4.2, playerMesh.position.z + 8.2);
@@ -2488,7 +2561,12 @@
 
           resolveCollisions();
 
-          const pState = { get upperLocked() { return playerUpperLocked; }, set upperLocked(v) { playerUpperLocked = v; } };
+          const pState = {
+            get upperLocked() { return playerUpperLocked; },
+            set upperLocked(v) { playerUpperLocked = v; },
+            get aeroLock() { return playerAeroLock; },
+            set aeroLock(v) { playerAeroLock = v; }
+          };
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
