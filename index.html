@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.15 (Corner-Matched Service Roads & Visible Drivable Lanes)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.16 (External Visible Service Roads to Sanjay Nagar & Dussehra Maidan)</div>
   </div>
 
   <div id="matchLoad">
@@ -985,7 +985,7 @@
         return sp;
       }
 
-      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.305) {
+      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.31) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         if (len < 2) return;
@@ -1030,7 +1030,7 @@
         cityGroup.add(road);
 
         if (withWhiteMarks) {
-          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.03);
+          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.04);
         }
 
         if (label) {
@@ -1834,7 +1834,8 @@
         return tGrp;
       }
 
-      // Corner-aligned symmetrical service roads (visible on top of ground, matched to bridge/underpass corners)
+      // External visible service roads starting from Vigyan Nagar (South) & Chhawani (North) bridge sides
+      // curving outward to Sanjay Nagar (-X) and Dussehra Maidan (+X) without clipping into bridge or underpass
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1845,43 +1846,44 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        // 4 Symmetrical Service Roads aligned with left/right bridge corners & outer road edges
         const srvRoadWidth = 22;
-        const xCornerBridge = 21;   // aligns with bridge/underpass edge
-        const xMidCurve = 62;
-        const xEndOuter = outerRoadStart + 10;
-        const zMidCurveOffset = 92;
-        const zEndOuterOffset = 21;
+        const xOuterEnd = outerRoadStart + 4;
 
-        const fourSymmetricalCurvedRoads = [
-          // South-West road (starts from bridge/junction corner, curves smoothly to West outer road)
+        // From Vigyan Nagar side (South):
+        // 1) Left -> Sanjay Nagar (-X)
+        // 2) Right -> Dussehra Maidan (+X)
+        // From Chhawani side (North):
+        // 3) Left -> Sanjay Nagar (-X)
+        // 4) Right -> Dussehra Maidan (+X)
+        const externalServiceRoads = [
+          // South -> West (Sanjay Nagar)
           [
-            new THREE.Vector3(-xCornerBridge, 0.28, zSouthConnect),
-            new THREE.Vector3(-xMidCurve, 0.28, cz + zMidCurveOffset),
-            new THREE.Vector3(-xEndOuter, 0.28, cz + zEndOuterOffset)
+            new THREE.Vector3(-24, 0.28, zSouthConnect),
+            new THREE.Vector3(-76, 0.28, cz + 132),
+            new THREE.Vector3(-xOuterEnd, 0.28, cz + 44)
           ],
-          // South-East road (starts from right bridge corner, curves smoothly to East outer road)
+          // South -> East (Dussehra Maidan)
           [
-            new THREE.Vector3(xCornerBridge, 0.28, zSouthConnect),
-            new THREE.Vector3(xMidCurve, 0.28, cz + zMidCurveOffset),
-            new THREE.Vector3(xEndOuter, 0.28, cz + zEndOuterOffset)
+            new THREE.Vector3(24, 0.28, zSouthConnect),
+            new THREE.Vector3(76, 0.28, cz + 132),
+            new THREE.Vector3(xOuterEnd, 0.28, cz + 44)
           ],
-          // North-West road (starts from North bridge corner, curves smoothly to West outer road)
+          // North -> West (Sanjay Nagar)
           [
-            new THREE.Vector3(-xCornerBridge, 0.28, zNorthConnect),
-            new THREE.Vector3(-xMidCurve, 0.28, cz - zMidCurveOffset),
-            new THREE.Vector3(-xEndOuter, 0.28, cz - zEndOuterOffset)
+            new THREE.Vector3(-24, 0.28, zNorthConnect),
+            new THREE.Vector3(-76, 0.28, cz - 132),
+            new THREE.Vector3(-xOuterEnd, 0.28, cz - 44)
           ],
-          // North-East road (starts from North bridge corner, curves smoothly to East outer road)
+          // North -> East (Dussehra Maidan)
           [
-            new THREE.Vector3(xCornerBridge, 0.28, zNorthConnect),
-            new THREE.Vector3(xMidCurve, 0.28, cz - zMidCurveOffset),
-            new THREE.Vector3(xEndOuter, 0.28, cz - zEndOuterOffset)
+            new THREE.Vector3(24, 0.28, zNorthConnect),
+            new THREE.Vector3(76, 0.28, cz - 132),
+            new THREE.Vector3(xOuterEnd, 0.28, cz - 44)
           ]
         ];
 
-        fourSymmetricalCurvedRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
+        externalServiceRoads.forEach(pts => {
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
           const segs = 68;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
@@ -1896,7 +1898,7 @@
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
 
-            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.30);
+            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
           }
         });
 
@@ -2073,7 +2075,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (कॉर्नर-मैच्ड रोड्स • साफ़ रास्ता)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (बाहर से स्पष्ट सर्विस रोड्स)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
