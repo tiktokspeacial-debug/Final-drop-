@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.11 (Aerodrome 4x Walls + Smooth Down/Up Ramp Flow)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.12 (Tapered Ramp Walls + Smooth Two-Way Underpass Flow)</div>
   </div>
 
   <div id="matchLoad">
@@ -1649,12 +1649,13 @@
         return grp;
       }
 
-      // Build sloped wall strip along X-axis so going down and going up on ramps shows walls clearly
-      function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, wallH, wallZ, segments = 48) {
+      // Tapered wall height at ramp start & end, full height in the middle
+      function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, maxWallH, wallZ, isEntryRamp, segments = 48) {
         const grp = new THREE.Group();
         for (let i = 0; i < segments; i++) {
           const t1 = i / segments;
           const t2 = (i + 1) / segments;
+          const tm = (t1 + t2) * 0.5;
           const x1 = xStart + (xEnd - xStart) * t1;
           const x2 = xStart + (xEnd - xStart) * t2;
           const y1 = yStart + (yEnd - yStart) * t1;
@@ -1664,15 +1665,21 @@
           const segLen = Math.hypot(dx, dy) + 1.15;
           const pitchZ = Math.atan2(dy, dx);
 
+          // Entry ramp goes from xStart (start) -> xEnd (deep/middle): low at start, rises smoothly toward middle
+          // Exit ramp goes from xStart (deep/middle) -> xEnd (end): tall near middle, tapers down at end
+          const rampProgress = isEntryRamp ? tm : (1 - tm);
+          const heightScale = 0.18 + 0.82 * Math.pow(rampProgress, 0.85);
+          const segH = maxWallH * heightScale;
+
           const wSeg = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wSeg.scale.set(segLen, wallH, 1.35);
-          wSeg.position.set((x1 + x2) / 2, (y1 + y2) / 2 + wallH * 0.5 - 0.15, wallZ);
+          wSeg.scale.set(segLen, segH, 1.35);
+          wSeg.position.set((x1 + x2) / 2, (y1 + y2) / 2 + segH * 0.5 - 0.15, wallZ);
           wSeg.rotation.z = pitchZ;
           grp.add(wSeg);
 
           const capSeg = new THREE.Mesh(unitBoxGeo, railYellowMat);
           capSeg.scale.set(segLen, 0.35, 1.55);
-          const capOffset = wallH * 0.5 - 0.05;
+          const capOffset = segH * 0.5 - 0.05;
           capSeg.position.set(
             (x1 + x2) / 2 - Math.sin(pitchZ) * capOffset,
             (y1 + y2) / 2 + Math.cos(pitchZ) * capOffset,
@@ -1785,7 +1792,6 @@
         return tGrp;
       }
 
-      // Aerodrome Circle with 4x underpass walls (18.4 height) on ramps & underpass + smooth down/up flow
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1918,20 +1924,17 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        // 4x wall height (4.6 * 4 = 18.4) across down ramp, flat underpass, and up ramp on both sides
+        // Tall walls in the middle, tapered low where ramps start and end
         const fourXWallH = 4.6 * 4; // 18.4
         [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
-          // Going down ramp (West -> Underpass)
-          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, 48);
-          // Flat underpass middle
+          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 48);
           const flatWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          flatWall.scale.set(uFlatHalf * 2 + 2, fourXWallH, 1.35);
+          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.35);
           flatWall.position.set(0, uDepth + fourXWallH * 0.5 - 0.15, wz);
           const flatCap = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          flatCap.scale.set(uFlatHalf * 2 + 2, 0.35, 1.55);
+          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.35, 1.55);
           flatCap.position.set(0, uDepth + fourXWallH - 0.2, wz);
-          // Going up ramp (Underpass -> East)
-          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, 48);
+          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 48);
 
           uGroup.add(downWall, flatWall, flatCap, upWall);
         });
@@ -1960,7 +1963,7 @@
           cz,
           xMin: -(uFlatHalf + uRampLen),
           xMax: uFlatHalf + uRampLen,
-          halfD: uW * 0.55,
+          halfD: uW * 0.52,
           getY: getUnderpassSlabY,
           tag: " (Aerodrome Wide Underpass)"
         });
@@ -1994,7 +1997,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (फ्लाईओवर के ऊपर 3 मीनार • 4x अंडरपास वॉल)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (फ्लाईओवर के ऊपर 3 मीनार • स्मूथ अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
@@ -2115,13 +2118,29 @@
           return { y: 0.45, tag: " (गोबरिया बावड़ी - ऊपर लॉक)" };
         }
 
-        const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 210 && Math.abs(x) <= 240;
+        const cr = crossRamps[0];
+        const insideUnderpassLane = cr && Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin - 6 && x <= cr.xMax + 6;
+
+        if (stateObj.aeroLock === "underpass") {
+          if (insideUnderpassLane) {
+            return { y: cr.getY(x), tag: " (Aerodrome Underpass)" };
+          } else {
+            stateObj.aeroLock = null;
+          }
+        }
+
+        if (insideUnderpassLane && prevY < 1.2 && stateObj.aeroLock !== "bridge") {
+          stateObj.aeroLock = "underpass";
+          return { y: cr.getY(x), tag: " (Aerodrome Underpass)" };
+        }
+
+        const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 215 && Math.abs(x) <= 240;
         if (inAeroZone) {
           for (let i = 0; i < continuousRamps.length; i++) {
             const r = continuousRamps[i];
             if (r.tag && r.tag.indexOf("Aerodrome") !== -1 && Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
               const bridgeY = r.getY(z, x);
-              if (bridgeY > 1.2 || prevY > 1.0) {
+              if (bridgeY > 1.2 || prevY > 1.2) {
                 stateObj.aeroLock = "bridge";
                 return { y: Math.max(1.2, bridgeY), tag: " (Aerodrome Curved Bridge - Locked)" };
               }
@@ -2131,20 +2150,14 @@
           if (stateObj.aeroLock === "bridge") {
             return { y: Math.max(1.2, prevY), tag: " (Aerodrome Curved Bridge - Locked)" };
           }
-
-          const cr = crossRamps[0];
-          if (cr && Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax) {
-            stateObj.aeroLock = "underpass";
-            return { y: cr.getY(x), tag: " (Aerodrome Underpass)" };
-          }
         } else {
           stateObj.aeroLock = null;
         }
 
         for (let i = 0; i < crossRamps.length; i++) {
-          const cr = crossRamps[i];
-          if (Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax && prevY < 2.5) {
-            return { y: cr.getY(x), tag: cr.tag };
+          const rItem = crossRamps[i];
+          if (Math.abs(z - rItem.cz) <= rItem.halfD && x >= rItem.xMin && x <= rItem.xMax && prevY < 1.5) {
+            return { y: rItem.getY(x), tag: rItem.tag };
           }
         }
         for (let i = 0; i < continuousRamps.length; i++) {
@@ -2247,8 +2260,11 @@
           }
         }
 
+        // Skip surface island collision when inside Aerodrome underpass
+        if (playerAeroLock === "underpass" || playerMesh.position.y < -0.5) return;
         if (playerMesh.position.y > 2.5) return;
-        if (playerMesh.position.y > -1.0) {
+
+        if (playerMesh.position.y > -0.5) {
           const dxG = playerMesh.position.x - 0;
           const dzG = playerMesh.position.z - Z_GOBARIYA_CENTER;
           const distG = Math.hypot(dxG, dzG);
@@ -2617,8 +2633,6 @@
           playerMesh.position.x = Math.max(-2400, Math.min(2400, playerMesh.position.x));
           playerMesh.position.z = Math.max(Z_JUNCTION - 450, Math.min(Z_GATE + 450, playerMesh.position.z));
 
-          resolveCollisions();
-
           const pState = {
             get upperLocked() { return playerUpperLocked; },
             set upperLocked(v) { playerUpperLocked = v; },
@@ -2629,6 +2643,8 @@
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
           playerMesh.rotation.y = carYaw;
+
+          resolveCollisions();
 
           if (playerMesh.userData.frontWheels) {
             playerMesh.userData.frontWheels.forEach(fw => { fw.rotation.y = steerVal * 0.42; });
