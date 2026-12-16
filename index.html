@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.5 (Aerodrome 3-Minar Removed)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.6 (Aerodrome Round Base + 3 Minars)</div>
   </div>
 
   <div id="matchLoad">
@@ -891,7 +891,7 @@
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
       const creamWallMat = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
-      const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0x8d6748 });
+      const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0xc8a468 });
       const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
@@ -1647,7 +1647,54 @@
         return grp;
       }
 
-      // Aerodrome Circle with 3-Minar structure removed; curved flyover bridges & underpass intact
+      // Helper to build one ornate minar tower seated on baseTopY
+      function buildSingleMinarTower(x, z, baseTopY, towerH, radiusScale, flameMat) {
+        const tGrp = new THREE.Group();
+        tGrp.position.set(x, baseTopY, z);
+
+        const rBase = 2.6 * radiusScale;
+        const rTop = 0.85 * radiusScale;
+
+        // Lower arched colonnade plinth
+        const plinth = new THREE.Mesh(new THREE.CylinderGeometry(rBase * 1.12, rBase * 1.22, towerH * 0.16, 16), sandstoneMat);
+        plinth.position.y = towerH * 0.08;
+        tGrp.add(plinth);
+
+        // Main shaft
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(rTop * 1.15, rBase, towerH * 0.74, 20), sandstoneMat);
+        shaft.position.y = towerH * 0.16 + (towerH * 0.74) / 2;
+        tGrp.add(shaft);
+
+        // Tiered balconies / gallery rings along tower
+        [0.24, 0.48, 0.70, 0.88].forEach((frac, idx) => {
+          const by = towerH * frac;
+          const br = THREE.MathUtils.lerp(rBase * 1.28, rTop * 1.35, frac);
+          const balcony = new THREE.Mesh(new THREE.CylinderGeometry(br * 1.08, br * 0.85, 1.35 * radiusScale, 18), creamWallMat);
+          balcony.position.y = by;
+          tGrp.add(balcony);
+
+          // Decorative dome / chhatri collar
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(br * 0.92, 14, 10), sandstoneMat);
+          dome.scale.y = 0.65;
+          dome.position.y = by + 1.1 * radiusScale;
+          tGrp.add(dome);
+        });
+
+        // Upper finial & torch/flame top
+        const tipY = towerH * 0.92;
+        const finial = new THREE.Mesh(new THREE.ConeGeometry(rTop * 1.15, towerH * 0.10, 16), creamWallMat);
+        finial.position.y = tipY + towerH * 0.04;
+        tGrp.add(finial);
+
+        const flame = new THREE.Mesh(new THREE.OctahedronGeometry(1.15 * radiusScale, 1), flameMat);
+        flame.scale.set(0.8, 1.65, 0.8);
+        flame.position.y = tipY + towerH * 0.11;
+        tGrp.add(flame);
+
+        return tGrp;
+      }
+
+      // Aerodrome Circle with Round Base + 3 Minars seated above road surface
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1820,13 +1867,37 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        const orangeBase = new THREE.Mesh(new THREE.CylinderGeometry(18, 19.5, 1.4, 32), orangeBaseMat);
-        orangeBase.position.set(0, 1.0, cz);
-        cityGroup.add(orangeBase);
+        // Round Base + 3 Minars seated on roadTopY = 0.25
+        const roadTopY = 0.25;
+        const monumentGrp = new THREE.Group();
+        monumentGrp.position.set(0, roadTopY, cz);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (कर्व्ड ब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
+        const r1 = 18.5, h1 = 1.1;
+        const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(r1, r1 + 0.8, h1, 40), creamWallMat);
+        tier1.position.y = h1 / 2;
+
+        const r2 = 16.2, h2 = 1.0;
+        const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2 + 0.5, h2, 40), orangeBaseMat);
+        tier2.position.y = h1 + h2 / 2;
+
+        const r3 = 14.0, h3 = 0.7;
+        const tier3 = new THREE.Mesh(new THREE.CylinderGeometry(r3, r3 + 0.3, h3, 40), markedGrassBoxMat);
+        tier3.position.y = h1 + h2 + h3 / 2;
+
+        monumentGrp.add(tier1, tier2, tier3);
+        const baseTopY = h1 + h2 + h3;
+
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+        // Center tall minar + left & right minars (matching 2nd image layout)
+        monumentGrp.add(buildSingleMinarTower(0, -1.5, baseTopY, 54, 1.15, flameMat));
+        monumentGrp.add(buildSingleMinarTower(-8.5, 2.5, baseTopY, 36, 0.92, flameMat));
+        monumentGrp.add(buildSingleMinarTower(8.5, 2.5, baseTopY, 44, 1.00, flameMat));
+
+        cityGroup.add(monumentGrp);
+
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3 मीनार • राउंड बेस)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
-        lbl.position.set(0, 22, cz);
+        lbl.position.set(0, roadTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
