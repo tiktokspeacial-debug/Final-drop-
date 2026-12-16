@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.8 (Towers of Liberty Style 3 Minars on Flyover)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.9 (Matched 2nd Image Minar Design on Flyover)</div>
   </div>
 
   <div id="matchLoad">
@@ -890,9 +890,10 @@
       const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xbdb9b0 });
       const railYellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
       const pillarMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
-      const creamWallMat = new THREE.MeshBasicMaterial({ color: 0xe6d5b2 });
-      const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0xd4a86a });
-      const darkArchStoneMat = new THREE.MeshBasicMaterial({ color: 0x2a2d34 });
+      const creamWallMat = new THREE.MeshBasicMaterial({ color: 0xf0dfc0 });
+      const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0xd9a34a });
+      const deepGoldStoneMat = new THREE.MeshBasicMaterial({ color: 0xb88128 });
+      const darkArchStoneMat = new THREE.MeshBasicMaterial({ color: 0x36312a });
       const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
@@ -1648,113 +1649,115 @@
         return grp;
       }
 
-      // Detailed ornate minar styled after "Towers of Liberty" (2nd image)[span_4](start_span)[span_4](end_span)
+      // Ornate golden-sandstone minar modeled directly after 2nd image (`116833.png`)
       function buildTowersOfLibertyMinar(x, z, baseTopY, towerH, s, flameMat) {
         const tGrp = new THREE.Group();
         tGrp.position.set(x, baseTopY, z);
 
-        const rFoot = 2.45 * s;
-        const rMid = 1.65 * s;
-        const rUpper = 0.92 * s;
+        const rFoot = 2.6 * s;
+        const rMid = 1.72 * s;
+        const rUpper = 0.96 * s;
 
-        // 1. Lower colonnade base + arched portal columns
-        const basePedestal = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 1.12, rFoot * 1.22, towerH * 0.06, 20), creamWallMat);
-        basePedestal.position.y = towerH * 0.03;
-        tGrp.add(basePedestal);
+        // 1. Tall arched colonnade base with twin/quad stone pillars & dark arch recess
+        const plinthRing = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 1.15, rFoot * 1.25, towerH * 0.04, 24), creamWallMat);
+        plinthRing.position.y = towerH * 0.02;
+        tGrp.add(plinthRing);
 
-        const archCore = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 0.68, rFoot * 0.74, towerH * 0.14, 14), darkArchStoneMat);
-        archCore.position.y = towerH * 0.125;
-        tGrp.add(archCore);
+        const innerArchCore = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 0.56, rFoot * 0.62, towerH * 0.17, 16), darkArchStoneMat);
+        innerArchCore.position.y = towerH * 0.125;
+        tGrp.add(innerArchCore);
 
         const numCols = 8;
         for (let c = 0; c < numCols; c++) {
           const ang = (c / numCols) * Math.PI * 2;
-          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * s, 0.28 * s, towerH * 0.15, 10), sandstoneMat);
-          col.position.set(Math.cos(ang) * rFoot * 0.96, towerH * 0.13, Math.sin(ang) * rFoot * 0.96);
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.34 * s, towerH * 0.18, 12), sandstoneMat);
+          col.position.set(Math.cos(ang) * rFoot * 0.95, towerH * 0.13, Math.sin(ang) * rFoot * 0.95);
           tGrp.add(col);
         }
 
-        // Arch cap & first ornate gallery
-        const archCap = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 1.24, rFoot * 1.06, towerH * 0.045, 22), creamWallMat);
-        archCap.position.y = towerH * 0.21;
-        tGrp.add(archCap);
+        // Pointed arch cornice ring + dense cluster of mini arched chhatris above colonnade
+        const archCornice = new THREE.Mesh(new THREE.CylinderGeometry(rFoot * 1.28, rFoot * 1.05, towerH * 0.045, 24), deepGoldStoneMat);
+        archCornice.position.y = towerH * 0.23;
+        tGrp.add(archCornice);
 
-        // 2. Lower & mid fluted sandstone shaft with scalloped gallery rings
-        const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.05, rFoot * 0.92, towerH * 0.25, 24), sandstoneMat);
-        lowerShaft.position.y = towerH * 0.35;
+        for (let ch = 0; ch < 10; ch++) {
+          const ang = (ch / 10) * Math.PI * 2;
+          const chR = rFoot * 1.14;
+          const miniBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * s, 0.38 * s, towerH * 0.055, 10), sandstoneMat);
+          miniBody.position.set(Math.cos(ang) * chR, towerH * 0.265, Math.sin(ang) * chR);
+          const miniDome = new THREE.Mesh(new THREE.SphereGeometry(0.42 * s, 10, 8), creamWallMat);
+          miniDome.scale.y = 0.72;
+          miniDome.position.set(Math.cos(ang) * chR, towerH * 0.298, Math.sin(ang) * chR);
+          tGrp.add(miniBody, miniDome);
+        }
+
+        // 2. Lower fluted barrel shaft + scalloped ring molding
+        const lowerShaft = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.06, rFoot * 0.88, towerH * 0.22, 24), sandstoneMat);
+        lowerShaft.position.y = towerH * 0.39;
         tGrp.add(lowerShaft);
 
-        // Fluted ribs around lower & mid shaft
-        const ribs = 12;
+        const ribs = 14;
         for (let r = 0; r < ribs; r++) {
           const ang = (r / ribs) * Math.PI * 2;
-          const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * s, 0.18 * s, towerH * 0.44, 8), creamWallMat);
-          rib.position.set(Math.cos(ang) * THREE.MathUtils.lerp(rFoot * 0.90, rMid * 1.02, 0.5), towerH * 0.45, Math.sin(ang) * THREE.MathUtils.lerp(rFoot * 0.90, rMid * 1.02, 0.5));
+          const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * s, 0.18 * s, towerH * 0.42, 8), deepGoldStoneMat);
+          rib.position.set(
+            Math.cos(ang) * THREE.MathUtils.lerp(rFoot * 0.86, rMid * 1.03, 0.45),
+            towerH * 0.48,
+            Math.sin(ang) * THREE.MathUtils.lerp(rFoot * 0.86, rMid * 1.03, 0.45)
+          );
           tGrp.add(rib);
         }
 
-        // Mid-tier gallery + mini corner chhatri turrets
-        const midGalleryY = towerH * 0.48;
-        const midDeck = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.38, rMid * 1.08, towerH * 0.035, 24), creamWallMat);
-        midDeck.position.y = midGalleryY;
-        tGrp.add(midDeck);
+        // Mid-tier cantilevered balcony + arched niche collar
+        const midBandY = towerH * 0.505;
+        const midBracket = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.38, rMid * 1.04, towerH * 0.035, 24), deepGoldStoneMat);
+        midBracket.position.y = midBandY;
+        const midBalcony = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 1.44, rMid * 1.38, towerH * 0.025, 24), creamWallMat);
+        midBalcony.position.y = midBandY + towerH * 0.025;
+        tGrp.add(midBracket, midBalcony);
 
-        const midDome = new THREE.Mesh(new THREE.SphereGeometry(rMid * 1.15, 16, 12), sandstoneMat);
-        midDome.scale.y = 0.52;
-        midDome.position.y = midGalleryY + towerH * 0.035;
-        tGrp.add(midDome);
+        // 3. Upper tiered shaft sections & ornate galleries
+        const upperShaft1 = new THREE.Mesh(new THREE.CylinderGeometry(rMid * 0.84, rMid * 0.96, towerH * 0.15, 22), sandstoneMat);
+        upperShaft1.position.y = towerH * 0.59;
+        tGrp.add(upperShaft1);
 
-        for (let ch = 0; ch < 6; ch++) {
-          const ang = (ch / 6) * Math.PI * 2 + 0.25;
-          const chR = rMid * 1.24;
-          const chTower = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.34 * s, towerH * 0.08, 10), creamWallMat);
-          chTower.position.set(Math.cos(ang) * chR, midGalleryY + towerH * 0.04, Math.sin(ang) * chR);
-          const chTop = new THREE.Mesh(new THREE.ConeGeometry(0.38 * s, towerH * 0.045, 10), sandstoneMat);
-          chTop.position.set(Math.cos(ang) * chR, midGalleryY + towerH * 0.10, Math.sin(ang) * chR);
-          tGrp.add(chTower, chTop);
-        }
+        const upperGalleryY = towerH * 0.675;
+        const upperLedge = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 1.52, rMid * 0.88, towerH * 0.032, 22), creamWallMat);
+        upperLedge.position.y = upperGalleryY;
+        const upperDome = new THREE.Mesh(new THREE.SphereGeometry(rUpper * 1.25, 16, 12), deepGoldStoneMat);
+        upperDome.scale.y = 0.55;
+        upperDome.position.y = upperGalleryY + towerH * 0.032;
+        tGrp.add(upperLedge, upperDome);
 
-        // 3. Upper tapered shaft
-        const upperShaft = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 1.08, rMid * 0.94, towerH * 0.22, 20), sandstoneMat);
-        upperShaft.position.y = towerH * 0.61;
-        tGrp.add(upperShaft);
+        const upperShaft2 = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 0.95, rUpper * 1.05, towerH * 0.12, 20), sandstoneMat);
+        upperShaft2.position.y = towerH * 0.745;
+        tGrp.add(upperShaft2);
 
-        // Upper gallery & crown ring
-        const upperGalleryY = towerH * 0.73;
-        const upperDeck = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 1.45, rUpper * 1.12, towerH * 0.035, 20), creamWallMat);
-        upperDeck.position.y = upperGalleryY;
-        tGrp.add(upperDeck);
+        const topGalleryY = towerH * 0.81;
+        const topLedge = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 1.38, rUpper * 1.02, towerH * 0.028, 20), creamWallMat);
+        topLedge.position.y = topGalleryY;
+        tGrp.add(topLedge);
 
-        const upperCrownDome = new THREE.Mesh(new THREE.SphereGeometry(rUpper * 1.2, 16, 12), sandstoneMat);
-        upperCrownDome.scale.y = 0.55;
-        upperCrownDome.position.y = upperGalleryY + towerH * 0.032;
-        tGrp.add(upperCrownDome);
-
-        // 4. Slender pinnacle spire + finial + golden flame
-        const spireBaseY = towerH * 0.76;
-        const spireH = towerH * 0.15;
-        const spire = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 0.72, rUpper * 0.98, spireH, 16), sandstoneMat);
+        // 4. Slender top column + capital + flaming torch spire
+        const spireBaseY = topGalleryY + towerH * 0.015;
+        const spireH = towerH * 0.115;
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 0.68, rUpper * 0.88, spireH, 18), sandstoneMat);
         spire.position.y = spireBaseY + spireH / 2;
         tGrp.add(spire);
 
-        const crownRing = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 1.05, rUpper * 0.85, towerH * 0.025, 16), creamWallMat);
-        crownRing.position.y = spireBaseY + spireH;
-        tGrp.add(crownRing);
+        const capitalBowl = new THREE.Mesh(new THREE.CylinderGeometry(rUpper * 1.12, rUpper * 0.72, towerH * 0.025, 18), creamWallMat);
+        capitalBowl.position.y = spireBaseY + spireH + towerH * 0.01;
+        tGrp.add(capitalBowl);
 
-        const finial = new THREE.Mesh(new THREE.ConeGeometry(rUpper * 0.65, towerH * 0.045, 14), railYellowMat);
-        finial.position.y = spireBaseY + spireH + towerH * 0.032;
-        tGrp.add(finial);
-
-        const flameY = spireBaseY + spireH + towerH * 0.072;
-        const flame = new THREE.Mesh(new THREE.OctahedronGeometry(1.15 * s, 1), flameMat);
-        flame.scale.set(0.75, 1.85, 0.75);
-        flame.position.y = flameY;
-        tGrp.add(flame);
+        const flameY = spireBaseY + spireH + towerH * 0.055;
+        const flameCore = new THREE.Mesh(new THREE.ConeGeometry(0.95 * s, 3.6 * s, 12), flameMat);
+        flameCore.position.y = flameY;
+        tGrp.add(flameCore);
 
         return tGrp;
       }
 
-      // Aerodrome Circle with Towers of Liberty style 3 Minars + Round Base ON TOP OF THE FLYOVER
+      // Aerodrome Circle with 2nd image minar design + Round Base ON TOP OF THE FLYOVER
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1927,7 +1930,7 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
 
-        // Round Base + Towers of Liberty style 3 Minars ON TOP OF THE FLYOVER deck
+        // Round Base + 3 Minars matching 2nd image (`116833.png`) ON TOP OF THE FLYOVER deck
         const flyoverTopY = peakH + 0.25;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, flyoverTopY, cz);
@@ -1947,17 +1950,16 @@
         monumentGrp.add(tier1, tier2, tier3);
         const baseTopY = h1 + h2 + h3;
 
-        const flameMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-        // Center tallest minar, left shorter minar, right medium-tall minar (matching 2nd image)[span_5](start_span)[span_5](end_span)
-        monumentGrp.add(buildTowersOfLibertyMinar(0, -1.0, baseTopY, 52, 1.06, flameMat));
-        monumentGrp.add(buildTowersOfLibertyMinar(-7.6, 2.2, baseTopY, 33, 0.86, flameMat));
-        monumentGrp.add(buildTowersOfLibertyMinar(7.6, 2.0, baseTopY, 42, 0.94, flameMat));
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+        monumentGrp.add(buildTowersOfLibertyMinar(0, -1.0, baseTopY, 54, 1.10, flameMat));
+        monumentGrp.add(buildTowersOfLibertyMinar(-7.6, 2.2, baseTopY, 34, 0.88, flameMat));
+        monumentGrp.add(buildTowersOfLibertyMinar(7.6, 2.0, baseTopY, 43, 0.96, flameMat));
 
         cityGroup.add(monumentGrp);
 
         const lbl = makeSpriteLabel("एरोड्रम सर्कल (फ्लाईओवर के ऊपर 3 मीनार • राउंड बेस)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
-        lbl.position.set(0, flyoverTopY + baseTopY + 60, cz);
+        lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "एरोड्रम सर्कल", x: 0, z: cz });
