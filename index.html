@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.17 (All Service Roads Connected to Outer Roads)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.18 (All 4 Curved Roads + Climb/Descent Tilt)</div>
   </div>
 
   <div id="matchLoad">
@@ -1834,7 +1834,7 @@
         return tGrp;
       }
 
-      // All 4 service roads extended and connected into Sanjay Nagar (-620, cz) & Dussehra Maidan (+620, cz) roads
+      // All 4 curved roads from Vigyan Nagar (South) & Chhawani (North) connected into Sanjay Nagar (-620) & Dussehra Maidan (+620)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1846,42 +1846,41 @@
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const srvRoadWidth = 22;
-        const xOuterEnd = -620; // connects straight into Sanjay Nagar (-620) & Dussehra Maidan (+620)
 
         const externalServiceRoads = [
-          // South -> West (Sanjay Nagar road end at x = -620)
+          // 1. Vigyan Nagar side (South) -> Left to Sanjay Nagar (-620, cz) with graceful curve
           [
-            new THREE.Vector3(-24, 0.28, zSouthConnect),
-            new THREE.Vector3(-82, 0.28, cz + 132),
-            new THREE.Vector3(-(outerRoadStart + 4), 0.28, cz + 44),
-            new THREE.Vector3(xOuterEnd, 0.28, cz + 18)
+            new THREE.Vector3(-22, 0.28, zSouthConnect),
+            new THREE.Vector3(-96, 0.28, cz + 128),
+            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz + 42),
+            new THREE.Vector3(-620, 0.28, cz + 16)
           ],
-          // South -> East (Dussehra Maidan road end at x = +620)
+          // 2. Vigyan Nagar side (South) -> Right to Dussehra Maidan (+620, cz) with graceful curve
           [
-            new THREE.Vector3(24, 0.28, zSouthConnect),
-            new THREE.Vector3(82, 0.28, cz + 132),
-            new THREE.Vector3(outerRoadStart + 4, 0.28, cz + 44),
-            new THREE.Vector3(-xOuterEnd, 0.28, cz + 18)
+            new THREE.Vector3(22, 0.28, zSouthConnect),
+            new THREE.Vector3(96, 0.28, cz + 128),
+            new THREE.Vector3(outerRoadStart + 10, 0.28, cz + 42),
+            new THREE.Vector3(620, 0.28, cz + 16)
           ],
-          // North -> West (Sanjay Nagar road end at x = -620)
+          // 3. Chhawani / North side -> Left to Sanjay Nagar (-620, cz) with graceful curve
           [
-            new THREE.Vector3(-24, 0.28, zNorthConnect),
-            new THREE.Vector3(-82, 0.28, cz - 132),
-            new THREE.Vector3(-(outerRoadStart + 4), 0.28, cz - 44),
-            new THREE.Vector3(xOuterEnd, 0.28, cz - 18)
+            new THREE.Vector3(-22, 0.28, zNorthConnect),
+            new THREE.Vector3(-96, 0.28, cz - 128),
+            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz - 42),
+            new THREE.Vector3(-620, 0.28, cz - 16)
           ],
-          // North -> East (Dussehra Maidan road end at x = +620)
+          // 4. Chhawani / North side -> Right to Dussehra Maidan (+620, cz) with graceful curve
           [
-            new THREE.Vector3(24, 0.28, zNorthConnect),
-            new THREE.Vector3(82, 0.28, cz - 132),
-            new THREE.Vector3(outerRoadStart + 4, 0.28, cz - 44),
-            new THREE.Vector3(-xOuterEnd, 0.28, cz - 18)
+            new THREE.Vector3(22, 0.28, zNorthConnect),
+            new THREE.Vector3(96, 0.28, cz - 128),
+            new THREE.Vector3(outerRoadStart + 10, 0.28, cz - 42),
+            new THREE.Vector3(620, 0.28, cz - 16)
           ]
         ];
 
         externalServiceRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
-          const segs = 84;
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.55);
+          const segs = 92;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
@@ -2072,7 +2071,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (पूरा कनेक्टेड रोड नेटवर्क)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (4 कर्व रोड्स • चढ़ाई-उतराई फील)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
@@ -2498,7 +2497,7 @@
       };
 
       let steerVal = 0, fwdOn = false, backOn = false, nitroOn = false, nitroFuel = 100;
-      let gameState = "splash", carSpeed = 0, carYaw = 0;
+      let gameState = "splash", carSpeed = 0, carYaw = 0, carPitch = 0;
 
       function bindBtn(id, onD, onU) {
         const el = document.getElementById(id);
@@ -2595,7 +2594,7 @@
         playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
-        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+        carSpeed = 0; carYaw = 0; carPitch = 0; nitroOn = false; nitroFuel = 100;
         playerUpperLocked = false;
         playerAeroLock = null;
         camMode = 0;
@@ -2702,6 +2701,10 @@
             carYaw += steerVal * 2.1 * dt * Math.sign(carSpeed);
           }
 
+          const prevX = playerMesh.position.x;
+          const prevY = playerMesh.position.y;
+          const prevZ = playerMesh.position.z;
+
           playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
           playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
           playerMesh.position.x = Math.max(-2400, Math.min(2400, playerMesh.position.x));
@@ -2716,7 +2719,20 @@
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
+
+          // Climb / descent pitch tilt feel on bridges & ramps
+          const horizMove = Math.hypot(playerMesh.position.x - prevX, playerMesh.position.z - prevZ);
+          const vertMove = playerMesh.position.y - prevY;
+          let targetPitch = 0;
+          if (horizMove > 0.015) {
+            const slope = THREE.MathUtils.clamp(vertMove / horizMove, -0.35, 0.35);
+            targetPitch = slope * 0.45 * Math.sign(carSpeed || 1);
+          }
+          carPitch += (targetPitch - carPitch) * (1 - Math.exp(-14 * dt));
+
+          playerMesh.rotation.order = "YXZ";
           playerMesh.rotation.y = carYaw;
+          playerMesh.rotation.x = carPitch;
 
           resolveCollisions();
 
