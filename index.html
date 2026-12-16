@@ -244,12 +244,12 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v100.0 (Aerodrome Replaced With Small Circle)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v100.1 (Gobariya Underpass Restored + Aerodrome Small Circle)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Aerodrome Small Circle • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Gobariya Underpass • Aerodrome Circle</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -957,6 +957,7 @@
         cityGroup.add(lbl);
       }
 
+      // Gobariya Bawadi Underpass & Chauraha
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -982,6 +983,14 @@
         exitSlab.rotation.x = slopeAngle;
         cityGroup.add(exitSlab);
 
+        const wallMat = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
+        [-width / 2 - 0.6, width / 2 + 0.6].forEach(wx => {
+          const wall = new THREE.Mesh(unitBoxGeo, wallMat);
+          wall.scale.set(1.1, Math.abs(depthY) + 3.5, totalLen);
+          wall.position.set(wx, depthY / 2 + 1.5, midZ);
+          cityGroup.add(wall);
+        });
+
         const getUnderY = (z) => {
           const dEntry = zEntry - z;
           if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * depthY;
@@ -992,7 +1001,7 @@
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा");
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी अंडरपास व चौराहा", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -1009,7 +1018,7 @@
         });
       }
 
-      // Aerodrome replaced cleanly with a single small circle (no minar, bridge, or underpass)
+      // Aerodrome replaced cleanly with a single small circle
       function buildAerodromeSmallCircle(cz) {
         const islandR = 6.5;
         const apronR = 40;
@@ -1071,6 +1080,7 @@
 
       addSmallCircleAt(0, Z_ANANTPURA_CHOURAHA, 5, 36, "अनंतपुरा सर्कल (55s)");
 
+      // Restored Gobariya Bawadi Underpass
       buildGobariyaChaurahaAndUnderpass(Z_GOBARIYA_UNDER_START, Z_GOBARIYA_UNDER_END, 22, -8.2);
 
       buildPlainBridge(Z_CITY_MALL_START - 25, Z_CITY_MALL_END + 25, 30, 5.2, "सिटी मॉल ब्रिज", 0.08);
@@ -1079,7 +1089,7 @@
       buildPlainBridge(Z_VIGYAN_BRIDGE_START, Z_VIGYAN_BRIDGE_END, 32, 9.5, "विज्ञान नगर बड़ा ब्रिज (15s)", 0.10);
       AREA_LIST.push({ name: "विज्ञान नगर ब्रिज", x: 0, z: (Z_VIGYAN_BRIDGE_START + Z_VIGYAN_BRIDGE_END) / 2 });
 
-      // Aerodrome small circle instead of old bridge/underpass/minar structure
+      // Aerodrome small circle
       buildAerodromeSmallCircle(Z_AERODROME_CENTER);
 
       buildPlainBridge(Z_CHHAWANI_PULIA_START, Z_CHHAWANI_PULIA_END, 30, 8.5, "छावनी पुलिया", 0.10);
