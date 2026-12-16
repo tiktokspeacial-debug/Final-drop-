@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.18 (All 4 Curved Roads + Climb/Descent Tilt)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.19 (Red-Line Curve • Merged Circle Junctions • Ceiling-Touch Underpass Walls)</div>
   </div>
 
   <div id="matchLoad">
@@ -1834,7 +1834,7 @@
         return tGrp;
       }
 
-      // All 4 curved roads from Vigyan Nagar (South) & Chhawani (North) connected into Sanjay Nagar (-620) & Dussehra Maidan (+620)
+      // Red-line curve matching, merged white-circle road junctions, and ceiling-touching center underpass walls[span_4](start_span)[span_4](end_span)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1846,45 +1846,47 @@
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const srvRoadWidth = 22;
+        const xMergeLeft = -outerRoadStart;
+        const xMergeRight = outerRoadStart;
 
         const externalServiceRoads = [
-          // 1. Vigyan Nagar side (South) -> Left to Sanjay Nagar (-620, cz) with graceful curve
+          // 1. South -> Left (curves like red line & merges cleanly into left road junction)[span_5](start_span)[span_5](end_span)
           [
-            new THREE.Vector3(-22, 0.28, zSouthConnect),
-            new THREE.Vector3(-96, 0.28, cz + 128),
-            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz + 42),
-            new THREE.Vector3(-620, 0.28, cz + 16)
+            new THREE.Vector3(-18, 0.28, zSouthConnect),
+            new THREE.Vector3(-56, 0.28, cz + 148),
+            new THREE.Vector3(-124, 0.28, cz + 56),
+            new THREE.Vector3(xMergeLeft, 0.28, cz)
           ],
-          // 2. Vigyan Nagar side (South) -> Right to Dussehra Maidan (+620, cz) with graceful curve
+          // 2. South -> Right (symmetrical curve merging cleanly into right road junction)[span_6](start_span)[span_6](end_span)
           [
-            new THREE.Vector3(22, 0.28, zSouthConnect),
-            new THREE.Vector3(96, 0.28, cz + 128),
-            new THREE.Vector3(outerRoadStart + 10, 0.28, cz + 42),
-            new THREE.Vector3(620, 0.28, cz + 16)
+            new THREE.Vector3(18, 0.28, zSouthConnect),
+            new THREE.Vector3(56, 0.28, cz + 148),
+            new THREE.Vector3(124, 0.28, cz + 56),
+            new THREE.Vector3(xMergeRight, 0.28, cz)
           ],
-          // 3. Chhawani / North side -> Left to Sanjay Nagar (-620, cz) with graceful curve
+          // 3. North -> Left (symmetrical curve merging cleanly into left road junction)[span_7](start_span)[span_7](end_span)
           [
-            new THREE.Vector3(-22, 0.28, zNorthConnect),
-            new THREE.Vector3(-96, 0.28, cz - 128),
-            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz - 42),
-            new THREE.Vector3(-620, 0.28, cz - 16)
+            new THREE.Vector3(-18, 0.28, zNorthConnect),
+            new THREE.Vector3(-56, 0.28, cz - 148),
+            new THREE.Vector3(-124, 0.28, cz - 56),
+            new THREE.Vector3(xMergeLeft, 0.28, cz)
           ],
-          // 4. Chhawani / North side -> Right to Dussehra Maidan (+620, cz) with graceful curve
+          // 4. North -> Right (symmetrical curve merging cleanly into right road junction)[span_8](start_span)[span_8](end_span)
           [
-            new THREE.Vector3(22, 0.28, zNorthConnect),
-            new THREE.Vector3(96, 0.28, cz - 128),
-            new THREE.Vector3(outerRoadStart + 10, 0.28, cz - 42),
-            new THREE.Vector3(620, 0.28, cz - 16)
+            new THREE.Vector3(18, 0.28, zNorthConnect),
+            new THREE.Vector3(56, 0.28, cz - 148),
+            new THREE.Vector3(124, 0.28, cz - 56),
+            new THREE.Vector3(xMergeRight, 0.28, cz)
           ]
         ];
 
         externalServiceRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.55);
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.52);
           const segs = 92;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 2.2;
+            const len = p1.distanceTo(p2) + 2.4;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
 
@@ -1896,6 +1898,14 @@
 
             addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
           }
+        });
+
+        // Smooth merge pads at the white-circle junction points on left & right[span_9](start_span)[span_9](end_span)
+        [xMergeLeft, xMergeRight].forEach(xm => {
+          const mergePad = new THREE.Mesh(unitBoxGeo, plainDamarMat);
+          mergePad.scale.set(28, 0.26, uW + 18);
+          mergePad.position.set(xm, 0.15, cz);
+          cityGroup.add(mergePad);
         });
 
         // Curved Flyover Bridges
@@ -1971,7 +1981,7 @@
           });
         });
 
-        // Underpass & Tapered Walls
+        // Underpass & Ceiling-Touching Center Walls
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -1989,21 +1999,29 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
+        const roofBottomY = peakH - 0.75;
         const fourXWallH = 4.6 * 4;
+        const centerCeilingWallH = Math.max(fourXWallH, roofBottomY - (uDepth - 0.3));
+
         [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
           const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 48);
+
+          // Center underpass walls extend cleanly up to touch the overbridge ceiling
           const flatWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.2);
-          flatWall.position.set(0, uDepth + fourXWallH * 0.5 - 0.15, wz);
+          flatWall.scale.set(uFlatHalf * 2 + 1.2, centerCeilingWallH, 1.2);
+          flatWall.position.set(0, (uDepth - 0.3) + centerCeilingWallH * 0.5, wz);
+
           const flatTrim = new THREE.Mesh(unitBoxGeo, sandstoneMat);
           flatTrim.scale.set(uFlatHalf * 2 + 1.2, fourXWallH * 0.12, 1.32);
           flatTrim.position.set(0, uDepth + fourXWallH * 0.25 - 0.15, wz);
-          const flatCap = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
-          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.36, 1.42);
-          flatCap.position.set(0, uDepth + fourXWallH - 0.2, wz);
+
+          const ceilingTouchCollar = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
+          ceilingTouchCollar.scale.set(uFlatHalf * 2 + 1.4, 0.45, 1.45);
+          ceilingTouchCollar.position.set(0, roofBottomY, wz);
+
           const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 48);
 
-          uGroup.add(downWall, flatWall, flatTrim, flatCap, upWall);
+          uGroup.add(downWall, flatWall, flatTrim, ceilingTouchCollar, upWall);
         });
 
         const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
@@ -2071,7 +2089,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (4 कर्व रोड्स • चढ़ाई-उतराई फील)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (रेड-लाइन कर्व • सीलिंग-टच वॉल)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
@@ -2720,7 +2738,6 @@
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
 
-          // Climb / descent pitch tilt feel on bridges & ramps
           const horizMove = Math.hypot(playerMesh.position.x - prevX, playerMesh.position.z - prevZ);
           const vertMove = playerMesh.position.y - prevY;
           let targetPitch = 0;
