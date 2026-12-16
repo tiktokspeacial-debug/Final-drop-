@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.16 (White-Line Sketch Roads & Compact Underpass Walls)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.17 (Red-Line Side Road Curve Matched)</div>
   </div>
 
   <div id="matchLoad">
@@ -1683,7 +1683,6 @@
         return grp;
       }
 
-      // Choti diwar (peakH = 8.5 se neeche rakhi gayi taaki overbridge ke par na nikle)
       function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, maxWallH, wallZ, isEntryRamp, segments = 48) {
         const grp = new THREE.Group();
         for (let i = 0; i < segments; i++) {
@@ -1845,42 +1844,43 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        // 4 Roads matching white lines in 116854.jpg
+        // Road side curves matched to the red line in 116856.png
         const srvRoadWidth = 24;
         const fourWhiteSketchRoads = [
-          // Top-left (North-West) road curving from top/north toward left/west
+          // Top-left (North-West) side road
           [
             new THREE.Vector3(-42, 0.28, zNorthConnect - 125),
             new THREE.Vector3(-48, 0.28, cz - 82),
             new THREE.Vector3(-92, 0.28, cz - 38),
             new THREE.Vector3(-outerRoadStart - 22, 0.28, cz - 24)
           ],
-          // Top-right (North-East) road curving from top/north toward right/east
+          // Top-right (North-East) side road
           [
             new THREE.Vector3(42, 0.28, zNorthConnect - 125),
             new THREE.Vector3(78, 0.28, cz - 86),
             new THREE.Vector3(142, 0.28, cz - 46),
             new THREE.Vector3(outerRoadStart + 22, 0.28, cz - 24)
           ],
-          // Bottom-left (South-West) road curving from left/west toward bottom/south
+          // Bottom-left (South-West) side road
           [
             new THREE.Vector3(-outerRoadStart - 22, 0.28, cz + 24),
             new THREE.Vector3(-118, 0.28, cz + 44),
             new THREE.Vector3(-68, 0.28, cz + 96),
             new THREE.Vector3(-44, 0.28, zSouthConnect + 125)
           ],
-          // Bottom-right (South-East) road curving from bottom/south toward right/east
+          // Red-line road (South-East): curves smoothly from main road up to right/east side road
           [
-            new THREE.Vector3(44, 0.28, zSouthConnect + 125),
-            new THREE.Vector3(64, 0.28, cz + 92),
-            new THREE.Vector3(106, 0.28, cz + 42),
-            new THREE.Vector3(outerRoadStart + 22, 0.28, cz + 24)
+            new THREE.Vector3(24, 0.28, zSouthConnect + 135),
+            new THREE.Vector3(38, 0.28, cz + 115),
+            new THREE.Vector3(82, 0.28, cz + 56),
+            new THREE.Vector3(156, 0.28, cz + 24),
+            new THREE.Vector3(outerRoadStart + 26, 0.28, cz + 22)
           ]
         ];
 
         fourWhiteSketchRoads.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
-          const segs = 76;
+          const segs = 80;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
@@ -1971,7 +1971,7 @@
           });
         });
 
-        // Underpass with shorter walls (so walls stay below overbridge peakH)
+        // Underpass with compact walls
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -1989,7 +1989,6 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        // Choti wall height: from uDepth (-9.5) to ~ -5.3 (wallH = 4.2), well below overbridge (peakH = 8.5)
         const shortWallH = 4.2;
         [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
           const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, shortWallH, wz, true, 48);
@@ -2072,7 +2071,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (White-Line Roads • Short Underpass Walls)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (Red-Line Side Road • Short Underpass Walls)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
