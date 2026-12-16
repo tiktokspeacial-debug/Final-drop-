@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+l<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -244,7 +244,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.3 (Smooth Flyover + Roof Slab + Deep High-Wall Underpass)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.4 (Open Underpass Entry + Drivable Curved Bridges)</div>
   </div>
 
   <div id="matchLoad">
@@ -386,7 +386,6 @@
 
       const BASE_RATE = 34;
 
-      // 7 Body Colors (Black & White Compulsory)
       const FORTUNER_BODY_COLORS = [
         { name: "Avant-Garde Bronze", hex: 0x946a43, css: "#946a43" },
         { name: "Attitude Black",     hex: 0x111317, css: "#111317" },
@@ -397,7 +396,6 @@
         { name: "Champagne Gold",     hex: 0xd4af37, css: "#d4af37" }
       ];
 
-      // 7 "FORTUNER" Badge / Name Colors (Black & White Compulsory)
       const FORTUNER_BADGE_COLORS = [
         { name: "Champagne Gold", hex: 0xf6d879, textColor: "#f6d879", css: "#f6d879" },
         { name: "Pearl White",    hex: 0xffffff, textColor: "#ffffff", css: "#ffffff" },
@@ -1626,7 +1624,6 @@
         });
       }
 
-      // Reusable 3-Minar Structure Builder (Structure Only)
       function buildThreeMinarStructure(cx, yBase, cz) {
         const stoneMain = new THREE.MeshStandardMaterial({ color: 0xdfb84c, roughness: 0.65 });
         const stoneTrim = new THREE.MeshStandardMaterial({ color: 0xb88e28, roughness: 0.7 });
@@ -1712,7 +1709,6 @@
         cityGroup.add(group3Minar);
       }
 
-      // Smooth plane ramp strip with overlapping segments so no step/box cuts appear
       function buildSmoothRampStrip(xStart, xEnd, yStart, yEnd, widthZ, segments = 64) {
         const grp = new THREE.Group();
         for (let i = 0; i < segments; i++) {
@@ -1736,44 +1732,43 @@
         return grp;
       }
 
-      // Aerodrome Junction with:
-      // 1. Purple markup flyover: smooth ramp + plane road surface (no step cuts)
-      // 2. Red markup area: roof slab connecting both flyovers cleanly
-      // 3. Blue markup area: deeper underpass + taller walls
+      // Aerodrome Circle with:
+      // - Open, smooth underpass entry/exit + deep trench & tall walls in the center
+      // - Both curved flyover bridges smoothly connected so cars can drive up onto them
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
         const zNorthConnect = cz - 190;
-        const uDepth = -11.5; // Deeper underpass for blue markup area
-        const uFlatHalf = 110;
-        const uRampLen = 110;
-        const uW = 64;
+        const uDepth = -9.5;
+        const uFlatHalf = 95;
+        const uRampLen = 105;
+        const uW = 48;
         const outerRoadStart = uFlatHalf + uRampLen;
 
         const greenLineRoads = [
           [
-            new THREE.Vector3(-14, 0.25, cz + 205),
-            new THREE.Vector3(-62, 0.25, cz + 145),
-            new THREE.Vector3(-135, 0.25, cz + 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 26)
+            new THREE.Vector3(-12, 0.25, cz + 205),
+            new THREE.Vector3(-56, 0.25, cz + 145),
+            new THREE.Vector3(-120, 0.25, cz + 68),
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 20)
           ],
           [
-            new THREE.Vector3(14, 0.25, cz + 205),
-            new THREE.Vector3(62, 0.25, cz + 145),
-            new THREE.Vector3(135, 0.25, cz + 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 26)
+            new THREE.Vector3(12, 0.25, cz + 205),
+            new THREE.Vector3(56, 0.25, cz + 145),
+            new THREE.Vector3(120, 0.25, cz + 68),
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 20)
           ],
           [
-            new THREE.Vector3(-14, 0.25, cz - 205),
-            new THREE.Vector3(-62, 0.25, cz - 145),
-            new THREE.Vector3(-135, 0.25, cz - 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 26)
+            new THREE.Vector3(-12, 0.25, cz - 205),
+            new THREE.Vector3(-56, 0.25, cz - 145),
+            new THREE.Vector3(-120, 0.25, cz - 68),
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 20)
           ],
           [
-            new THREE.Vector3(14, 0.25, cz - 205),
-            new THREE.Vector3(62, 0.25, cz - 145),
-            new THREE.Vector3(135, 0.25, cz - 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 26)
+            new THREE.Vector3(12, 0.25, cz - 205),
+            new THREE.Vector3(56, 0.25, cz - 145),
+            new THREE.Vector3(120, 0.25, cz - 68),
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 20)
           ]
         ];
 
@@ -1793,7 +1788,7 @@
           }
         });
 
-        // Purple markup flyover roads: smooth ramp + flat/plane-like surface with overlapping segments
+        // Both curved flyover bridges: smoothly connected at both ends and drivable
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1803,7 +1798,7 @@
             new THREE.Vector3(side * 10, 0.25, zNorthConnect)
           ];
           const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 96; // High segment count for smooth plane-like flyover ramp
+          const segs = 96;
           const bWidth = 22;
 
           for (let i = 0; i < segs; i++) {
@@ -1846,7 +1841,7 @@
             cx: side * 26,
             zMin: zNorthConnect,
             zMax: zSouthConnect,
-            halfW: 18,
+            halfW: 19,
             level: "upper",
             getY: (z) => {
               const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
@@ -1856,20 +1851,7 @@
           });
         });
 
-        // Red markup area: roof slab connecting both flyovers cleanly over the underpass
-        const roofSpanX = 112;
-        const roofSpanZ = 68;
-        const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
-        roofSlab.scale.set(roofSpanX, 1.1, roofSpanZ);
-        roofSlab.position.set(0, peakH - 0.25, cz);
-        cityGroup.add(roofSlab);
-
-        const roofTrim = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-        roofTrim.scale.set(roofSpanX + 0.8, 0.35, roofSpanZ + 0.8);
-        roofTrim.position.set(0, peakH + 0.32, cz);
-        cityGroup.add(roofTrim);
-
-        // Blue markup area: deeper underpass + tall side walls
+        // Underpass road with open entry/exit ramps on East & West, and deep trench + tall walls in middle
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -1887,14 +1869,20 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        // Taller underpass side walls extending from uDepth up to flyover roof height
-        const tallWallH = Math.abs(uDepth) + peakH + 1.2;
+        // Tall walls only along the deep central trench so entry/exit ramps remain wide open
+        const tallWallH = Math.abs(uDepth) + peakH + 0.6;
         [-uW / 2 - 0.6, uW / 2 + 0.6].forEach(wz => {
           const wall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wall.scale.set(uFlatHalf * 2 + uRampLen * 2, tallWallH, 1.4);
+          wall.scale.set(uFlatHalf * 2 + 12, tallWallH, 1.3);
           wall.position.set(0, uDepth + tallWallH / 2, wz);
           uGroup.add(wall);
         });
+
+        // Roof slab over the central crossing zone while keeping East/West underpass entries open
+        const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
+        roofSlab.scale.set(96, 1.0, 56);
+        roofSlab.position.set(0, peakH - 0.25, 0);
+        uGroup.add(roofSlab);
 
         cityGroup.add(uGroup);
 
@@ -1915,7 +1903,7 @@
           cz,
           xMin: -(uFlatHalf + uRampLen),
           xMax: uFlatHalf + uRampLen,
-          halfD: uW * 0.55,
+          halfD: uW * 0.56,
           getY: getUnderpassSlabY,
           tag: " (Aerodrome Wide Underpass)"
         });
@@ -1929,7 +1917,7 @@
 
         buildThreeMinarStructure(0, 1.7, cz);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • स्मूथ रैंप • पाथ लॉक)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (3-मीनार स्ट्रक्चर • कर्व्ड ब्रिज • अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, 56, cz);
         cityGroup.add(lbl);
@@ -2034,7 +2022,7 @@
       }
 
       let playerUpperLocked = false;
-      let playerAeroLock = null; // "underpass" | "bridge" | "ground" | null
+      let playerAeroLock = null;
 
       function getCarElevationForEntity(x, z, prevY, stateObj) {
         const inGobZone = z <= Z_GOBARIYA_UNDER_START + 25 && z >= Z_GOBARIYA_UNDER_END - 25;
@@ -2050,34 +2038,29 @@
           return { y: 0.45, tag: " (गोबरिया बावड़ी - ऊपर लॉक)" };
         }
 
-        // Aerodrome Circle lock: once car enters flyover/upper deck, lock upper height so car cannot drop below
-        const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 220 && Math.abs(x) <= 245;
+        const inAeroZone = Math.abs(z - Z_AERODROME_CENTER) <= 210 && Math.abs(x) <= 240;
         if (inAeroZone) {
-          if (!stateObj.aeroLock) {
-            if (Math.abs(z - Z_AERODROME_CENTER) <= 34 && prevY < -0.4) {
-              stateObj.aeroLock = "underpass";
-            } else if (prevY > 1.2 || (Math.abs(z - Z_AERODROME_CENTER) <= 190 && Math.abs(x) >= 16)) {
-              stateObj.aeroLock = "bridge";
-            } else {
-              stateObj.aeroLock = "ground";
+          // Check curved bridge first so cars can climb onto either bridge smoothly
+          for (let i = 0; i < continuousRamps.length; i++) {
+            const r = continuousRamps[i];
+            if (r.tag && r.tag.indexOf("Aerodrome") !== -1 && Math.abs(x - r.cx) <= r.halfW && z >= r.zMin && z <= r.zMax) {
+              const bridgeY = r.getY(z, x);
+              if (bridgeY > 1.2 || prevY > 1.0) {
+                stateObj.aeroLock = "bridge";
+                return { y: Math.max(1.2, bridgeY), tag: " (Aerodrome Curved Bridge - Locked)" };
+              }
             }
           }
 
-          if (stateObj.aeroLock === "underpass") {
-            const cr = crossRamps[0];
-            if (cr) {
-              return { y: cr.getY(x), tag: " (Aerodrome Underpass - Locked)" };
-            }
-          } else if (stateObj.aeroLock === "bridge") {
-            for (let i = 0; i < continuousRamps.length; i++) {
-              const r = continuousRamps[i];
-              if (r.tag && r.tag.indexOf("Aerodrome") !== -1 && Math.abs(x - r.cx) <= r.halfW + 16 && z >= r.zMin - 10 && z <= r.zMax + 10) {
-                return { y: Math.max(1.2, r.getY(z, x)), tag: " (Aerodrome Flyover - Upper Locked)" };
-              }
-            }
-            return { y: Math.max(1.2, prevY), tag: " (Aerodrome Flyover - Upper Locked)" };
-          } else if (stateObj.aeroLock === "ground") {
-            return { y: 0.3, tag: " (Aerodrome Road - Locked)" };
+          if (stateObj.aeroLock === "bridge") {
+            return { y: Math.max(1.2, prevY), tag: " (Aerodrome Curved Bridge - Locked)" };
+          }
+
+          // Allow smooth entry into the underpass when on or near the underpass corridor
+          const cr = crossRamps[0];
+          if (cr && Math.abs(z - cr.cz) <= cr.halfD && x >= cr.xMin && x <= cr.xMax) {
+            stateObj.aeroLock = "underpass";
+            return { y: cr.getY(x), tag: " (Aerodrome Underpass)" };
           }
         } else {
           stateObj.aeroLock = null;
