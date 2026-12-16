@@ -131,9 +131,7 @@
     .custom-row-title {
       font-size: 12px; font-weight: 800; color: #fde047; margin-bottom: 6px; letter-spacing: 0.4px;
     }
-    .swatch-grid {
-      display: flex; flex-wrap: wrap; gap: 8px;
-    }
+    .swatch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .swatch-btn {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
@@ -244,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.12 (Tapered Ramp Walls + Smooth Two-Way Underpass Flow)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.13 (White-Marked Service Roads + Finished Aerodrome Roads & Walls)</div>
   </div>
 
   <div id="matchLoad">
@@ -884,7 +882,7 @@
       const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
 
       const plainDamarMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      const curvedBridgeMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+      const curvedBridgeMat = new THREE.MeshBasicMaterial({ color: 0x2a3648 });
       const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const bridgeDamarMat = new THREE.MeshBasicMaterial({ color: 0x263244 });
       const concreteRoadMat = new THREE.MeshBasicMaterial({ color: 0xbdb9b0 });
@@ -987,7 +985,40 @@
         return sp;
       }
 
-      function addPlainRoad(x1, z1, x2, z2, width = 42, label = "") {
+      // Helper to add clean white road markings (outer edge lines + dashed center line) along a road segment
+      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.265) {
+        const dx = x2 - x1, dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        if (len < 2) return;
+        const yaw = Math.atan2(dx, dz);
+        const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+        const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
+
+        const edgeOffset = width * 0.44;
+        [-edgeOffset, edgeOffset].forEach((off) => {
+          const edgeStripe = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+          edgeStripe.scale.set(0.45, 0.04, len);
+          edgeStripe.position.set(mx + perpX * off, yTop, mz + perpZ * off);
+          edgeStripe.rotation.y = yaw;
+          cityGroup.add(edgeStripe);
+        });
+
+        const dashLen = 4.5;
+        const gapLen = 4.5;
+        const step = dashLen + gapLen;
+        const count = Math.floor(len / step);
+        const dirX = dx / len, dirZ = dz / len;
+        for (let i = 0; i < count; i++) {
+          const dCenter = -len / 2 + (i + 0.5) * step;
+          const dash = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+          dash.scale.set(0.36, 0.04, dashLen);
+          dash.position.set(mx + dirX * dCenter, yTop, mz + dirZ * dCenter);
+          dash.rotation.y = yaw;
+          cityGroup.add(dash);
+        }
+      }
+
+      function addPlainRoad(x1, z1, x2, z2, width = 42, label = "", withWhiteMarks = false) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         const ang = Math.atan2(dx, dz);
@@ -998,6 +1029,10 @@
         road.position.set(mx, 0.125, mz);
         road.rotation.y = ang;
         cityGroup.add(road);
+
+        if (withWhiteMarks) {
+          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, 0.265);
+        }
 
         if (label) {
           const lbl = makeSpriteLabel(label);
@@ -1649,7 +1684,7 @@
         return grp;
       }
 
-      // Tapered wall height at ramp start & end, full height in the middle
+      // Finished sloped wall strip with molding trim & tapered ends so no boxy edge sticks out
       function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, maxWallH, wallZ, isEntryRamp, segments = 48) {
         const grp = new THREE.Group();
         for (let i = 0; i < segments; i++) {
@@ -1662,23 +1697,34 @@
           const y2 = yStart + (yEnd - yStart) * t2;
           const dx = x2 - x1;
           const dy = y2 - y1;
-          const segLen = Math.hypot(dx, dy) + 1.15;
+          const segLen = Math.hypot(dx, dy) + 1.35;
           const pitchZ = Math.atan2(dy, dx);
 
-          // Entry ramp goes from xStart (start) -> xEnd (deep/middle): low at start, rises smoothly toward middle
-          // Exit ramp goes from xStart (deep/middle) -> xEnd (end): tall near middle, tapers down at end
           const rampProgress = isEntryRamp ? tm : (1 - tm);
-          const heightScale = 0.18 + 0.82 * Math.pow(rampProgress, 0.85);
+          const heightScale = 0.16 + 0.84 * Math.pow(rampProgress, 0.85);
           const segH = maxWallH * heightScale;
 
           const wSeg = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wSeg.scale.set(segLen, segH, 1.35);
+          wSeg.scale.set(segLen, segH, 1.2);
           wSeg.position.set((x1 + x2) / 2, (y1 + y2) / 2 + segH * 0.5 - 0.15, wallZ);
           wSeg.rotation.z = pitchZ;
           grp.add(wSeg);
 
-          const capSeg = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          capSeg.scale.set(segLen, 0.35, 1.55);
+          // Decorative sandstone trim band along wall
+          const trimBand = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+          trimBand.scale.set(segLen, Math.max(0.3, segH * 0.12), 1.32);
+          const trimOff = segH * 0.25 - 0.15;
+          trimBand.position.set(
+            (x1 + x2) / 2 - Math.sin(pitchZ) * trimOff,
+            (y1 + y2) / 2 + Math.cos(pitchZ) * trimOff,
+            wallZ
+          );
+          trimBand.rotation.z = pitchZ;
+          grp.add(trimBand);
+
+          // Smooth top coping cap
+          const capSeg = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
+          capSeg.scale.set(segLen, 0.36, 1.42);
           const capOffset = segH * 0.5 - 0.05;
           capSeg.position.set(
             (x1 + x2) / 2 - Math.sin(pitchZ) * capOffset,
@@ -1792,6 +1838,7 @@
         return tGrp;
       }
 
+      // Aerodrome Circle with 4 white-marked service roads & smooth finished roads/walls
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1802,49 +1849,56 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        const greenLineRoads = [
+        // 4 Service roads with clear white road markings
+        const serviceRoadPaths = [
           [
-            new THREE.Vector3(-12, 0.25, cz + 205),
+            new THREE.Vector3(-12, 0.25, cz + 215),
             new THREE.Vector3(-56, 0.25, cz + 145),
             new THREE.Vector3(-120, 0.25, cz + 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 20)
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz + 22)
           ],
           [
-            new THREE.Vector3(12, 0.25, cz + 205),
+            new THREE.Vector3(12, 0.25, cz + 215),
             new THREE.Vector3(56, 0.25, cz + 145),
             new THREE.Vector3(120, 0.25, cz + 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 20)
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz + 22)
           ],
           [
-            new THREE.Vector3(-12, 0.25, cz - 205),
+            new THREE.Vector3(-12, 0.25, cz - 215),
             new THREE.Vector3(-56, 0.25, cz - 145),
             new THREE.Vector3(-120, 0.25, cz - 68),
-            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 20)
+            new THREE.Vector3(-outerRoadStart - 16, 0.25, cz - 22)
           ],
           [
-            new THREE.Vector3(12, 0.25, cz - 205),
+            new THREE.Vector3(12, 0.25, cz - 215),
             new THREE.Vector3(56, 0.25, cz - 145),
             new THREE.Vector3(120, 0.25, cz - 68),
-            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 20)
+            new THREE.Vector3(outerRoadStart + 16, 0.25, cz - 22)
           ]
         ];
 
-        greenLineRoads.forEach(pts => {
+        serviceRoadPaths.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
-          const segs = 52;
+          const segs = 68;
+          const srvW = 24;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 2.0;
+            const len = p1.distanceTo(p2) + 2.2;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+            const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
+
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(24, 0.26, len);
-            roadMesh.position.set((p1.x + p2.x) / 2, 0.14, (p1.z + p2.z) / 2);
+            roadMesh.scale.set(srvW, 0.25, len);
+            roadMesh.position.set(mx, 0.125, mz);
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
+
+            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvW, 0.265);
           }
         });
 
+        // Curved Flyover Bridges with continuous white markings & smooth finished rails
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1854,7 +1908,7 @@
             new THREE.Vector3(side * 10, 0.25, zNorthConnect)
           ];
           const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 96;
+          const segs = 112;
           const bWidth = 22;
 
           for (let i = 0; i < segs; i++) {
@@ -1862,7 +1916,7 @@
             const p1 = curve.getPoint(t1), p2 = curve.getPoint(t2);
             const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
             const horizLen = Math.hypot(dx, dz);
-            const segLen = Math.hypot(horizLen, dy) + 2.4;
+            const segLen = Math.hypot(horizLen, dy) + 2.5;
             const yaw = Math.atan2(dx, dz);
             const pitch = Math.atan2(dy, horizLen);
             const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, mz = (p1.z + p2.z) / 2;
@@ -1876,18 +1930,28 @@
             cityGroup.add(deck);
 
             const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
-            [-bWidth / 2 + 0.5, bWidth / 2 - 0.5].forEach(wOff => {
+            [-bWidth / 2 + 0.6, bWidth / 2 - 0.6].forEach(wOff => {
               const wLine = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              wLine.scale.set(1.1, 0.78, segLen);
-              wLine.position.set(mx + perpX * wOff, my + 0.36, mz + perpZ * wOff);
+              wLine.scale.set(0.7, 0.12, segLen);
+              wLine.position.set(mx + perpX * wOff, my + 0.40, mz + perpZ * wOff);
               wLine.rotation.order = "YXZ";
               wLine.rotation.y = yaw;
               wLine.rotation.x = pitch;
               cityGroup.add(wLine);
             });
 
+            if (i % 3 === 0) {
+              const cDash = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+              cDash.scale.set(0.4, 0.12, segLen * 0.65);
+              cDash.position.set(mx, my + 0.40, mz);
+              cDash.rotation.order = "YXZ";
+              cDash.rotation.y = yaw;
+              cDash.rotation.x = pitch;
+              cityGroup.add(cDash);
+            }
+
             if (i % 14 === 0 && my > 1.8) {
-              const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, my, 8), pillarMat);
+              const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, my, 12), pillarMat);
               pier.position.set(mx, my / 2, mz);
               cityGroup.add(pier);
             }
@@ -1924,25 +1988,36 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        // Tall walls in the middle, tapered low where ramps start and end
-        const fourXWallH = 4.6 * 4; // 18.4
+        // Finished underpass walls with sandstone trim & coping
+        const fourXWallH = 4.6 * 4;
         [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
           const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 48);
           const flatWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.35);
+          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.2);
           flatWall.position.set(0, uDepth + fourXWallH * 0.5 - 0.15, wz);
-          const flatCap = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.35, 1.55);
+          const flatTrim = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+          flatTrim.scale.set(uFlatHalf * 2 + 1.2, fourXWallH * 0.12, 1.32);
+          flatTrim.position.set(0, uDepth + fourXWallH * 0.25 - 0.15, wz);
+          const flatCap = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
+          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.36, 1.42);
           flatCap.position.set(0, uDepth + fourXWallH - 0.2, wz);
           const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 48);
 
-          uGroup.add(downWall, flatWall, flatCap, upWall);
+          uGroup.add(downWall, flatWall, flatTrim, flatCap, upWall);
         });
 
+        // Smooth curved/finished overhead deck transition instead of raw box slab
         const roofSlab = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
         roofSlab.scale.set(96, 1.0, 56);
         roofSlab.position.set(0, peakH - 0.25, 0);
         uGroup.add(roofSlab);
+
+        const roofTrimFront = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+        roofTrimFront.scale.set(96, 0.35, 0.9);
+        roofTrimFront.position.set(0, peakH + 0.26, 28);
+        const roofTrimBack = roofTrimFront.clone();
+        roofTrimBack.position.z = -28;
+        uGroup.add(roofTrimFront, roofTrimBack);
 
         cityGroup.add(uGroup);
 
@@ -1968,23 +2043,23 @@
           tag: " (Aerodrome Wide Underpass)"
         });
 
-        addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)");
-        addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)");
+        addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true);
+        addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true);
 
         const flyoverTopY = peakH + 0.25;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, flyoverTopY, cz);
 
         const r1 = 15.5, h1 = 1.0;
-        const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(r1, r1 + 0.7, h1, 40), creamWallMat);
+        const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(r1, r1 + 0.7, h1, 48), creamWallMat);
         tier1.position.y = h1 / 2;
 
         const r2 = 13.5, h2 = 0.9;
-        const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2 + 0.5, h2, 40), orangeBaseMat);
+        const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2 + 0.5, h2, 48), orangeBaseMat);
         tier2.position.y = h1 + h2 / 2;
 
         const r3 = 11.5, h3 = 0.65;
-        const tier3 = new THREE.Mesh(new THREE.CylinderGeometry(r3, r3 + 0.3, h3, 40), markedGrassBoxMat);
+        const tier3 = new THREE.Mesh(new THREE.CylinderGeometry(r3, r3 + 0.3, h3, 48), markedGrassBoxMat);
         tier3.position.y = h1 + h2 + h3 / 2;
 
         monumentGrp.add(tier1, tier2, tier3);
@@ -1997,7 +2072,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (फ्लाईओवर के ऊपर 3 मीनार • स्मूथ अंडरपास)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (व्हाइट मार्किंग • फ़िनिश्ड रोड व वॉल)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
@@ -2260,7 +2335,6 @@
           }
         }
 
-        // Skip surface island collision when inside Aerodrome underpass
         if (playerAeroLock === "underpass" || playerMesh.position.y < -0.5) return;
         if (playerMesh.position.y > 2.5) return;
 
