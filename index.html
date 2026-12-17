@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.38 (117068.png Brick Molding + Inward Rounded Square + Divider Base Planters)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.39 (Clean Symmetrical Underpass Walls + Divider Base Planters)</div>
   </div>
 
   <div id="matchLoad">
@@ -915,7 +915,7 @@
       const markedGrassBoxMat      = new THREE.MeshBasicMaterial({ color: 0x1f6b2b });
       const markedGrassTrimMat     = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
 
-      // Medium-size brick texture so brick courses look clear and balanced (not too big, not too tiny)[span_0](start_span)[span_0](end_span)
+      // Medium-size brick texture so brick courses look clear and balanced[span_0](start_span)[span_0](end_span)
       function createBrickWallTexture() {
         const c = document.createElement("canvas");
         c.width = 256;
@@ -954,68 +954,8 @@
         return tex;
       }
 
-      // Square-ish molding box texture with golden-light-yellow border & inward-rounded corners containing brick pattern inside[span_1](start_span)[span_1](end_span)
-      function createInwardRoundedBrickPanelTexture(brickTex) {
-        const c = document.createElement("canvas");
-        c.width = 256;
-        c.height = 256;
-        const ctx = c.getContext("2d");
-
-        // Inner brick base visible inside the golden-light-yellow molding frame
-        if (brickTex && brickTex.image) {
-          ctx.drawImage(brickTex.image, 0, 0, c.width, c.height);
-        } else {
-          ctx.fillStyle = "#b45328";
-          ctx.fillRect(0, 0, c.width, c.height);
-        }
-
-        const goldLightYellow = "#e8c268";
-        const goldDeepEdge = "#c59836";
-
-        // Outer golden-light-yellow molding border around the panel box
-        ctx.strokeStyle = goldLightYellow;
-        ctx.lineWidth = 18;
-        ctx.strokeRect(9, 9, c.width - 18, c.height - 18);
-
-        // Center square-ish golden-light-yellow design whose 4 corners curve INWARD
-        const cx = c.width * 0.5;
-        const cy = c.height * 0.5;
-        const halfBox = 64;
-        const cornerCurveR = 24;
-
-        ctx.beginPath();
-        ctx.moveTo(cx - halfBox + cornerCurveR, cy - halfBox);
-        ctx.lineTo(cx + halfBox - cornerCurveR, cy - halfBox);
-        // Top-right corner curves INWARD toward center
-        ctx.quadraticCurveTo(cx + halfBox - cornerCurveR * 0.65, cy - halfBox + cornerCurveR * 0.65, cx + halfBox, cy - halfBox + cornerCurveR);
-        ctx.lineTo(cx + halfBox, cy + halfBox - cornerCurveR);
-        // Bottom-right corner curves INWARD
-        ctx.quadraticCurveTo(cx + halfBox - cornerCurveR * 0.65, cy + halfBox - cornerCurveR * 0.65, cx + halfBox - cornerCurveR, cy + halfBox);
-        ctx.lineTo(cx - halfBox + cornerCurveR, cy + halfBox);
-        // Bottom-left corner curves INWARD
-        ctx.quadraticCurveTo(cx - halfBox + cornerCurveR * 0.65, cy + halfBox - cornerCurveR * 0.65, cx - halfBox, cy + halfBox - cornerCurveR);
-        ctx.lineTo(cx - halfBox, cy - halfBox + cornerCurveR);
-        // Top-left corner curves INWARD
-        ctx.quadraticCurveTo(cx - halfBox + cornerCurveR * 0.65, cy - halfBox + cornerCurveR * 0.65, cx - halfBox + cornerCurveR, cy - halfBox);
-        ctx.closePath();
-
-        ctx.strokeStyle = goldLightYellow;
-        ctx.lineWidth = 10;
-        ctx.stroke();
-
-        ctx.strokeStyle = goldDeepEdge;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.anisotropy = 4;
-        return tex;
-      }
-
       const brickPatternTex = createBrickWallTexture();
-      const inwardRoundedBrickPanelTex = createInwardRoundedBrickPanelTexture(brickPatternTex);
       const aeroBrickMat = new THREE.MeshBasicMaterial({ map: brickPatternTex });
-      const aeroPanelMoldingBrickMat = new THREE.MeshBasicMaterial({ map: inwardRoundedBrickPanelTex });
       const aeroOuterLightYellowMat = new THREE.MeshBasicMaterial({ color: 0xe8c56b });
       const aeroGoldMoldingMat = new THREE.MeshBasicMaterial({ color: 0xe8c268 });
       const aeroDividerBaseMat = new THREE.MeshBasicMaterial({ color: 0xe2be66 });
@@ -1892,8 +1832,8 @@
         return tGrp;
       }
 
-      // Smooth continuous underpass wall (no stair-step cuts) + inner brick panels with light-golden-yellow molding & inward-rounded center box + divider base with planters on inner side[span_2](start_span)[span_2](end_span)
-      function buildSmoothWallStrip117068(xStart, xEnd, yStart, yEnd, wallZ, inwardSign, panelsCount = 12) {
+      // Clean underpass side walls: smooth slope, inner brick wall + golden-light-yellow molding boxes + divider base with planters on inner side, light-yellow outer wall[span_1](start_span)[span_1](end_span)
+      function buildSmoothWallStrip117068(xStart, xEnd, yStart, yEnd, wallZ, inwardSign, panelsCount = 10) {
         const grp = new THREE.Group();
         const peakOverbridgeY = 8.5;
         const maxSafeTopY = peakOverbridgeY - 0.62;
@@ -1909,14 +1849,14 @@
         const topCopingH = 0.24;
         const continuousWallH = Math.max(0.6, (topTargetMid - topCopingH) - (midFloorAll - 0.15));
 
-        // 1. Inner side brick wall (continuous plain slope)[span_3](start_span)[span_3](end_span)
+        // 1. Inner side brick wall (continuous smooth slope)[span_2](start_span)[span_2](end_span)
         const brickMesh = new THREE.Mesh(unitBoxGeo, aeroBrickMat);
         brickMesh.scale.set(fullSpanLen + 1.0, continuousWallH, 0.58);
         brickMesh.position.set(midXAll, (midFloorAll - 0.15) + continuousWallH * 0.5, wallZ - inwardSign * 0.24);
         brickMesh.rotation.z = fullSlopeAngle;
         grp.add(brickMesh);
 
-        // 2. Outer side light-yellow wall (outside underpass only)[span_4](start_span)[span_4](end_span)
+        // 2. Outer side light-yellow wall (outside underpass only)[span_3](start_span)[span_3](end_span)
         const outerYellowWall = new THREE.Mesh(unitBoxGeo, aeroOuterLightYellowMat);
         outerYellowWall.scale.set(fullSpanLen + 1.0, continuousWallH + topCopingH, 0.58);
         outerYellowWall.position.set(midXAll, (midFloorAll - 0.15) + (continuousWallH + topCopingH) * 0.5, wallZ + inwardSign * 0.28);
@@ -1930,15 +1870,15 @@
         topTrim.rotation.z = fullSlopeAngle;
         grp.add(topTrim);
 
-        // 4. Continuous light-golden-yellow divider-like base along the bottom of the inner wall[span_5](start_span)[span_5](end_span)
-        const dividerBaseH = 0.55;
+        // 4. Continuous golden-light-yellow divider base along bottom of inner wall[span_4](start_span)[span_4](end_span)
+        const dividerBaseH = 0.52;
         const dividerBaseMesh = new THREE.Mesh(unitBoxGeo, aeroDividerBaseMat);
-        dividerBaseMesh.scale.set(fullSpanLen + 1.0, dividerBaseH, 1.25);
-        dividerBaseMesh.position.set(midXAll, midFloorAll + dividerBaseH * 0.45, wallZ + inwardSign * 1.05);
+        dividerBaseMesh.scale.set(fullSpanLen + 1.0, dividerBaseH, 1.22);
+        dividerBaseMesh.position.set(midXAll, midFloorAll + dividerBaseH * 0.45, wallZ + inwardSign * 1.02);
         dividerBaseMesh.rotation.z = fullSlopeAngle;
         grp.add(dividerBaseMesh);
 
-        // 5. Spaced square-ish molding boxes with brick inside + inward-rounded golden-light-yellow center box + planters on the divider base[span_6](start_span)[span_6](end_span)
+        // 5. Symmetrical golden-light-yellow molding boxes + inward-cornered center square molding + planters on divider base[span_5](start_span)[span_5](end_span)
         for (let i = 0; i < panelsCount; i++) {
           const tCenter = (i + 0.5) / panelsCount;
           const px = xStart + totalDx * tCenter;
@@ -1948,40 +1888,66 @@
           const topTargetP = Math.min(THREE.MathUtils.lerp(0.28, maxSafeTopY, underFlyoverFactor), maxSafeTopY);
           const pWallH = Math.max(0.5, (topTargetP - topCopingH) - (pFloorY - 0.15));
 
-          if (pWallH > 1.9) {
+          if (pWallH > 2.0) {
             const slotSpan = fullSpanLen / panelsCount;
-            const boxW = Math.min(6.4, slotSpan * 0.72);
-            const boxH = Math.min(5.6, pWallH * 0.68);
+            const boxW = Math.min(6.2, slotSpan * 0.68);
+            const boxH = Math.min(5.2, pWallH * 0.64);
             const boxCenterY = (pFloorY - 0.15) + pWallH * 0.56;
+            const faceZ = wallZ + inwardSign * 0.56;
 
-            // Golden-light-yellow vertical molding ribs framing each square-ish brick box[span_7](start_span)[span_7](end_span)
+            // Left & right vertical molding bars of the square-ish box[span_6](start_span)[span_6](end_span)
             [-boxW * 0.5, boxW * 0.5].forEach((ribOff) => {
               const vMolding = new THREE.Mesh(unitBoxGeo, aeroGoldMoldingMat);
-              vMolding.scale.set(0.36, boxH + 0.35, 0.24);
-              vMolding.position.set(px + ribOff, boxCenterY, wallZ + inwardSign * 0.56);
+              vMolding.scale.set(0.34, boxH, 0.22);
+              vMolding.position.set(px + ribOff, boxCenterY, faceZ);
               vMolding.rotation.z = fullSlopeAngle;
               grp.add(vMolding);
             });
 
-            // Brick panel with golden-light-yellow border & inward-rounded center square motif[span_8](start_span)[span_8](end_span)
-            const panelFace = new THREE.Mesh(
-              new THREE.PlaneGeometry(boxW * 0.92, boxH * 0.92),
-              aeroPanelMoldingBrickMat
-            );
-            panelFace.position.set(px, boxCenterY, wallZ + inwardSign * 0.58);
-            if (inwardSign < 0) panelFace.rotation.y = Math.PI;
-            grp.add(panelFace);
+            // Top & bottom horizontal molding bars of the square-ish box[span_7](start_span)[span_7](end_span)
+            [-boxH * 0.5, boxH * 0.5].forEach((barOff) => {
+              const hMolding = new THREE.Mesh(unitBoxGeo, aeroGoldMoldingMat);
+              hMolding.scale.set(boxW + 0.34, 0.34, 0.22);
+              hMolding.position.set(px, boxCenterY + barOff, faceZ);
+              hMolding.rotation.z = fullSlopeAngle;
+              grp.add(hMolding);
+            });
 
-            // Planter box with green plants sitting on top of the divider base in front of each box[span_9](start_span)[span_9](end_span)
-            const planterW = Math.min(4.8, boxW * 0.78);
+            // Center square molding box with inward-rounded corners (4 corner brackets curving inward)[span_8](start_span)[span_8](end_span)
+            const sqW = Math.min(2.6, boxW * 0.44);
+            const sqH = Math.min(2.6, boxH * 0.48);
+            const sqFrame = new THREE.Mesh(unitBoxGeo, aeroGoldMoldingMat);
+            sqFrame.scale.set(sqW, sqH, 0.14);
+            sqFrame.position.set(px, boxCenterY, faceZ + inwardSign * 0.04);
+            sqFrame.rotation.z = fullSlopeAngle;
+            grp.add(sqFrame);
+
+            // Inner brick core visible inside the center motif[span_9](start_span)[span_9](end_span)
+            const sqInnerBrick = new THREE.Mesh(unitBoxGeo, aeroBrickMat);
+            sqInnerBrick.scale.set(sqW * 0.68, sqH * 0.68, 0.18);
+            sqInnerBrick.position.set(px, boxCenterY, faceZ + inwardSign * 0.05);
+            sqInnerBrick.rotation.z = fullSlopeAngle;
+            grp.add(sqInnerBrick);
+
+            // 4 corner tabs making the outer square silhouette appear rounded inward at corners[span_10](start_span)[span_10](end_span)
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([cxSign, cySign]) => {
+              const cornerCut = new THREE.Mesh(unitBoxGeo, aeroBrickMat);
+              cornerCut.scale.set(sqW * 0.24, sqH * 0.24, 0.20);
+              cornerCut.position.set(px + cxSign * sqW * 0.42, boxCenterY + cySign * sqH * 0.42, faceZ + inwardSign * 0.05);
+              cornerCut.rotation.z = fullSlopeAngle;
+              grp.add(cornerCut);
+            });
+
+            // Planter box + green plants resting on the divider base in front of each box[span_11](start_span)[span_11](end_span)
+            const planterW = Math.min(4.6, boxW * 0.74);
             const planter = new THREE.Mesh(unitBoxGeo, aeroPlanterMat);
-            planter.scale.set(planterW, 0.52, 0.88);
-            planter.position.set(px, pFloorY + dividerBaseH + 0.20, wallZ + inwardSign * 1.08);
+            planter.scale.set(planterW, 0.50, 0.86);
+            planter.position.set(px, pFloorY + dividerBaseH + 0.18, wallZ + inwardSign * 1.05);
             planter.rotation.z = fullSlopeAngle;
             grp.add(planter);
 
-            const plant = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.76, 7), aeroPlantMat);
-            plant.position.set(px, pFloorY + dividerBaseH + 0.82, wallZ + inwardSign * 1.08);
+            const plant = new THREE.Mesh(new THREE.ConeGeometry(0.50, 0.72, 7), aeroPlantMat);
+            plant.position.set(px, pFloorY + dividerBaseH + 0.78, wallZ + inwardSign * 1.05);
             grp.add(plant);
           }
         }
@@ -2170,7 +2136,7 @@
           });
         });
 
-        // Underpass + Wide Tapered Divider + Both Underpass Walls with Smooth Slopes, Inner Decor & Light-Yellow Outer Face[span_10](start_span)[span_10](end_span)
+        // Underpass + Wide Tapered Divider + Both Underpass Walls[span_12](start_span)[span_12](end_span)
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -2226,13 +2192,13 @@
           });
         }
 
-        // Both underpass walls (south lane wall + north lane wall): smooth continuous slopes, inner brick molding + inward-rounded box + divider base planters, light-yellow outer face[span_11](start_span)[span_11](end_span)
+        // Both underpass walls (south & north)[span_13](start_span)[span_13](end_span)
         [-1, 1].forEach((sideSign) => {
           const wz = sideSign * (uW / 2 + 0.5);
           const inwardSign = -sideSign;
-          const wWall = buildSmoothWallStrip117068(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, wz, inwardSign, 8);
-          const fWall = buildSmoothWallStrip117068(-uFlatHalf, uFlatHalf, uDepth, uDepth, wz, inwardSign, 10);
-          const eWall = buildSmoothWallStrip117068(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, wz, inwardSign, 8);
+          const wWall = buildSmoothWallStrip117068(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, wz, inwardSign, 7);
+          const fWall = buildSmoothWallStrip117068(-uFlatHalf, uFlatHalf, uDepth, uDepth, wz, inwardSign, 9);
+          const eWall = buildSmoothWallStrip117068(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, wz, inwardSign, 7);
           uGroup.add(wWall, fWall, eWall);
         });
 
@@ -2276,7 +2242,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (117068.png ईंट मोल्डिंग व डिवाइडर बेस)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (अंडरपास वॉल व क्यारी डिवाइडर)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, dividerTopY + baseTopY + 42, cz);
         cityGroup.add(lbl);
