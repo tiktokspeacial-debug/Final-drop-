@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.21 (Purple-Mark Curved Roads Connected to Vigyan Nagar & Chhawani Corridors)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.22 (Aerodrome Wave Side Roads & Underpass Ramps)</div>
   </div>
 
   <div id="matchLoad">
@@ -1834,7 +1834,7 @@
         return tGrp;
       }
 
-      // Purple-marked curved roads extended & connected directly into Vigyan Nagar (South) & Chhawani (North) corridors
+      // Aerodrome wave/curved side roads along underpass flanks so cars can drive smoothly along the S-wave flow (116896.png)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1845,76 +1845,58 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        const srvRoadWidth = 26;
-        const xCornerBridge = 21;
-        const xMidCurve = 66;
-        const xJoinOuter = outerRoadStart - 2;
-        const zMidCurveOffset = 94;
-
-        // Extend ends smoothly into the main/outer road corridors so purple-marked empty gaps are filled
-        const fourSymmetricalCurvedRoads = [
-          // 1. South-West curved road -> connects to West outer road & South (Vigyan Nagar) corridor
+        const waveRoadWidth = 24;
+        const waveSideRoads = [
+          // Left (West) side wave road curving smoothly around the underpass side & connecting north-south
           [
-            new THREE.Vector3(-xCornerBridge, 0.28, zSouthConnect + 28),
-            new THREE.Vector3(-xMidCurve, 0.28, cz + zMidCurveOffset),
-            new THREE.Vector3(-xJoinOuter, 0.28, cz + 10),
-            new THREE.Vector3(-xJoinOuter - 45, 0.28, cz)
+            new THREE.Vector3(-34, 0.28, zSouthConnect + 65),
+            new THREE.Vector3(-76, 0.28, cz + 115),
+            new THREE.Vector3(-48, 0.28, cz + 28),
+            new THREE.Vector3(-88, 0.28, cz - 42),
+            new THREE.Vector3(-42, 0.28, zNorthConnect - 65)
           ],
-          // 2. South-East curved road -> connects to East outer road & South (Vigyan Nagar) corridor
+          // Right (East) side wave road curving smoothly around the underpass side & connecting north-south
           [
-            new THREE.Vector3(xCornerBridge, 0.28, zSouthConnect + 28),
-            new THREE.Vector3(xMidCurve, 0.28, cz + zMidCurveOffset),
-            new THREE.Vector3(xJoinOuter, 0.28, cz + 10),
-            new THREE.Vector3(xJoinOuter + 45, 0.28, cz)
+            new THREE.Vector3(34, 0.28, zSouthConnect + 65),
+            new THREE.Vector3(76, 0.28, cz + 115),
+            new THREE.Vector3(48, 0.28, cz + 28),
+            new THREE.Vector3(88, 0.28, cz - 42),
+            new THREE.Vector3(42, 0.28, zNorthConnect - 65)
           ],
-          // 3. North-West curved road -> connects to West outer road & North (Chhawani) corridor
+          // Lower-left to West corridor wave connector
           [
-            new THREE.Vector3(-xCornerBridge, 0.28, zNorthConnect - 28),
-            new THREE.Vector3(-xMidCurve, 0.28, cz - zMidCurveOffset),
-            new THREE.Vector3(-xJoinOuter, 0.28, cz - 10),
-            new THREE.Vector3(-xJoinOuter - 45, 0.28, cz)
+            new THREE.Vector3(-46, 0.28, cz + 125),
+            new THREE.Vector3(-115, 0.28, cz + 78),
+            new THREE.Vector3(-165, 0.28, cz + 18),
+            new THREE.Vector3(-620, 0.28, cz)
           ],
-          // 4. North-East curved road -> connects to East outer road & North (Chhawani) corridor
+          // Lower-right to East corridor wave connector
           [
-            new THREE.Vector3(xCornerBridge, 0.28, zNorthConnect - 28),
-            new THREE.Vector3(xMidCurve, 0.28, cz - zMidCurveOffset),
-            new THREE.Vector3(xJoinOuter, 0.28, cz - 10),
-            new THREE.Vector3(xJoinOuter + 45, 0.28, cz)
+            new THREE.Vector3(46, 0.28, cz + 125),
+            new THREE.Vector3(115, 0.28, cz + 78),
+            new THREE.Vector3(165, 0.28, cz + 18),
+            new THREE.Vector3(620, 0.28, cz)
           ]
         ];
 
-        fourSymmetricalCurvedRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
-          const segs = 80;
+        waveSideRoads.forEach(pts => {
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.55);
+          const segs = 96;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 3.4;
+            const len = p1.distanceTo(p2) + 3.0;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
 
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(srvRoadWidth, 0.28, len);
+            roadMesh.scale.set(waveRoadWidth, 0.28, len);
             roadMesh.position.set(mx, 0.16, mz);
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
 
-            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
+            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, waveRoadWidth, 0.31);
           }
-
-          // Fill junction pad at outer road & north/south approach ends
-          const startPt = pts[0];
-          const endPt = pts[pts.length - 1];
-
-          const startPad = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-          startPad.scale.set(36, 0.28, 36);
-          startPad.position.set(startPt.x, 0.16, startPt.z);
-          cityGroup.add(startPad);
-
-          const endPad = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-          endPad.scale.set(48, 0.28, 48);
-          endPad.position.set(endPt.x, 0.16, cz);
-          cityGroup.add(endPad);
         });
 
         // Curved Flyover Bridges
@@ -2090,7 +2072,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (कनेक्टेड कर्व रोड्स • फ़िल्ड गैप्स)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (Wave Side Roads • Drivable)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
