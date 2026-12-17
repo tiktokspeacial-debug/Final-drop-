@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.31 (Wide Aerodrome Divider Up to Slightly Below Flyover + Minar on Top)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.32 (Flush Underpass Side Walls: No Gap & No Flyover Overlap)</div>
   </div>
 
   <div id="matchLoad">
@@ -1683,8 +1683,10 @@
         return grp;
       }
 
-      function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, maxWallH, wallZ, isEntryRamp, segments = 48) {
+      // Side walls of the underpass sized strictly to road/trench depth so they never rise above the flyover or leave gaps
+      function buildFlushUnderpassWallStrip(xStart, xEnd, yStart, yEnd, wallZ, segments = 56) {
         const grp = new THREE.Group();
+        const totalSpan = Math.abs(xEnd - xStart);
         for (let i = 0; i < segments; i++) {
           const t1 = i / segments;
           const t2 = (i + 1) / segments;
@@ -1698,35 +1700,21 @@
           const segLen = Math.hypot(dx, dy) + 1.35;
           const pitchZ = Math.atan2(dy, dx);
 
-          const rampProgress = isEntryRamp ? tm : (1 - tm);
-          const heightScale = 0.16 + 0.84 * Math.pow(rampProgress, 0.85);
-          const segH = maxWallH * heightScale;
+          // Taper wall height smoothly at the far outer ends (t near 0 or 1) so it meets ground level cleanly with no step/gap
+          const edgeFade = Math.min(1.0, Math.sin(tm * Math.PI) * 2.2);
+          const floorY = (y1 + y2) * 0.5;
+          const targetTopY = 0.25; // flush with road surface, never rising above flyover
+          const segH = Math.max(0.35, (targetTopY - floorY) * (0.25 + 0.75 * edgeFade));
 
           const wSeg = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wSeg.scale.set(segLen, segH, 1.2);
-          wSeg.position.set((x1 + x2) / 2, (y1 + y2) / 2 + segH * 0.5 - 0.15, wallZ);
+          wSeg.scale.set(segLen, segH, 1.05);
+          wSeg.position.set((x1 + x2) / 2, floorY + segH * 0.5 - 0.15, wallZ);
           wSeg.rotation.z = pitchZ;
           grp.add(wSeg);
 
-          const trimBand = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-          trimBand.scale.set(segLen, Math.max(0.3, segH * 0.12), 1.32);
-          const trimOff = segH * 0.25 - 0.15;
-          trimBand.position.set(
-            (x1 + x2) / 2 - Math.sin(pitchZ) * trimOff,
-            (y1 + y2) / 2 + Math.cos(pitchZ) * trimOff,
-            wallZ
-          );
-          trimBand.rotation.z = pitchZ;
-          grp.add(trimBand);
-
-          const capSeg = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
-          capSeg.scale.set(segLen, 0.36, 1.42);
-          const capOffset = segH * 0.5 - 0.05;
-          capSeg.position.set(
-            (x1 + x2) / 2 - Math.sin(pitchZ) * capOffset,
-            (y1 + y2) / 2 + Math.cos(pitchZ) * capOffset,
-            wallZ
-          );
+          const capSeg = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+          capSeg.scale.set(segLen, 0.24, 1.18);
+          capSeg.position.set((x1 + x2) / 2, floorY + segH - 0.12, wallZ);
           capSeg.rotation.z = pitchZ;
           grp.add(capSeg);
         }
@@ -1834,9 +1822,6 @@
         return tGrp;
       }
 
-      // Aerodrome divider: narrow (< 1 car) at ramp start, widens as it goes down,
-      // rises up to slightly below the flyover (peakH - 0.75) with car clearance on both sides,
-      // and carries the Minar on top of the divider surface.
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1844,28 +1829,25 @@
         const uDepth = -9.5;
         const uFlatHalf = 95;
         const uRampLen = 105;
-        const uW = 68; // wide enough for raised divider + car pass lanes on both sides
+        const uW = 68;
         const outerRoadStart = uFlatHalf + uRampLen; // 200
 
-        // Half-width of divider along X: ~0.75m at ramp start (< 1 car width), widens to ~9.2m in center
         const getDividerHalfW = (x) => {
           const totalSpan = uFlatHalf + uRampLen; // 200
           const absX = Math.abs(x);
           if (absX >= totalSpan) return 0.75;
           const p = 1 - (absX / totalSpan);
           const smoothF = p * p * (3 - 2 * p);
-          return 0.75 + smoothF * 8.45; // total width up to ~18.4m (leaves ~15.5m car lane on each side)
+          return 0.75 + smoothF * 8.45;
         };
 
-        // Top surface height of the divider along X: starts at road floor/level at ramp entry,
-        // goes down into the underpass slope, and rises up to slightly below the flyover (peakH - 0.75 = 7.75)
         const getDividerTopY = (x) => {
           const totalSpan = uFlatHalf + uRampLen;
           const absX = Math.abs(x);
           if (absX >= totalSpan) return 0.28;
-          const centerFactor = 1 - (absX / totalSpan); // 0 at ends, 1 at center
+          const centerFactor = 1 - (absX / totalSpan);
           const bump = Math.pow(centerFactor, 1.35);
-          const targetTop = peakH - 0.75; // slightly below flyover (8.5 - 0.75 = 7.75)
+          const targetTop = peakH - 0.75;
           return 0.28 + bump * (targetTop - 0.28);
         };
 
@@ -1882,7 +1864,6 @@
           return uDepth + 0.3;
         };
 
-        // 4 Curved Side Roads outside underpass & seamlessly joined at both ends
         const srvRoadWidth = 24;
         const xStartMainEdge = 21;
         const xMidCurve = 96;
@@ -1950,7 +1931,7 @@
           cityGroup.add(endPad);
         });
 
-        // Curved Flyover Bridges (kept intact, without the central roof slab)
+        // Curved Flyover Bridges
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -2023,7 +2004,7 @@
           });
         });
 
-        // Underpass + Wide Tapered Divider rising up to slightly below the flyover
+        // Underpass + Wide Tapered Divider + Flush Side Walls (no gap & no flyover overlap)
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -2036,7 +2017,6 @@
         const smoothERamp = buildSmoothRampStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, uW, 64);
         uGroup.add(smoothWRamp, smoothERamp);
 
-        // Wide Tapered Divider along X from -(uFlatHalf + uRampLen) to +(uFlatHalf + uRampLen)
         const divTotalLen = (uFlatHalf + uRampLen) * 2;
         const divSegs = 72;
         const divStepX = divTotalLen / divSegs;
@@ -2080,22 +2060,18 @@
           });
         }
 
-        // Side walls of the underpass trench
-        const fourXWallH = 4.6 * 4;
-        [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
-          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 48);
-          const flatWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.2);
-          flatWall.position.set(0, uDepth + fourXWallH * 0.5 - 0.15, wz);
-          const flatTrim = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-          flatTrim.scale.set(uFlatHalf * 2 + 1.2, fourXWallH * 0.12, 1.32);
-          flatTrim.position.set(0, uDepth + fourXWallH * 0.25 - 0.15, wz);
-          const flatCap = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
-          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.36, 1.42);
-          flatCap.position.set(0, uDepth + fourXWallH - 0.2, wz);
-          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 48);
-
-          uGroup.add(downWall, flatWall, flatTrim, flatCap, upWall);
+        // Flush side walls along the underpass ramp & trench (staying flush with ground/trench, never going above flyover)
+        [-uW / 2 - 0.5, uW / 2 + 0.5].forEach(wz => {
+          const wWall = buildFlushUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, wz, 40);
+          const fWallH = Math.abs(uDepth) + 0.4;
+          const fWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
+          fWall.scale.set(uFlatHalf * 2 + 1.2, fWallH, 1.05);
+          fWall.position.set(0, uDepth + fWallH * 0.5 - 0.15, wz);
+          const fCap = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+          fCap.scale.set(uFlatHalf * 2 + 1.2, 0.24, 1.18);
+          fCap.position.set(0, 0.13, wz);
+          const eWall = buildFlushUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, wz, 40);
+          uGroup.add(wWall, fWall, fCap, eWall);
         });
 
         cityGroup.add(uGroup);
@@ -2112,7 +2088,6 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true, 0.28);
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true, 0.28);
 
-        // Minar seated directly on top of the divider surface (slightly below flyover)
         const dividerTopY = getDividerTopY(0) + 0.18;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, dividerTopY, cz);
@@ -2402,7 +2377,6 @@
           }
         }
 
-        // Collision against the wide tapered divider inside Aerodrome underpass
         if (playerAeroLock === "underpass") {
           const cr = crossRamps[0];
           const absX = Math.abs(playerMesh.position.x);
