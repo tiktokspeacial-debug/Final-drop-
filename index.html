@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.34 (Yellow Strip Lowered Below Overbridge Deck)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.35 (Aerodrome Underpass Side Wall Pattern Copied from 117054.png)</div>
   </div>
 
   <div id="matchLoad">
@@ -914,6 +914,11 @@
       const safetyBorderCapMat     = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
       const markedGrassBoxMat      = new THREE.MeshBasicMaterial({ color: 0x1f6b2b });
       const markedGrassTrimMat     = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
+
+      // Material copied from 117054.png underpass side wall design (terracotta brick/jali & sandy trim)
+      const aeroBrickWallMat       = new THREE.MeshBasicMaterial({ color: 0xb85328 });
+      const aeroBrickPanelMat      = new THREE.MeshBasicMaterial({ color: 0x8f3a19 });
+      const aeroSandyBorderMat     = new THREE.MeshBasicMaterial({ color: 0xe6d5b8 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -1966,7 +1971,7 @@
           });
         });
 
-        // Underpass + Wide Tapered Divider + Side Walls with Yellow Strip Lowered Below Overbridge Deck
+        // Underpass + Wide Tapered Divider + Side Walls with 117054.png Brick/Panel Design
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -2022,10 +2027,10 @@
           });
         }
 
-        // Yellow line lowered below overbridge deck so it does not show on top of the overbridge
+        // Copy side wall design from 117054.png onto both underpass side walls (kept below flyover deck)
         const flyoverUndersideY = peakH - 0.62;
 
-        function buildWallWithTopYellowStrip(xStart, xEnd, yStart, yEnd, wallZ, segments = 56) {
+        function buildDecoratedUnderpassSideWall(xStart, xEnd, yStart, yEnd, wallZ, segments = 60) {
           const grp = new THREE.Group();
           for (let i = 0; i < segments; i++) {
             const t1 = i / segments;
@@ -2046,41 +2051,63 @@
             const rawTargetY = THREE.MathUtils.lerp(0.28, flyoverUndersideY, underFlyoverFactor);
             const topTargetY = Math.min(rawTargetY, maxSafeTopY);
 
-            const yellowH = 0.24;
-            const wallBodyTopY = topTargetY - yellowH * 0.5;
-            const wallH = Math.max(0.4, wallBodyTopY - (floorY - 0.15));
+            const borderH = 0.24;
+            const wallBodyTopY = topTargetY - borderH * 0.5;
+            const wallH = Math.max(0.45, wallBodyTopY - (floorY - 0.15));
 
-            const wSeg = new THREE.Mesh(unitBoxGeo, creamWallMat);
+            // Terracotta brick wall body
+            const wSeg = new THREE.Mesh(unitBoxGeo, aeroBrickWallMat);
             wSeg.scale.set(segLen, wallH, 1.05);
             wSeg.position.set(xm, (floorY - 0.15) + wallH * 0.5, wallZ);
             wSeg.rotation.z = pitchZ;
             grp.add(wSeg);
 
-            const yellowStrip = new THREE.Mesh(unitBoxGeo, railYellowMat);
-            yellowStrip.scale.set(segLen, yellowH, 1.14);
-            yellowStrip.position.set(xm, topTargetY - yellowH * 0.5, wallZ);
-            yellowStrip.rotation.z = pitchZ;
-            grp.add(yellowStrip);
+            // Recessed/darker brick panel & vertical pilaster rhythm matching 117054.png
+            const panelH = Math.max(0.25, wallH * 0.62);
+            const panelSeg = new THREE.Mesh(unitBoxGeo, aeroBrickPanelMat);
+            panelSeg.scale.set(segLen * 0.72, panelH, 1.12);
+            panelSeg.position.set(xm, (floorY - 0.15) + wallH * 0.5, wallZ);
+            panelSeg.rotation.z = pitchZ;
+            grp.add(panelSeg);
+
+            if (i % 2 === 0) {
+              const pilaster = new THREE.Mesh(unitBoxGeo, aeroSandyBorderMat);
+              pilaster.scale.set(0.32, wallH * 0.94, 1.18);
+              pilaster.position.set(xm, (floorY - 0.15) + wallH * 0.47, wallZ);
+              pilaster.rotation.z = pitchZ;
+              grp.add(pilaster);
+            }
+
+            // Sandy top coping trim below flyover underside
+            const topBorder = new THREE.Mesh(unitBoxGeo, aeroSandyBorderMat);
+            topBorder.scale.set(segLen, borderH, 1.16);
+            topBorder.position.set(xm, topTargetY - borderH * 0.5, wallZ);
+            topBorder.rotation.z = pitchZ;
+            grp.add(topBorder);
           }
           return grp;
         }
 
         [-uW / 2 - 0.5, uW / 2 + 0.5].forEach((wz) => {
-          const wWall = buildWallWithTopYellowStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, wz, 40);
+          const wWall = buildDecoratedUnderpassSideWall(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, wz, 42);
 
-          const flatYellowH = 0.24;
+          const flatBorderH = 0.24;
           const flatTopY = Math.min(flyoverUndersideY, peakH - 0.48);
-          const flatWallH = Math.max(0.5, (flatTopY - flatYellowH) - (uDepth - 0.15));
-          const fWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
+          const flatWallH = Math.max(0.5, (flatTopY - flatBorderH) - (uDepth - 0.15));
+          const fWall = new THREE.Mesh(unitBoxGeo, aeroBrickWallMat);
           fWall.scale.set(uFlatHalf * 2 + 1.2, flatWallH, 1.05);
           fWall.position.set(0, (uDepth - 0.15) + flatWallH * 0.5, wz);
 
-          const fYellowStrip = new THREE.Mesh(unitBoxGeo, railYellowMat);
-          fYellowStrip.scale.set(uFlatHalf * 2 + 1.2, flatYellowH, 1.14);
-          fYellowStrip.position.set(0, flatTopY - flatYellowH * 0.5, wz);
+          const fPanel = new THREE.Mesh(unitBoxGeo, aeroBrickPanelMat);
+          fPanel.scale.set(uFlatHalf * 2 + 0.6, flatWallH * 0.62, 1.12);
+          fPanel.position.set(0, (uDepth - 0.15) + flatWallH * 0.5, wz);
 
-          const eWall = buildWallWithTopYellowStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, wz, 40);
-          uGroup.add(wWall, fWall, fYellowStrip, eWall);
+          const fBorder = new THREE.Mesh(unitBoxGeo, aeroSandyBorderMat);
+          fBorder.scale.set(uFlatHalf * 2 + 1.2, flatBorderH, 1.16);
+          fBorder.position.set(0, flatTopY - flatBorderH * 0.5, wz);
+
+          const eWall = buildDecoratedUnderpassSideWall(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, wz, 42);
+          uGroup.add(wWall, fWall, fPanel, fBorder, eWall);
         });
 
         cityGroup.add(uGroup);
@@ -2123,7 +2150,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (चौड़ा डिवाइडर • पीली पट्टी ब्रिज से नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (अंडरपास वॉल डिज़ाइन • 117054.png)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, dividerTopY + baseTopY + 42, cz);
         cityGroup.add(lbl);
