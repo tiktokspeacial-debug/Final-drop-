@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.35 (Even Underpass Wall Top Line + Upright Inner Decor)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.36 (Underpass Wall Slab Opposite to Ramp)</div>
   </div>
 
   <div id="matchLoad">
@@ -992,10 +992,12 @@
       });
       const aeroPlantMat = new THREE.MeshBasicMaterial({ color: 0x1d4d23 });
 
-      // Builds a bay whose wall & coping follow the sloped ground smoothly, while inner decor stays upright
+      // Slab / ledge is placed on the OPPOSITE (outer) side of the ramp/road
       function buildAeroDecorBay(xCenter, yBase, bayLen, bayH, wallZ, inwardSign, pitchZ) {
         const bayGrp = new THREE.Group();
         bayGrp.position.set(xCenter, yBase, wallZ);
+
+        const outerSign = -inwardSign;
 
         const slopedShell = new THREE.Group();
         slopedShell.rotation.z = pitchZ;
@@ -1010,14 +1012,15 @@
         topCoping.position.set(0, bayH - 0.25, inwardSign * 0.18);
         slopedShell.add(topCoping);
 
-        const baseLedge = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-        baseLedge.scale.set(bayLen + 0.3, 0.65, 2.8);
-        baseLedge.position.set(0, 0.22, inwardSign * 1.15);
-        slopedShell.add(baseLedge);
+        // Slab / ledge on the OPPOSITE (outer) side of the ramp
+        const oppSlab = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
+        oppSlab.scale.set(bayLen + 0.3, 0.65, 2.8);
+        oppSlab.position.set(0, 0.22, outerSign * 1.15);
+        slopedShell.add(oppSlab);
 
         bayGrp.add(slopedShell);
 
-        // Upright (non-tilted) inner pilaster, medallion & planter box
+        // Inner (ramp-facing) upright pilaster & medallion
         const uprightDecor = new THREE.Group();
         uprightDecor.position.set(0, 0, 0);
 
@@ -1034,13 +1037,14 @@
           uprightDecor.add(medallion);
         }
 
+        // Planter box sitting on the OPPOSITE (outer) slab
         if (bayLen > 4.5 && bayH > 2.6) {
           const potW = bayLen * 0.62;
           const potH = 1.05;
           const potD = 1.25;
           const pot = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
           pot.scale.set(potW, potH, potD);
-          pot.position.set(0, 0.55 + potH * 0.5, inwardSign * 1.12);
+          pot.position.set(0, 0.55 + potH * 0.5, outerSign * 1.12);
           uprightDecor.add(pot);
 
           const shrubCount = 3;
@@ -1048,7 +1052,7 @@
             const sx = -potW * 0.3 + (s * potW * 0.3);
             const shrub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), aeroPlantMat);
             shrub.scale.set(1.15, 0.78, 0.85);
-            shrub.position.set(sx, 0.55 + potH + 0.36, inwardSign * 1.12);
+            shrub.position.set(sx, 0.55 + potH + 0.36, outerSign * 1.12);
             uprightDecor.add(shrub);
           }
         }
@@ -2182,7 +2186,7 @@
           });
         }
 
-        // Side walls of the underpass trench with uniform top line & upright inner decor
+        // Side walls of the underpass trench with slab opposite to the ramp
         const uniformWallH = 11.2;
         [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
           const inwardSign = wz < 0 ? 1 : -1;
