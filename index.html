@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.35 (Aerodrome Underpass Walls: Ramp Rise, Touch Just Below Bridge, Taper Down)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.36 (Yellow Wall Trim Flush Under Bridge Deck)</div>
   </div>
 
   <div id="matchLoad">
@@ -1002,9 +1002,11 @@
         brickWall.position.set(0, bayH * 0.5 - 0.1, 0);
         bayGrp.add(brickWall);
 
+        // Flush under bridge underside so top edge never pokes above the bridge deck
+        const copingH = 0.42;
         const topCoping = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
-        topCoping.scale.set(bayLen + 0.2, 0.55, 1.55);
-        topCoping.position.set(0, bayH - 0.25, inwardSign * 0.18);
+        topCoping.scale.set(bayLen + 0.2, copingH, 1.55);
+        topCoping.position.set(0, bayH - 0.1 - copingH * 0.5, inwardSign * 0.18);
         bayGrp.add(topCoping);
 
         const baseLedge = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
@@ -1051,13 +1053,12 @@
       function getAeroWallTopTargetY(x, uFlatHalf, uRampLen, bridgeUndersideY) {
         const totalSpan = uFlatHalf + uRampLen;
         const normX = Math.max(-1, Math.min(1, x / totalSpan));
-        // 0 at outer ramp starts (-1, +1), 1 at center (0) where bridge crosses
         const centerProfile = Math.cos(normX * Math.PI * 0.5);
         const smoothArch = Math.pow(centerProfile, 1.35);
 
-        const startTopY = 1.25; // Low start right where ramp begins, rising smoothly
-        const maxTouchTopY = bridgeUndersideY - 0.12; // Touches just below overbridge without piercing above
-        return startTopY + smoothArch * (maxTouchTopY - startTopY);
+        const startTopY = 1.25;
+        const maxTouchTopY = bridgeUndersideY - 0.14;
+        return Math.min(maxTouchTopY, startTopY + smoothArch * (maxTouchTopY - startTopY));
       }
 
       function buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY) {
@@ -1978,7 +1979,8 @@
         const uRampLen = 105;
         const uW = 68;
         const outerRoadStart = uFlatHalf + uRampLen;
-        const bridgeUndersideY = peakH - 0.36;
+        const bridgeDeckHalfThick = 0.36;
+        const bridgeUndersideY = peakH - bridgeDeckHalfThick;
 
         const getDividerHalfW = (x) => {
           const totalSpan = uFlatHalf + uRampLen;
@@ -2102,7 +2104,7 @@
             const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, mz = (p1.z + p2.z) / 2;
 
             const deck = new THREE.Mesh(unitBoxGeo, curvedBridgeMat);
-            deck.scale.set(bWidth, 0.72, segLen);
+            deck.scale.set(bWidth, bridgeDeckHalfThick * 2, segLen);
             deck.position.set(mx, my, mz);
             deck.rotation.order = "YXZ";
             deck.rotation.y = yaw;
@@ -2206,7 +2208,7 @@
           });
         }
 
-        // Both underpass side walls: rise from ramp start, touch just below bridge in center, taper down ahead
+        // Both underpass side walls: rise from ramp start, touch flush under bridge deck, taper down ahead
         uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
 
         cityGroup.add(uGroup);
