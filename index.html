@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.41 (Double-Thick Yellow Top Wall Border)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.42 (Clean Fixed Build)</div>
   </div>
 
   <div id="matchLoad">
@@ -892,7 +892,6 @@
       const sandstoneMat = new THREE.MeshBasicMaterial({ color: 0xd9a34a });
       const deepGoldStoneMat = new THREE.MeshBasicMaterial({ color: 0xb88128 });
       const darkArchStoneMat = new THREE.MeshBasicMaterial({ color: 0x36312a });
-      const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
       const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -915,7 +914,6 @@
       const markedGrassBoxMat      = new THREE.MeshBasicMaterial({ color: 0x1f6b2b });
       const markedGrassTrimMat     = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
 
-      // === KOTA AERODROME UNDERPASS WALL (IMAGE 117068.png DESIGN) ===
       function createAeroBrickTexture() {
         const c = document.createElement("canvas");
         c.width = 512; c.height = 512;
@@ -1002,7 +1000,6 @@
         brickWall.position.set(0, bayH * 0.5 - 0.1, 0);
         bayGrp.add(brickWall);
 
-        // Double-thick top yellow/golden border flush with top of wall
         const copingH = Math.min(0.48, bayH * 0.24);
         const topCoping = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
         topCoping.scale.set(bayLen + 0.2, copingH, 1.65);
@@ -1049,7 +1046,6 @@
         return bayGrp;
       }
 
-      // === LOWER, NATURAL WALL HEIGHT: ABOVE GRASS, RISES ALONG RAMP, BELOW OVERBRIDGE ===
       function getAeroWallTopTargetY(x, uFlatHalf, uRampLen, bridgeUndersideY) {
         const totalSpan = uFlatHalf + uRampLen;
         const normX = Math.max(-1, Math.min(1, x / totalSpan));
@@ -2208,9 +2204,7 @@
           });
         }
 
-        // Both underpass side walls: double-thick yellow border, Kota Aerodrome brick/medallion/planter design
         uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
-
         cityGroup.add(uGroup);
 
         crossRamps.push({
@@ -2753,3 +2747,311 @@
         steerVal = 0;
         joyKnob.style.left = "35px";
         joyKnob.style.top = "35px";
+      }
+      joyWrap.addEventListener("pointerup", resetJoystick);
+      joyWrap.addEventListener("pointercancel", resetJoystick);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp" || e.key === "w") fwdOn = true;
+        if (e.key === "ArrowDown" || e.key === "s") backOn = true;
+        if (e.key === "ArrowLeft" || e.key === "a") steerVal = 1;
+        if (e.key === "ArrowRight" || e.key === "d") steerVal = -1;
+        if (e.key === " ") nitroOn = true;
+        if (e.key.toLowerCase() === "c" && gameState === "playing") window.cycleCamera();
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowUp" || e.key === "w") fwdOn = false;
+        if (e.key === "ArrowDown" || e.key === "s") backOn = false;
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ArrowRight" || e.key === "d") steerVal = 0;
+        if (e.key === " ") nitroOn = false;
+      });
+
+      window.startMatchLoading = function() {
+        document.getElementById("lobby").style.display = "none";
+        const ml = document.getElementById("matchLoad");
+        ml.style.display = "flex";
+        let p = 0;
+        let done = false;
+        const finishMatch = () => {
+          if (done) return;
+          done = true;
+          clearInterval(iv);
+          ml.style.display = "none";
+          launchCity();
+        };
+        const iv = setInterval(() => {
+          p += 20;
+          document.getElementById("matchBar").style.width = Math.min(100, p) + "%";
+          document.getElementById("matchTxt").textContent = Math.min(100, p) + "%";
+          if (p >= 100) finishMatch();
+        }, 25);
+        setTimeout(finishMatch, 350);
+      };
+
+      function launchCity() {
+        gameState = "playing";
+        showroomGroup.visible = false;
+        cityGroup.visible = true;
+
+        if (playerMesh) cityGroup.remove(playerMesh);
+        playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
+        playerMesh.position.set(7, 0.3, Z_GATE + 45);
+        cityGroup.add(playerMesh);
+        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+        playerUpperLocked = false;
+        playerAeroLock = null;
+        camMode = 0;
+        camLookTarget.set(playerMesh.position.x, playerMesh.position.y + 1.2, playerMesh.position.z);
+        camera.position.set(playerMesh.position.x, playerMesh.position.y + 4.2, playerMesh.position.z + 8.2);
+        document.getElementById("camBtn").textContent = "📷 CAM: CHASE";
+
+        currentTaskIdx = 0;
+        updateTaskUI();
+        spawnRivals();
+        window.setCtrlMode(ctrlMode);
+        document.getElementById("gameHud").style.display = "block";
+      }
+
+      function updateTaskUI() {
+        const t = KOTA_TASKS[currentTaskIdx];
+        beacon.position.set(t.x, 18, t.z);
+        const etaSec = playerMesh ? Math.max(1, Math.round(Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z) / (BASE_RATE * 2))) : 20;
+        document.getElementById("taskBox").textContent = `TASK: ${t.title} (~${etaSec}s) • +500 🪙`;
+      }
+
+      window.exitToLobby = function() {
+        gameState = "lobby";
+        cityGroup.visible = false;
+        showroomGroup.visible = true;
+        document.getElementById("gameHud").style.display = "none";
+        document.getElementById("lobby").style.display = "block";
+        refreshLobbyCar();
+      };
+
+      const mmCtx = document.getElementById("minimap").getContext("2d");
+      function drawMinimap() {
+        const S = 156, scale = 0.016, ox = S / 2, oy = S / 2 + 28;
+        mmCtx.fillStyle = "#0b1120";
+        mmCtx.fillRect(0, 0, S, S);
+
+        mmCtx.strokeStyle = "#475569";
+        mmCtx.lineWidth = 4;
+        mmCtx.beginPath();
+        mmCtx.moveTo(ox, oy + Z_GATE * scale);
+        mmCtx.lineTo(ox, oy + Z_JUNCTION * scale);
+        mmCtx.stroke();
+
+        const t = KOTA_TASKS[currentTaskIdx];
+        mmCtx.fillStyle = "#22c55e";
+        mmCtx.beginPath();
+        mmCtx.arc(ox + t.x * scale, oy + t.z * scale, 4.5, 0, Math.PI * 2);
+        mmCtx.fill();
+
+        const px = ox + playerMesh.position.x * scale;
+        const py = oy + playerMesh.position.z * scale;
+        mmCtx.save();
+        mmCtx.translate(px, py);
+        mmCtx.rotate(-carYaw);
+        mmCtx.fillStyle = "#ef4444";
+        mmCtx.strokeStyle = "#fff";
+        mmCtx.lineWidth = 1;
+        mmCtx.beginPath();
+        mmCtx.moveTo(0, -5.5);
+        mmCtx.lineTo(4.2, 4.5);
+        mmCtx.lineTo(0, 2);
+        mmCtx.lineTo(-4.2, 4.5);
+        mmCtx.closePath();
+        mmCtx.fill();
+        mmCtx.stroke();
+        mmCtx.restore();
+      }
+
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.033);
+        lastTime = now;
+
+        if (gameState === "lobby" || gameState === "splash") {
+          showroomGroup.rotation.y += 0.55 * dt;
+          camera.position.set(0, 2.7, 7.2);
+          camera.lookAt(0, 0.85, 0);
+        } else if (gameState === "playing" && playerMesh) {
+          const spec = CARS[selectedCarId] || CARS[0];
+          const nitroActive = nitroOn && nitroFuel > 1 && fwdOn;
+          if (nitroActive) nitroFuel = Math.max(0, nitroFuel - 28 * dt);
+          else nitroFuel = Math.min(100, nitroFuel + 12 * dt);
+
+          document.getElementById("nitroBarFill").style.width = nitroFuel + "%";
+          const nBtn = document.getElementById("btnNitro");
+          nBtn.classList.toggle("active", nitroActive);
+          nBtn.innerHTML = `NITRO<span>${nitroActive ? "ON" : "OFF"}</span>`;
+
+          const top = spec.top * (nitroActive ? 1.45 : 1);
+          const accel = spec.accel * (nitroActive ? 1.7 : 1);
+
+          if (fwdOn) {
+            carSpeed = Math.min(top, carSpeed + accel * dt);
+          } else if (backOn) {
+            if (carSpeed > 0.5) carSpeed = Math.max(0, carSpeed - 48 * dt);
+            else carSpeed = Math.max(-32, carSpeed - 24 * dt);
+          } else {
+            carSpeed *= Math.exp(-3.2 * dt);
+            if (Math.abs(carSpeed) < 0.08) carSpeed = 0;
+          }
+
+          if (Math.abs(carSpeed) > 0.12 && Math.abs(steerVal) > 0.02) {
+            carYaw += steerVal * 2.1 * dt * Math.sign(carSpeed);
+          }
+
+          playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
+          playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
+          playerMesh.position.x = Math.max(-2400, Math.min(2400, playerMesh.position.x));
+          playerMesh.position.z = Math.max(Z_JUNCTION - 450, Math.min(Z_GATE + 450, playerMesh.position.z));
+
+          const pState = {
+            get upperLocked() { return playerUpperLocked; },
+            set upperLocked(v) { playerUpperLocked = v; },
+            get aeroLock() { return playerAeroLock; },
+            set aeroLock(v) { playerAeroLock = v; }
+          };
+          const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
+          const yAlpha = 1 - Math.exp(-28 * dt);
+          playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
+          playerMesh.rotation.y = carYaw;
+
+          resolveCollisions();
+
+          if (playerMesh.userData.frontWheels) {
+            playerMesh.userData.frontWheels.forEach(fw => { fw.rotation.y = steerVal * 0.42; });
+          }
+          if (playerMesh.userData.allWheels) {
+            playerMesh.userData.allWheels.forEach(w => { w.rotation.x -= carSpeed * dt * 2.2; });
+          }
+          if (playerMesh.userData.flames) {
+            playerMesh.userData.flames.forEach(f => { f.visible = nitroActive; });
+          }
+
+          if (camMode === 0) {
+            const insideUnderpass = playerMesh.position.y < -1.2;
+            const camDist = insideUnderpass ? 7.2 : (nitroActive ? 9.8 : 8.2);
+            const camHeight = insideUnderpass ? 3.2 : 4.2;
+            desiredCamPos.set(
+              playerMesh.position.x + Math.sin(carYaw) * camDist,
+              playerMesh.position.y + camHeight,
+              playerMesh.position.z + Math.cos(carYaw) * camDist
+            );
+            desiredLookPos.set(
+              playerMesh.position.x,
+              playerMesh.position.y + 1.2,
+              playerMesh.position.z
+            );
+            const posAlpha = 1 - Math.exp(-16 * dt);
+            const lookAlpha = 1 - Math.exp(-22 * dt);
+            camera.position.lerp(desiredCamPos, posAlpha);
+            camLookTarget.lerp(desiredLookPos, lookAlpha);
+            camera.lookAt(camLookTarget);
+          } else if (camMode === 1) {
+            camera.position.set(
+              playerMesh.position.x - Math.sin(carYaw) * 0.9,
+              playerMesh.position.y + 1.75,
+              playerMesh.position.z - Math.cos(carYaw) * 0.9
+            );
+            camera.lookAt(
+              playerMesh.position.x - Math.sin(carYaw) * 28,
+              playerMesh.position.y + 1.4,
+              playerMesh.position.z - Math.cos(carYaw) * 28
+            );
+          } else {
+            const totalAngle = carYaw + fullViewOrbitYaw;
+            const radius = fullViewHeight * 0.85;
+            desiredCamPos.set(
+              playerMesh.position.x + Math.sin(totalAngle) * radius,
+              playerMesh.position.y + fullViewHeight,
+              playerMesh.position.z + Math.cos(totalAngle) * radius
+            );
+            desiredLookPos.set(
+              playerMesh.position.x,
+              playerMesh.position.y + 2,
+              playerMesh.position.z
+            );
+            camera.position.lerp(desiredCamPos, 1 - Math.exp(-14 * dt));
+            camLookTarget.lerp(desiredLookPos, 1 - Math.exp(-18 * dt));
+            camera.lookAt(camLookTarget);
+          }
+
+          rivals.forEach(r => {
+            r.z += r.speed * r.dir * dt;
+            if (r.z < Z_JUNCTION) { r.z = Z_JUNCTION; r.dir = 1; }
+            if (r.z > Z_GATE) { r.z = Z_GATE; r.dir = -1; }
+            const rElev = getCarElevationForEntity(r.laneX, r.z, r.mesh.position.y, r);
+            r.mesh.position.set(r.laneX, rElev.y, r.z);
+            r.mesh.rotation.y = r.dir < 0 ? 0 : Math.PI;
+          });
+
+          let nearestArea = 'Kota Corridor';
+          let minD = 999999;
+          AREA_LIST.forEach(a => {
+            const d = Math.hypot(playerMesh.position.x - a.x, playerMesh.position.z - a.z);
+            if (d < minD) { minD = d; nearestArea = a.name; }
+          });
+          document.getElementById("areaTxt").textContent = nearestArea + elev.tag;
+
+          const t = KOTA_TASKS[currentTaskIdx];
+          const distToTask = Math.hypot(playerMesh.position.x - t.x, playerMesh.position.z - t.z);
+          const etaSec = Math.max(1, Math.round(distToTask / (BASE_RATE * 2)));
+          document.getElementById("taskBox").textContent = `TASK: ${t.title} (~${etaSec}s) • +500 🪙`;
+          if (distToTask < 36) {
+            coins += 500;
+            saveState();
+            showToast("TASK COMPLETE! +500 Coins 🪙");
+            currentTaskIdx = (currentTaskIdx + 1) % KOTA_TASKS.length;
+            updateTaskUI();
+          }
+
+          document.getElementById("speedNum").textContent = Math.floor(Math.abs(carSpeed) * 3.6);
+          drawMinimap();
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      function onResize() {
+        const s = getViewportSize();
+        camera.aspect = s.w / s.h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(s.w, s.h);
+        updateRotatePrompt();
+      }
+      window.addEventListener("resize", onResize);
+      window.addEventListener("orientationchange", () => setTimeout(onResize, 220));
+
+      saveState();
+      refreshLobbyCar();
+      requestAnimationFrame(animate);
+
+      let sp = 0;
+      let splashDone = false;
+      const finishSplash = () => {
+        if (splashDone) return;
+        splashDone = true;
+        clearInterval(spIv);
+        document.getElementById("splashBar").style.width = "100%";
+        document.getElementById("splashTxt").textContent = "Loading Kota 3D Engine... 100%";
+        document.getElementById("splash").style.display = "none";
+        document.getElementById("lobby").style.display = "block";
+        gameState = "lobby";
+      };
+      const spIv = setInterval(() => {
+        sp += 20;
+        document.getElementById("splashBar").style.width = Math.min(100, sp) + "%";
+        document.getElementById("splashTxt").textContent = `Loading Kota 3D Engine... ${Math.min(100, sp)}%`;
+        if (sp >= 100) finishSplash();
+      }, 25);
+      setTimeout(finishSplash, 600);
+    } catch (err) {
+      showErr("INIT ERROR: " + err.message);
+    }
+  </script>
+</body>
+</html>
