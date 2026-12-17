@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.33 (Stepped Stone Minar Base + Divider Brick Wall & Black Statues)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.34 (Minar Base Kept, Statue Wall Removed, Round Curved Overbridge Near Minar)</div>
   </div>
 
   <div id="matchLoad">
@@ -2050,24 +2050,25 @@
           cityGroup.add(endPad);
         });
 
+        // === ROUND CURVED OVERBRIDGES HUGGING CLOSE TO MINAR (Matches Reference Image 2) ===
         [-1, 1].forEach(side => {
           const pts = [
-            new THREE.Vector3(side * 10, 0.25, zSouthConnect),
-            new THREE.Vector3(side * 34, peakH * 0.55, cz + 95),
-            new THREE.Vector3(side * 42, peakH, cz),
-            new THREE.Vector3(side * 34, peakH * 0.55, cz - 95),
-            new THREE.Vector3(side * 10, 0.25, zNorthConnect)
+            new THREE.Vector3(side * 6, 0.25, zSouthConnect),
+            new THREE.Vector3(side * 15.5, peakH * 0.62, cz + 42),
+            new THREE.Vector3(side * 18.5, peakH, cz),
+            new THREE.Vector3(side * 15.5, peakH * 0.62, cz - 42),
+            new THREE.Vector3(side * 6, 0.25, zNorthConnect)
           ];
           const curve = new THREE.CatmullRomCurve3(pts);
-          const segs = 112;
-          const bWidth = 22;
+          const segs = 120;
+          const bWidth = 14;
 
           for (let i = 0; i < segs; i++) {
             const t1 = i / segs, t2 = (i + 1) / segs;
             const p1 = curve.getPoint(t1), p2 = curve.getPoint(t2);
             const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
             const horizLen = Math.hypot(dx, dz);
-            const segLen = Math.hypot(horizLen, dy) + 2.5;
+            const segLen = Math.hypot(horizLen, dy) + 2.4;
             const yaw = Math.atan2(dx, dz);
             const pitch = Math.atan2(dy, horizLen);
             const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, mz = (p1.z + p2.z) / 2;
@@ -2081,9 +2082,9 @@
             cityGroup.add(deck);
 
             const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
-            [-bWidth / 2 + 0.6, bWidth / 2 - 0.6].forEach(wOff => {
+            [-bWidth / 2 + 0.5, bWidth / 2 - 0.5].forEach(wOff => {
               const wLine = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              wLine.scale.set(0.7, 0.12, segLen);
+              wLine.scale.set(0.55, 0.12, segLen);
               wLine.position.set(mx + perpX * wOff, my + 0.40, mz + perpZ * wOff);
               wLine.rotation.order = "YXZ";
               wLine.rotation.y = yaw;
@@ -2093,7 +2094,7 @@
 
             if (i % 3 === 0) {
               const cDash = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              cDash.scale.set(0.4, 0.12, segLen * 0.65);
+              cDash.scale.set(0.35, 0.12, segLen * 0.65);
               cDash.position.set(mx, my + 0.40, mz);
               cDash.rotation.order = "YXZ";
               cDash.rotation.y = yaw;
@@ -2101,18 +2102,18 @@
               cityGroup.add(cDash);
             }
 
-            if (i % 14 === 0 && my > 1.8) {
-              const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, my, 12), pillarMat);
+            if (i % 16 === 0 && my > 1.8) {
+              const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.2, my, 12), pillarMat);
               pier.position.set(mx, my / 2, mz);
               cityGroup.add(pier);
             }
           }
 
           continuousRamps.push({
-            cx: side * 26,
+            cx: side * 12,
             zMin: zNorthConnect,
             zMax: zSouthConnect,
-            halfW: 19,
+            halfW: 16,
             level: "upper",
             getY: (z) => {
               const u = Math.max(0, Math.min(1, (zSouthConnect - z) / (zSouthConnect - zNorthConnect)));
@@ -2196,120 +2197,6 @@
 
         cityGroup.add(uGroup);
 
-        // === WHITE-MARKED DIVIDER SECTION: BRICK PANEL WALL + BLACK STATUES (Matches Reference Image 2) ===
-        (function buildAeroDividerStatuesAndWall() {
-          const statueMat = new THREE.MeshBasicMaterial({ color: 0x181b20 });
-          const xStartWall = 18;
-          const xEndWall = 94;
-          const wallLen = xEndWall - xStartWall;
-          const midX = (xStartWall + xEndWall) / 2;
-          const baseDivY = getDividerTopY(midX) + 0.12;
-          const pWallH = 4.2;
-
-          const swGrp = new THREE.Group();
-          swGrp.position.set(midX, baseDivY, cz);
-
-          const mainBrickWall = new THREE.Mesh(unitBoxGeo, aeroBrickMat);
-          mainBrickWall.scale.set(wallLen, pWallH, 4.6);
-          mainBrickWall.position.set(0, pWallH / 2, 0);
-          swGrp.add(mainBrickWall);
-
-          const topTrim = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
-          topTrim.scale.set(wallLen + 0.8, 0.45, 5.1);
-          topTrim.position.set(0, pWallH + 0.12, 0);
-          swGrp.add(topTrim);
-
-          const botLedge = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-          botLedge.scale.set(wallLen + 0.8, 0.55, 6.2);
-          botLedge.position.set(0, 0.25, 0);
-          swGrp.add(botLedge);
-
-          const shrubStrip = new THREE.Mesh(unitBoxGeo, aeroPlantMat);
-          shrubStrip.scale.set(wallLen - 2, 0.72, 1.15);
-          shrubStrip.position.set(0, 0.78, 2.75);
-          swGrp.add(shrubStrip);
-
-          const panelCount = 10;
-          const stepP = wallLen / panelCount;
-          for (let i = 0; i <= panelCount; i++) {
-            const px = -wallLen / 2 + i * stepP;
-            [-2.4, 2.4].forEach(pz => {
-              const pFrame = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
-              pFrame.scale.set(0.48, pWallH, 0.28);
-              pFrame.position.set(px, pWallH / 2, pz);
-              swGrp.add(pFrame);
-            });
-          }
-
-          function makeFigure(fx, fy, fz, scaleY = 1) {
-            const fg = new THREE.Group();
-            fg.position.set(fx, fy, fz);
-            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.75 * scaleY, 8), statueMat);
-            torso.position.y = 1.65 * scaleY;
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), statueMat);
-            head.position.y = 2.75 * scaleY;
-            const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.0 * scaleY, 6), statueMat);
-            legL.position.set(-0.18, 0.5 * scaleY, 0);
-            const legR = legL.clone(); legR.position.x = 0.18;
-            fg.add(torso, head, legL, legR);
-            return fg;
-          }
-
-          // 1. Horse Rider with Umbrella (Chhatri)
-          const riderPed = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-          riderPed.scale.set(6.4, 1.4, 4.4);
-          riderPed.position.set(-wallLen / 2 + 8, pWallH + 0.9, 0);
-          swGrp.add(riderPed);
-
-          const horseBody = new THREE.Mesh(unitBoxGeo, statueMat);
-          horseBody.scale.set(2.4, 1.25, 1.15);
-          horseBody.position.set(-wallLen / 2 + 8, pWallH + 3.0, 0);
-          swGrp.add(horseBody);
-
-          const horseNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 1.4, 8), statueMat);
-          horseNeck.rotation.z = -0.35;
-          horseNeck.position.set(-wallLen / 2 + 9.2, pWallH + 3.9, 0);
-          swGrp.add(horseNeck);
-
-          swGrp.add(makeFigure(-wallLen / 2 + 7.8, pWallH + 3.1, 0, 1.05));
-          const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.4, 6), statueMat);
-          uPole.position.set(-wallLen / 2 + 7.0, pWallH + 4.4, 0);
-          const uCap = new THREE.Mesh(new THREE.ConeGeometry(1.85, 0.95, 12), statueMat);
-          uCap.position.set(-wallLen / 2 + 7.0, pWallH + 6.2, 0);
-          swGrp.add(uPole, uCap);
-
-          // 2. Group of 3 Standing Statues
-          const midPed1 = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-          midPed1.scale.set(7.5, 0.9, 4.0);
-          midPed1.position.set(-wallLen / 2 + 22, pWallH + 0.65, 0);
-          swGrp.add(midPed1);
-          swGrp.add(makeFigure(-wallLen / 2 + 19.8, pWallH + 1.1, 0.2, 0.95));
-          swGrp.add(makeFigure(-wallLen / 2 + 22.0, pWallH + 1.1, 0.0, 1.15));
-          swGrp.add(makeFigure(-wallLen / 2 + 24.2, pWallH + 1.1, 0.2, 0.92));
-
-          // 3. Drummer (Dholak) + Companion Statue
-          const midPed2 = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-          midPed2.scale.set(8.0, 0.9, 4.0);
-          midPed2.position.set(-wallLen / 2 + 37, pWallH + 0.65, 0);
-          swGrp.add(midPed2);
-          swGrp.add(makeFigure(-wallLen / 2 + 35.0, pWallH + 1.1, 0, 1.0));
-          swGrp.add(makeFigure(-wallLen / 2 + 38.2, pWallH + 1.1, 0, 1.12));
-          const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.9, 12), statueMat);
-          drum.rotation.z = Math.PI / 2;
-          drum.position.set(-wallLen / 2 + 39.2, pWallH + 2.8, 0.45);
-          swGrp.add(drum);
-
-          // 4. Two Dancers
-          const rightPed = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-          rightPed.scale.set(8.5, 0.9, 4.0);
-          rightPed.position.set(-wallLen / 2 + 54, pWallH + 0.65, 0);
-          swGrp.add(rightPed);
-          swGrp.add(makeFigure(-wallLen / 2 + 52.0, pWallH + 1.1, 0, 1.02));
-          swGrp.add(makeFigure(-wallLen / 2 + 55.6, pWallH + 1.1, 0, 1.08));
-
-          cityGroup.add(swGrp);
-        })();
-
         crossRamps.push({
           cz,
           xMin: -(uFlatHalf + uRampLen),
@@ -2322,7 +2209,7 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true, 0.28);
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true, 0.28);
 
-        // === MINAR STEPPED STONE BASE (Matches Reference Image 1 - No Grass) ===
+        // === MINAR STEPPED STONE BASE (Kept First Update - No Grass) ===
         const dividerTopY = getDividerTopY(0) + 0.18;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, dividerTopY, cz);
