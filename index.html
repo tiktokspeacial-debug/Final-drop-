@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.17 (Red-Line Side Road Curve Matched)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.18 (Extra Side Roads Removed)</div>
   </div>
 
   <div id="matchLoad">
@@ -1844,60 +1844,6 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        // Road side curves matched to the red line in 116856.png
-        const srvRoadWidth = 24;
-        const fourWhiteSketchRoads = [
-          // Top-left (North-West) side road
-          [
-            new THREE.Vector3(-42, 0.28, zNorthConnect - 125),
-            new THREE.Vector3(-48, 0.28, cz - 82),
-            new THREE.Vector3(-92, 0.28, cz - 38),
-            new THREE.Vector3(-outerRoadStart - 22, 0.28, cz - 24)
-          ],
-          // Top-right (North-East) side road
-          [
-            new THREE.Vector3(42, 0.28, zNorthConnect - 125),
-            new THREE.Vector3(78, 0.28, cz - 86),
-            new THREE.Vector3(142, 0.28, cz - 46),
-            new THREE.Vector3(outerRoadStart + 22, 0.28, cz - 24)
-          ],
-          // Bottom-left (South-West) side road
-          [
-            new THREE.Vector3(-outerRoadStart - 22, 0.28, cz + 24),
-            new THREE.Vector3(-118, 0.28, cz + 44),
-            new THREE.Vector3(-68, 0.28, cz + 96),
-            new THREE.Vector3(-44, 0.28, zSouthConnect + 125)
-          ],
-          // Red-line road (South-East): curves smoothly from main road up to right/east side road
-          [
-            new THREE.Vector3(24, 0.28, zSouthConnect + 135),
-            new THREE.Vector3(38, 0.28, cz + 115),
-            new THREE.Vector3(82, 0.28, cz + 56),
-            new THREE.Vector3(156, 0.28, cz + 24),
-            new THREE.Vector3(outerRoadStart + 26, 0.28, cz + 22)
-          ]
-        ];
-
-        fourWhiteSketchRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
-          const segs = 80;
-          for (let i = 0; i < segs; i++) {
-            const p1 = curve.getPoint(i / segs);
-            const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 2.4;
-            const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
-            const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
-
-            const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(srvRoadWidth, 0.28, len);
-            roadMesh.position.set(mx, 0.16, mz);
-            roadMesh.rotation.y = yaw;
-            cityGroup.add(roadMesh);
-
-            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
-          }
-        });
-
         // Curved Flyover Bridges
         [-1, 1].forEach(side => {
           const pts = [
@@ -2071,7 +2017,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (Red-Line Side Road • Short Underpass Walls)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
