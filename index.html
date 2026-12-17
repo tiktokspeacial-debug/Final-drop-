@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.45 (White-Highlighted Ramp Design Applied, Previous Ramp Removed)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.46 (Zig-Zag Ramp Between Bridges on Grass Pocket Descending to Underpass)</div>
   </div>
 
   <div id="matchLoad">
@@ -1097,75 +1097,90 @@
         return grp;
       }
 
-      // === WHITE-HIGHLIGHTED RAMP DESIGN IN IMAGE 1 (MATCHING RED CIRCLES IN IMAGE 2) ===
-      function buildWhiteHighlightedCurvedBridgeRamps(cz, peakH, zSouthConnect, zNorthConnect, bridgeDeckHalfThick) {
+      // === ZIG-ZAG WALKING RAMP ON GRASS POCKET BETWEEN 2 PULIYAS (ROAD LEVEL -> UNDERPASS) ===
+      function buildZigZagGrassRampBetweenBridges(cz, peakH, zSouthConnect, zNorthConnect, uDepth) {
         const grp = new THREE.Group();
-        [-1, 1].forEach((side) => {
-          const pts = [
-            new THREE.Vector3(side * 6, 0.25, zSouthConnect),
-            new THREE.Vector3(side * 15.5, peakH * 0.62, cz + 42),
-            new THREE.Vector3(side * 18.5, peakH, cz),
-            new THREE.Vector3(side * 15.5, peakH * 0.62, cz - 42),
-            new THREE.Vector3(side * 6, 0.25, zNorthConnect)
-          ];
-          const curve = new THREE.CatmullRomCurve3(pts);
+        const rampW = 2.6;
+        const borderW = 3.0;
+        const yRoadTop = 0.35;
+        const yUnderTarget = Math.max(uDepth + 0.4, -4.5);
 
-          // Two white-highlighted ramp pockets matching Image 1 & Image 2 red circles
-          const zones = [
-            { uStart: 0.20, uEnd: 0.36 },
-            { uStart: 0.64, uEnd: 0.80 }
-          ];
+        // Two pockets on grass between the 2 curved puliyas (white-marked areas in Image 1 & 2)
+        const pocketSpecs = [
+          { zStart: cz + 78, zEnd: cz + 38, xSign: 1 },
+          { zStart: cz - 78, zEnd: cz - 38, xSign: -1 }
+        ];
 
-          zones.forEach((zn) => {
-            const subSegs = 28;
-            for (let i = 0; i < subSegs; i++) {
-              const t1 = zn.uStart + (zn.uEnd - zn.uStart) * (i / subSegs);
-              const t2 = zn.uStart + (zn.uEnd - zn.uStart) * ((i + 1) / subSegs);
-              const p1 = curve.getPoint(t1);
-              const p2 = curve.getPoint(t2);
+        pocketSpecs.forEach((pk) => {
+          const steps = 44;
+          for (let i = 0; i < steps; i++) {
+            const t1 = i / steps;
+            const t2 = (i + 1) / steps;
+            const tm = (t1 + t2) * 0.5;
 
-              const dx = p2.x - p1.x;
-              const dy = p2.y - p1.y;
-              const dz = p2.z - p1.z;
-              const horizLen = Math.hypot(dx, dz);
-              const segLen = Math.hypot(horizLen, dy) + 0.35;
-              const yaw = Math.atan2(dx, dz);
-              const pitch = Math.atan2(dy, horizLen);
-              const mx = (p1.x + p2.x) * 0.5;
-              const my = (p1.y + p2.y) * 0.5;
-              const mz = (p1.z + p2.z) * 0.5;
+            const z1 = pk.zStart + (pk.zEnd - pk.zStart) * t1;
+            const z2 = pk.zStart + (pk.zEnd - pk.zStart) * t2;
+            const zm = (z1 + z2) * 0.5;
 
-              // Serpentine/zig-zag ramp ribbon matching the red-circled pattern in Image 2
-              const zigWave = Math.sin(((i / subSegs) * Math.PI * 5.0)) * 2.2;
-              const perpX = Math.cos(yaw);
-              const perpZ = -Math.sin(yaw);
+            // Curved bridge center X around this Z
+            const uBridge1 = Math.max(0, Math.min(1, (zSouthConnect - z1) / (zSouthConnect - zNorthConnect)));
+            const uBridge2 = Math.max(0, Math.min(1, (zSouthConnect - z2) / (zSouthConnect - zNorthConnect)));
+            const curvePts = [
+              new THREE.Vector3(pk.xSign * 6, 0.25, zSouthConnect),
+              new THREE.Vector3(pk.xSign * 15.5, peakH * 0.62, cz + 42),
+              new THREE.Vector3(pk.xSign * 18.5, peakH, cz),
+              new THREE.Vector3(pk.xSign * 15.5, peakH * 0.62, cz - 42),
+              new THREE.Vector3(pk.xSign * 6, 0.25, zNorthConnect)
+            ];
+            const bridgeCurve = new THREE.CatmullRomCurve3(curvePts);
+            const bPt1 = bridgeCurve.getPoint(uBridge1);
+            const bPt2 = bridgeCurve.getPoint(uBridge2);
 
-              const rampPath = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-              rampPath.scale.set(2.4, 0.24, segLen);
-              rampPath.position.set(
-                mx + perpX * zigWave,
-                my + bridgeDeckHalfThick + 0.14,
-                mz + perpZ * zigWave
-              );
-              rampPath.rotation.order = "YXZ";
-              rampPath.rotation.y = yaw;
-              rampPath.rotation.x = pitch;
-              grp.add(rampPath);
+            // Offset inward into the grass area between the two puliyas (away from road deck)
+            const grassCenterX1 = bPt1.x * 0.52;
+            const grassCenterX2 = bPt2.x * 0.52;
 
-              const rampBorder = new THREE.Mesh(unitBoxGeo, whiteLineMat);
-              rampBorder.scale.set(2.7, 0.08, segLen);
-              rampBorder.position.set(
-                mx + perpX * zigWave,
-                my + bridgeDeckHalfThick + 0.27,
-                mz + perpZ * zigWave
-              );
-              rampBorder.rotation.order = "YXZ";
-              rampBorder.rotation.y = yaw;
-              rampBorder.rotation.x = pitch;
-              grp.add(rampBorder);
-            }
-          });
+            // Zig-zag / serpentine wave across the grass pocket
+            const zigAmp = 3.2;
+            const zig1 = Math.sin(t1 * Math.PI * 5.0) * zigAmp;
+            const zig2 = Math.sin(t2 * Math.PI * 5.0) * zigAmp;
+
+            const x1 = grassCenterX1 + zig1;
+            const x2 = grassCenterX2 + zig2;
+
+            // Descends smoothly from road level (top) down toward underpass level
+            const y1 = yRoadTop + t1 * (yUnderTarget - yRoadTop);
+            const y2 = yRoadTop + t2 * (yUnderTarget - yRoadTop);
+
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const dz = z2 - z1;
+            const horizLen = Math.hypot(dx, dz);
+            const segLen = Math.hypot(horizLen, dy) + 0.16;
+            const yaw = Math.atan2(dx, dz);
+            const pitch = Math.atan2(dy, horizLen);
+            const mx = (x1 + x2) * 0.5;
+            const my = (y1 + y2) * 0.5;
+            const mz = (z1 + z2) * 0.5;
+
+            const zigDeck = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
+            zigDeck.scale.set(rampW, 0.24, segLen);
+            zigDeck.position.set(mx, my, mz);
+            zigDeck.rotation.order = "YXZ";
+            zigDeck.rotation.y = yaw;
+            zigDeck.rotation.x = pitch;
+            grp.add(zigDeck);
+
+            const zigTrim = new THREE.Mesh(unitBoxGeo, whiteCreamWaveMat);
+            zigTrim.scale.set(borderW, 0.08, segLen);
+            zigTrim.position.set(mx, my + 0.14, mz);
+            zigTrim.rotation.order = "YXZ";
+            zigTrim.rotation.y = yaw;
+            zigTrim.rotation.x = pitch;
+            grp.add(zigTrim);
+          }
         });
+
         return grp;
       }
 
@@ -2221,8 +2236,8 @@
           });
         });
 
-        // White-highlighted ramp pattern from Image 1 matching red circles in Image 2
-        cityGroup.add(buildWhiteHighlightedCurvedBridgeRamps(cz, peakH, zSouthConnect, zNorthConnect, bridgeDeckHalfThick));
+        // Zig-zag walking ramp on grass pockets between the two puliyas (road level -> underpass)
+        cityGroup.add(buildZigZagGrassRampBetweenBridges(cz, peakH, zSouthConnect, zNorthConnect, uDepth));
 
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
