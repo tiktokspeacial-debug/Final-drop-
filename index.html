@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.36 (117068.png Brick + Medallion + Planter Wall Design)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.31 (Wide Aerodrome Divider Up to Slightly Below Flyover + Minar on Top)</div>
   </div>
 
   <div id="matchLoad">
@@ -914,52 +914,6 @@
       const safetyBorderCapMat     = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
       const markedGrassBoxMat      = new THREE.MeshBasicMaterial({ color: 0x1f6b2b });
       const markedGrassTrimMat     = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
-
-      // Brick pattern texture for 117068.png underpass side walls
-      function createBrickWallTexture() {
-        const c = document.createElement("canvas");
-        c.width = 256;
-        c.height = 256;
-        const ctx = c.getContext("2d");
-
-        ctx.fillStyle = "#b45328";
-        ctx.fillRect(0, 0, c.width, c.height);
-
-        const rows = 16;
-        const cols = 8;
-        const bh = c.height / rows;
-        const bw = c.width / cols;
-
-        for (let r = 0; r < rows; r++) {
-          const offsetX = (r % 2) * (bw * 0.5);
-          for (let col = -1; col <= cols; col++) {
-            const x = col * bw + offsetX;
-            const y = r * bh;
-            const tone = ((r * 7 + col * 13) % 5) - 2;
-            if (tone > 0) ctx.fillStyle = "#c45d2e";
-            else if (tone < 0) ctx.fillStyle = "#9b421c";
-            else ctx.fillStyle = "#b45328";
-
-            ctx.fillRect(x + 1.5, y + 1.5, bw - 3, bh - 3);
-            ctx.strokeStyle = "#5c2711";
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
-          }
-        }
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(14, 2);
-        return tex;
-      }
-
-      const brickPatternTex = createBrickWallTexture();
-      const aeroBrickMat = new THREE.MeshBasicMaterial({ map: brickPatternTex });
-      const aeroSandstoneTrimMat = new THREE.MeshBasicMaterial({ color: 0xe6d3b3 });
-      const aeroMedallionMat = new THREE.MeshBasicMaterial({ color: 0xf1e3c6 });
-      const aeroPlanterMat = new THREE.MeshBasicMaterial({ color: 0xd8c39e });
-      const aeroPlantMat = new THREE.MeshBasicMaterial({ color: 0x2d6a32 });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -1729,6 +1683,56 @@
         return grp;
       }
 
+      function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, maxWallH, wallZ, isEntryRamp, segments = 48) {
+        const grp = new THREE.Group();
+        for (let i = 0; i < segments; i++) {
+          const t1 = i / segments;
+          const t2 = (i + 1) / segments;
+          const tm = (t1 + t2) * 0.5;
+          const x1 = xStart + (xEnd - xStart) * t1;
+          const x2 = xStart + (xEnd - xStart) * t2;
+          const y1 = yStart + (yEnd - yStart) * t1;
+          const y2 = yStart + (yEnd - yStart) * t2;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const segLen = Math.hypot(dx, dy) + 1.35;
+          const pitchZ = Math.atan2(dy, dx);
+
+          const rampProgress = isEntryRamp ? tm : (1 - tm);
+          const heightScale = 0.16 + 0.84 * Math.pow(rampProgress, 0.85);
+          const segH = maxWallH * heightScale;
+
+          const wSeg = new THREE.Mesh(unitBoxGeo, creamWallMat);
+          wSeg.scale.set(segLen, segH, 1.2);
+          wSeg.position.set((x1 + x2) / 2, (y1 + y2) / 2 + segH * 0.5 - 0.15, wallZ);
+          wSeg.rotation.z = pitchZ;
+          grp.add(wSeg);
+
+          const trimBand = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+          trimBand.scale.set(segLen, Math.max(0.3, segH * 0.12), 1.32);
+          const trimOff = segH * 0.25 - 0.15;
+          trimBand.position.set(
+            (x1 + x2) / 2 - Math.sin(pitchZ) * trimOff,
+            (y1 + y2) / 2 + Math.cos(pitchZ) * trimOff,
+            wallZ
+          );
+          trimBand.rotation.z = pitchZ;
+          grp.add(trimBand);
+
+          const capSeg = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
+          capSeg.scale.set(segLen, 0.36, 1.42);
+          const capOffset = segH * 0.5 - 0.05;
+          capSeg.position.set(
+            (x1 + x2) / 2 - Math.sin(pitchZ) * capOffset,
+            (y1 + y2) / 2 + Math.cos(pitchZ) * capOffset,
+            wallZ
+          );
+          capSeg.rotation.z = pitchZ;
+          grp.add(capSeg);
+        }
+        return grp;
+      }
+
       function buildTowersOfLibertyMinar(x, z, baseTopY, towerH, s, flameMat) {
         const tGrp = new THREE.Group();
         tGrp.position.set(x, baseTopY, z);
@@ -1830,87 +1834,9 @@
         return tGrp;
       }
 
-      // Build decorated side wall matching 117068.png: brick pattern, vertical pilasters, medallions, and planters
-      function buildSideWallLike117068(xStart, xEnd, yStart, yEnd, wallZ, inwardSign, segments = 48) {
-        const grp = new THREE.Group();
-        const peakOverbridgeY = 8.5;
-        const maxSafeTopY = peakOverbridgeY - 0.62;
-
-        for (let i = 0; i < segments; i++) {
-          const t1 = i / segments;
-          const t2 = (i + 1) / segments;
-          const x1 = xStart + (xEnd - xStart) * t1;
-          const x2 = xStart + (xEnd - xStart) * t2;
-          const y1 = yStart + (yEnd - yStart) * t1;
-          const y2 = yStart + (yEnd - yStart) * t2;
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const segLen = Math.hypot(dx, dy) + 1.35;
-          const pitchZ = Math.atan2(dy, dx);
-          const xm = (x1 + x2) / 2;
-          const floorY = (y1 + y2) / 2;
-
-          const underFlyoverFactor = Math.max(0, Math.min(1, 1 - Math.max(0, Math.abs(xm) - 48) / 145));
-          const topTargetY = Math.min(THREE.MathUtils.lerp(0.28, maxSafeTopY, underFlyoverFactor), maxSafeTopY);
-
-          const topCopingH = 0.24;
-          const wallH = Math.max(0.5, (topTargetY - topCopingH) - (floorY - 0.15));
-
-          // 1. Brick wall body
-          const brickMesh = new THREE.Mesh(unitBoxGeo, aeroBrickMat);
-          brickMesh.scale.set(segLen, wallH, 1.05);
-          brickMesh.position.set(xm, (floorY - 0.15) + wallH * 0.5, wallZ);
-          brickMesh.rotation.z = pitchZ;
-          grp.add(brickMesh);
-
-          // 2. Sandstone top coping strip (stays below overbridge deck)
-          const topTrim = new THREE.Mesh(unitBoxGeo, aeroSandstoneTrimMat);
-          topTrim.scale.set(segLen, topCopingH, 1.16);
-          topTrim.position.set(xm, topTargetY - topCopingH * 0.5, wallZ);
-          topTrim.rotation.z = pitchZ;
-          grp.add(topTrim);
-
-          // 3. Vertical sandstone pilasters & ornate medallions + planters along the wall
-          if (i % 3 === 1 && wallH > 1.8) {
-            const pilaster = new THREE.Mesh(unitBoxGeo, aeroSandstoneTrimMat);
-            pilaster.scale.set(0.45, wallH * 0.96, 1.24);
-            pilaster.position.set(xm + inwardSign * 0.08, (floorY - 0.15) + wallH * 0.48, wallZ);
-            pilaster.rotation.z = pitchZ;
-            grp.add(pilaster);
-
-            // Ornate medallion between pilasters on next segment
-            const medX = xm + dx * 1.5;
-            const medFloorY = floorY + dy * 1.5;
-            const medTopY = Math.min(THREE.MathUtils.lerp(0.28, maxSafeTopY, Math.max(0, Math.min(1, 1 - Math.max(0, Math.abs(medX) - 48) / 145))), maxSafeTopY);
-            const medWallH = Math.max(0.5, (medTopY - topCopingH) - (medFloorY - 0.15));
-
-            if (medWallH > 2.2) {
-              const medOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.14, 12), aeroMedallionMat);
-              medOuter.rotation.x = Math.PI / 2;
-              medOuter.position.set(medX, (medFloorY - 0.15) + medWallH * 0.62, wallZ + inwardSign * 0.56);
-              grp.add(medOuter);
-
-              const medInner = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.18, 12), aeroSandstoneTrimMat);
-              medInner.rotation.x = Math.PI / 2;
-              medInner.position.set(medX, (medFloorY - 0.15) + medWallH * 0.62, wallZ + inwardSign * 0.58);
-              grp.add(medInner);
-            }
-
-            // Planter box + green plants along inner edge of wall
-            const planter = new THREE.Mesh(unitBoxGeo, aeroPlanterMat);
-            planter.scale.set(segLen * 1.4, 0.55, 0.95);
-            planter.position.set(medX, medFloorY + 0.12, wallZ + inwardSign * 0.92);
-            planter.rotation.z = pitchZ;
-            grp.add(planter);
-
-            const plant = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.75, 7), aeroPlantMat);
-            plant.position.set(medX, medFloorY + 0.68, wallZ + inwardSign * 0.92);
-            grp.add(plant);
-          }
-        }
-        return grp;
-      }
-
+      // Aerodrome divider: narrow (< 1 car) at ramp start, widens as it goes down,
+      // rises up to slightly below the flyover (peakH - 0.75) with car clearance on both sides,
+      // and carries the Minar on top of the divider surface.
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1918,25 +1844,28 @@
         const uDepth = -9.5;
         const uFlatHalf = 95;
         const uRampLen = 105;
-        const uW = 68;
+        const uW = 68; // wide enough for raised divider + car pass lanes on both sides
         const outerRoadStart = uFlatHalf + uRampLen; // 200
 
+        // Half-width of divider along X: ~0.75m at ramp start (< 1 car width), widens to ~9.2m in center
         const getDividerHalfW = (x) => {
           const totalSpan = uFlatHalf + uRampLen; // 200
           const absX = Math.abs(x);
           if (absX >= totalSpan) return 0.75;
           const p = 1 - (absX / totalSpan);
           const smoothF = p * p * (3 - 2 * p);
-          return 0.75 + smoothF * 8.45;
+          return 0.75 + smoothF * 8.45; // total width up to ~18.4m (leaves ~15.5m car lane on each side)
         };
 
+        // Top surface height of the divider along X: starts at road floor/level at ramp entry,
+        // goes down into the underpass slope, and rises up to slightly below the flyover (peakH - 0.75 = 7.75)
         const getDividerTopY = (x) => {
           const totalSpan = uFlatHalf + uRampLen;
           const absX = Math.abs(x);
           if (absX >= totalSpan) return 0.28;
-          const centerFactor = 1 - (absX / totalSpan);
+          const centerFactor = 1 - (absX / totalSpan); // 0 at ends, 1 at center
           const bump = Math.pow(centerFactor, 1.35);
-          const targetTop = peakH - 0.75;
+          const targetTop = peakH - 0.75; // slightly below flyover (8.5 - 0.75 = 7.75)
           return 0.28 + bump * (targetTop - 0.28);
         };
 
@@ -1953,6 +1882,7 @@
           return uDepth + 0.3;
         };
 
+        // 4 Curved Side Roads outside underpass & seamlessly joined at both ends
         const srvRoadWidth = 24;
         const xStartMainEdge = 21;
         const xMidCurve = 96;
@@ -2020,7 +1950,7 @@
           cityGroup.add(endPad);
         });
 
-        // Curved Flyover Bridges
+        // Curved Flyover Bridges (kept intact, without the central roof slab)
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -2093,7 +2023,7 @@
           });
         });
 
-        // Underpass + Wide Tapered Divider + 117068.png Decorated Side Walls
+        // Underpass + Wide Tapered Divider rising up to slightly below the flyover
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -2106,6 +2036,7 @@
         const smoothERamp = buildSmoothRampStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, uW, 64);
         uGroup.add(smoothWRamp, smoothERamp);
 
+        // Wide Tapered Divider along X from -(uFlatHalf + uRampLen) to +(uFlatHalf + uRampLen)
         const divTotalLen = (uFlatHalf + uRampLen) * 2;
         const divSegs = 72;
         const divStepX = divTotalLen / divSegs;
@@ -2149,14 +2080,22 @@
           });
         }
 
-        // Apply 117068.png wall design along both sides of the underpass
-        [-1, 1].forEach((sideSign) => {
-          const wz = sideSign * (uW / 2 + 0.5);
-          const inwardSign = -sideSign;
-          const wWall = buildSideWallLike117068(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, wz, inwardSign, 24);
-          const fWall = buildSideWallLike117068(-uFlatHalf, uFlatHalf, uDepth, uDepth, wz, inwardSign, 24);
-          const eWall = buildSideWallLike117068(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, wz, inwardSign, 24);
-          uGroup.add(wWall, fWall, eWall);
+        // Side walls of the underpass trench
+        const fourXWallH = 4.6 * 4;
+        [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
+          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 48);
+          const flatWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
+          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.2);
+          flatWall.position.set(0, uDepth + fourXWallH * 0.5 - 0.15, wz);
+          const flatTrim = new THREE.Mesh(unitBoxGeo, sandstoneMat);
+          flatTrim.scale.set(uFlatHalf * 2 + 1.2, fourXWallH * 0.12, 1.32);
+          flatTrim.position.set(0, uDepth + fourXWallH * 0.25 - 0.15, wz);
+          const flatCap = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
+          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.36, 1.42);
+          flatCap.position.set(0, uDepth + fourXWallH - 0.2, wz);
+          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 48);
+
+          uGroup.add(downWall, flatWall, flatTrim, flatCap, upWall);
         });
 
         cityGroup.add(uGroup);
@@ -2173,6 +2112,7 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true, 0.28);
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true, 0.28);
 
+        // Minar seated directly on top of the divider surface (slightly below flyover)
         const dividerTopY = getDividerTopY(0) + 0.18;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, dividerTopY, cz);
@@ -2199,7 +2139,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (117068.png ईंट-मेडलियन वॉल)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (चौड़ा डिवाइडर • फ्लाईओवर से हल्का नीचे)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, dividerTopY + baseTopY + 42, cz);
         cityGroup.add(lbl);
@@ -2462,6 +2402,7 @@
           }
         }
 
+        // Collision against the wide tapered divider inside Aerodrome underpass
         if (playerAeroLock === "underpass") {
           const cr = crossRamps[0];
           const absX = Math.abs(playerMesh.position.x);
