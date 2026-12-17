@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.43 (Compact Walking Ramp Under Aerodrome Bridge)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.45 (White-Highlighted Ramp Design Applied, Previous Ramp Removed)</div>
   </div>
 
   <div id="matchLoad">
@@ -1097,68 +1097,76 @@
         return grp;
       }
 
-      // === COMPACT WALKING RAMP UNDER AERODROME BRIDGE (NON-BLOCKING) ===
-      function buildCompactWalkingRampUnderBridge(uDepth, uW) {
-        const walkGrp = new THREE.Group();
-        const walkW = 3.2;
-        const railH = 0.72;
-        const descentLen = 14.0;
-        const xUnderStart = -22.0;
-        const xUnderEnd = xUnderStart + descentLen;
-        const yTopDeck = 0.25;
-        const yBotFloor = uDepth + 0.32;
+      // === WHITE-HIGHLIGHTED RAMP DESIGN IN IMAGE 1 (MATCHING RED CIRCLES IN IMAGE 2) ===
+      function buildWhiteHighlightedCurvedBridgeRamps(cz, peakH, zSouthConnect, zNorthConnect, bridgeDeckHalfThick) {
+        const grp = new THREE.Group();
+        [-1, 1].forEach((side) => {
+          const pts = [
+            new THREE.Vector3(side * 6, 0.25, zSouthConnect),
+            new THREE.Vector3(side * 15.5, peakH * 0.62, cz + 42),
+            new THREE.Vector3(side * 18.5, peakH, cz),
+            new THREE.Vector3(side * 15.5, peakH * 0.62, cz - 42),
+            new THREE.Vector3(side * 6, 0.25, zNorthConnect)
+          ];
+          const curve = new THREE.CatmullRomCurve3(pts);
 
-        const zFrontSide = -uW * 0.5 + 3.6;
-        const zBackSide = uW * 0.5 - 3.6;
+          // Two white-highlighted ramp pockets matching Image 1 & Image 2 red circles
+          const zones = [
+            { uStart: 0.20, uEnd: 0.36 },
+            { uStart: 0.64, uEnd: 0.80 }
+          ];
 
-        [zFrontSide, zBackSide].forEach((zLane) => {
-          const segs = 12;
-          for (let i = 0; i < segs; i++) {
-            const t1 = i / segs;
-            const t2 = (i + 1) / segs;
-            const x1 = xUnderStart + t1 * descentLen;
-            const x2 = xUnderStart + t2 * descentLen;
-            const y1 = yTopDeck + t1 * (yBotFloor - yTopDeck);
-            const y2 = yTopDeck + t2 * (yBotFloor - yTopDeck);
+          zones.forEach((zn) => {
+            const subSegs = 28;
+            for (let i = 0; i < subSegs; i++) {
+              const t1 = zn.uStart + (zn.uEnd - zn.uStart) * (i / subSegs);
+              const t2 = zn.uStart + (zn.uEnd - zn.uStart) * ((i + 1) / subSegs);
+              const p1 = curve.getPoint(t1);
+              const p2 = curve.getPoint(t2);
 
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const segLen = Math.hypot(dx, dy) + 0.08;
-            const pitchZ = Math.atan2(dy, dx);
+              const dx = p2.x - p1.x;
+              const dy = p2.y - p1.y;
+              const dz = p2.z - p1.z;
+              const horizLen = Math.hypot(dx, dz);
+              const segLen = Math.hypot(horizLen, dy) + 0.35;
+              const yaw = Math.atan2(dx, dz);
+              const pitch = Math.atan2(dy, horizLen);
+              const mx = (p1.x + p2.x) * 0.5;
+              const my = (p1.y + p2.y) * 0.5;
+              const mz = (p1.z + p2.z) * 0.5;
 
-            const rampDeck = new THREE.Mesh(unitBoxGeo, rampWalkwayCreamMat);
-            rampDeck.scale.set(segLen, 0.24, walkW);
-            rampDeck.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5, zLane);
-            rampDeck.rotation.z = pitchZ;
-            walkGrp.add(rampDeck);
+              // Serpentine/zig-zag ramp ribbon matching the red-circled pattern in Image 2
+              const zigWave = Math.sin(((i / subSegs) * Math.PI * 5.0)) * 2.2;
+              const perpX = Math.cos(yaw);
+              const perpZ = -Math.sin(yaw);
 
-            [-walkW * 0.45, walkW * 0.45].forEach((zOff) => {
-              const rail = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
-              rail.scale.set(segLen, 0.12, 0.14);
-              rail.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5 + railH, zLane + zOff);
-              rail.rotation.z = pitchZ;
-              walkGrp.add(rail);
-            });
-          }
+              const rampPath = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
+              rampPath.scale.set(2.4, 0.24, segLen);
+              rampPath.position.set(
+                mx + perpX * zigWave,
+                my + bridgeDeckHalfThick + 0.14,
+                mz + perpZ * zigWave
+              );
+              rampPath.rotation.order = "YXZ";
+              rampPath.rotation.y = yaw;
+              rampPath.rotation.x = pitch;
+              grp.add(rampPath);
 
-          [-walkW * 0.45, walkW * 0.45].forEach((zOff) => {
-            const pStart = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
-            pStart.scale.set(0.18, railH + 0.15, 0.18);
-            pStart.position.set(xUnderStart, yTopDeck + (railH + 0.15) * 0.5, zLane + zOff);
-
-            const pEnd = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
-            pEnd.scale.set(0.18, railH + 0.15, 0.18);
-            pEnd.position.set(xUnderEnd, yBotFloor + (railH + 0.15) * 0.5, zLane + zOff);
-            walkGrp.add(pStart, pEnd);
+              const rampBorder = new THREE.Mesh(unitBoxGeo, whiteLineMat);
+              rampBorder.scale.set(2.7, 0.08, segLen);
+              rampBorder.position.set(
+                mx + perpX * zigWave,
+                my + bridgeDeckHalfThick + 0.27,
+                mz + perpZ * zigWave
+              );
+              rampBorder.rotation.order = "YXZ";
+              rampBorder.rotation.y = yaw;
+              rampBorder.rotation.x = pitch;
+              grp.add(rampBorder);
+            }
           });
         });
-
-        const bridgeConnector = new THREE.Mesh(unitBoxGeo, rampWalkwayCreamMat);
-        bridgeConnector.scale.set(walkW, 0.22, Math.abs(zBackSide - zFrontSide) + walkW);
-        bridgeConnector.position.set(xUnderStart, yTopDeck, 0);
-        walkGrp.add(bridgeConnector);
-
-        return walkGrp;
+        return grp;
       }
 
       const Z_GATE = 2600;
@@ -2213,6 +2221,9 @@
           });
         });
 
+        // White-highlighted ramp pattern from Image 1 matching red circles in Image 2
+        cityGroup.add(buildWhiteHighlightedCurvedBridgeRamps(cz, peakH, zSouthConnect, zNorthConnect, bridgeDeckHalfThick));
+
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -2269,7 +2280,6 @@
         }
 
         uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
-        uGroup.add(buildCompactWalkingRampUnderBridge(uDepth, uW));
         cityGroup.add(uGroup);
 
         crossRamps.push({
