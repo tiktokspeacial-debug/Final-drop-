@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.38 (Underpass Wall Compact ~1-Car Height, Tapered Ends)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.39 (Underpass Wall Raised Above Grass, Below Overbridge)</div>
   </div>
 
   <div id="matchLoad">
@@ -1002,15 +1002,15 @@
         brickWall.position.set(0, bayH * 0.5 - 0.1, 0);
         bayGrp.add(brickWall);
 
-        const copingH = Math.min(0.26, bayH * 0.18);
+        const copingH = Math.min(0.32, bayH * 0.18);
         const topCoping = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
         topCoping.scale.set(bayLen + 0.2, copingH, 1.55);
         topCoping.position.set(0, bayH - 0.1 - copingH * 0.5, inwardSign * 0.18);
         bayGrp.add(topCoping);
 
         const baseLedge = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-        baseLedge.scale.set(bayLen + 0.2, 0.45, 2.8);
-        baseLedge.position.set(0, 0.18, inwardSign * 1.15);
+        baseLedge.scale.set(bayLen + 0.2, 0.55, 2.8);
+        baseLedge.position.set(0, 0.2, inwardSign * 1.15);
         bayGrp.add(baseLedge);
 
         const pilaster = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
@@ -1018,29 +1018,29 @@
         pilaster.position.set(bayLen * 0.5, bayH * 0.5 - 0.1, inwardSign * 0.72);
         bayGrp.add(pilaster);
 
-        if (bayH > 1.85) {
-          const medSize = Math.min(bayLen * 0.45, bayH * 0.42, 1.4);
+        if (bayH > 2.6) {
+          const medSize = Math.min(bayLen * 0.48, bayH * 0.38, 2.4);
           const medallion = new THREE.Mesh(new THREE.PlaneGeometry(medSize, medSize * 1.15), aeroMedallionMat);
           medallion.position.set(0, bayH * 0.52, inwardSign * 0.66);
           if (inwardSign < 0) medallion.rotation.y = Math.PI;
           bayGrp.add(medallion);
         }
 
-        if (bayLen > 4.5 && bayH > 1.5) {
-          const potW = bayLen * 0.58;
-          const potH = 0.52;
-          const potD = 1.15;
+        if (bayLen > 4.5 && bayH > 2.0) {
+          const potW = bayLen * 0.6;
+          const potH = 0.75;
+          const potD = 1.2;
           const pot = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
           pot.scale.set(potW, potH, potD);
-          pot.position.set(0, 0.35 + potH * 0.5, inwardSign * 1.12);
+          pot.position.set(0, 0.45 + potH * 0.5, inwardSign * 1.12);
           bayGrp.add(pot);
 
           const shrubCount = 3;
           for (let s = 0; s < shrubCount; s++) {
             const sx = -potW * 0.3 + (s * potW * 0.3);
-            const shrub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), aeroPlantMat);
-            shrub.scale.set(1.1, 0.65, 0.8);
-            shrub.position.set(sx, 0.35 + potH + 0.22, inwardSign * 1.12);
+            const shrub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.52, 0), aeroPlantMat);
+            shrub.scale.set(1.1, 0.72, 0.82);
+            shrub.position.set(sx, 0.45 + potH + 0.28, inwardSign * 1.12);
             bayGrp.add(shrub);
           }
         }
@@ -1048,20 +1048,18 @@
         return bayGrp;
       }
 
-      // === COMPACT ~1-CAR HEIGHT WALL PROFILE: RISE FROM RAMP START, PASS BELOW BRIDGE, TAPER SMALL AHEAD ===
-      function getAeroWallTopTargetY(x, slabY, uFlatHalf, uRampLen, bridgeUndersideY) {
+      // === WALL ABOVE GRASS (y > 0) AT CAR SPOT, RISES TOWARD BRIDGE, STAYS BELOW OVERBRIDGE ===
+      function getAeroWallTopTargetY(x, uFlatHalf, uRampLen, bridgeUndersideY) {
         const totalSpan = uFlatHalf + uRampLen;
         const normX = Math.max(-1, Math.min(1, x / totalSpan));
-        // 0 at outer ramp starts (-1, +1), 1 at center (0)
+        // 0 at outer ramp ends (-1, +1), 1 at center (0)
         const centerProfile = Math.cos(normX * Math.PI * 0.5);
-        const smoothArch = Math.pow(centerProfile, 1.45);
+        const smoothArch = Math.pow(centerProfile, 1.35);
 
-        // Wall height above local floor: ~0.65m at ends/start, ~2.0m (1 car height) through ramp & underpass
-        const localWallHeight = 0.65 + smoothArch * 1.45;
-        const desiredTopY = slabY + localWallHeight;
-        const maxBelowBridgeY = bridgeUndersideY - 0.35;
-
-        return Math.min(maxBelowBridgeY, desiredTopY);
+        // Clearly above grass (y=0) at outer ends (~2.2m), rising up toward underbridge below deck
+        const startTopY = 2.2;
+        const maxBelowBridgeY = bridgeUndersideY - 0.25;
+        return Math.min(maxBelowBridgeY, startTopY + smoothArch * (maxBelowBridgeY - startTopY));
       }
 
       function buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY) {
@@ -1086,17 +1084,15 @@
             const x2 = x1 + stepX;
             const xm = (x1 + x2) * 0.5;
 
-            const slab1 = getSlabY(x1);
-            const slab2 = getSlabY(x2);
-            const yBase1 = slab1 - 0.35;
-            const yBase2 = slab2 - 0.35;
+            const yBase1 = getSlabY(x1) - 0.35;
+            const yBase2 = getSlabY(x2) - 0.35;
             const yBaseMid = (yBase1 + yBase2) * 0.5;
 
-            const yTop1 = getAeroWallTopTargetY(x1, slab1, uFlatHalf, uRampLen, bridgeUndersideY);
-            const yTop2 = getAeroWallTopTargetY(x2, slab2, uFlatHalf, uRampLen, bridgeUndersideY);
+            const yTop1 = getAeroWallTopTargetY(x1, uFlatHalf, uRampLen, bridgeUndersideY);
+            const yTop2 = getAeroWallTopTargetY(x2, uFlatHalf, uRampLen, bridgeUndersideY);
             const yTopMid = (yTop1 + yTop2) * 0.5;
 
-            const bayH = Math.max(0.85, yTopMid - yBaseMid);
+            const bayH = Math.max(1.8, yTopMid - yBaseMid);
             const pitchZ = Math.atan2(yTop2 - yTop1, stepX);
 
             grp.add(buildAeroDecorBay(xm, yBaseMid, stepX, bayH, wz, inwardSign, pitchZ));
@@ -2213,7 +2209,7 @@
           });
         }
 
-        // Both underpass side walls: ~1-car height, rise from ramp start, stay below bridge, taper small ahead
+        // Both underpass side walls: raised above grass at car spot, rising toward bridge, below overbridge
         uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
 
         cityGroup.add(uGroup);
