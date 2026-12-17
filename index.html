@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.34 (Minar Base Kept, Statue Wall Removed, Round Curved Overbridge Near Minar)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.35 (Aerodrome Underpass Walls: Ramp Rise, Touch Just Below Bridge, Taper Down)</div>
   </div>
 
   <div id="matchLoad">
@@ -1047,28 +1047,56 @@
         return bayGrp;
       }
 
-      function buildSlopedUnderpassWallStrip(xStart, xEnd, yStart, yEnd, maxWallH, wallZ, isEntryRamp, segments = 16) {
+      // === RAMP RISE -> TOUCH JUST BELOW BRIDGE -> TAPER DOWN WALL PROFILE ===
+      function getAeroWallTopTargetY(x, uFlatHalf, uRampLen, bridgeUndersideY) {
+        const totalSpan = uFlatHalf + uRampLen;
+        const normX = Math.max(-1, Math.min(1, x / totalSpan));
+        // 0 at outer ramp starts (-1, +1), 1 at center (0) where bridge crosses
+        const centerProfile = Math.cos(normX * Math.PI * 0.5);
+        const smoothArch = Math.pow(centerProfile, 1.35);
+
+        const startTopY = 1.25; // Low start right where ramp begins, rising smoothly
+        const maxTouchTopY = bridgeUndersideY - 0.12; // Touches just below overbridge without piercing above
+        return startTopY + smoothArch * (maxTouchTopY - startTopY);
+      }
+
+      function buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY) {
         const grp = new THREE.Group();
-        const inwardSign = wallZ < 0 ? 1 : -1;
-        for (let i = 0; i < segments; i++) {
-          const t1 = i / segments;
-          const t2 = (i + 1) / segments;
-          const tm = (t1 + t2) * 0.5;
-          const x1 = xStart + (xEnd - xStart) * t1;
-          const x2 = xStart + (xEnd - xStart) * t2;
-          const y1 = yStart + (yEnd - yStart) * t1;
-          const y2 = yStart + (yEnd - yStart) * t2;
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const segLen = Math.hypot(dx, dy) + 0.15;
-          const pitchZ = Math.atan2(dy, dx);
+        const totalStartX = -(uFlatHalf + uRampLen);
+        const totalEndX = uFlatHalf + uRampLen;
+        const totalLen = totalEndX - totalStartX;
+        const segs = 48;
+        const stepX = totalLen / segs;
 
-          const rampProgress = isEntryRamp ? tm : (1 - tm);
-          const heightScale = 0.22 + 0.78 * Math.pow(rampProgress, 0.85);
-          const segH = Math.max(2.2, maxWallH * heightScale);
+        const getSlabY = (x) => {
+          if (x <= totalStartX || x >= totalEndX) return 0.3;
+          if (x < -uFlatHalf) return ((x - totalStartX) / uRampLen) * uDepth + 0.3;
+          if (x > uFlatHalf) return ((totalEndX - x) / uRampLen) * uDepth + 0.3;
+          return uDepth + 0.3;
+        };
 
-          grp.add(buildAeroDecorBay((x1 + x2) / 2, (y1 + y2) / 2, segLen, segH, wallZ, inwardSign, pitchZ));
-        }
+        [-uW / 2 - 0.8, uW / 2 + 0.8].forEach((wz) => {
+          const inwardSign = wz < 0 ? 1 : -1;
+          for (let i = 0; i < segs; i++) {
+            const x1 = totalStartX + i * stepX;
+            const x2 = x1 + stepX;
+            const xm = (x1 + x2) * 0.5;
+
+            const yBase1 = getSlabY(x1) - 0.35;
+            const yBase2 = getSlabY(x2) - 0.35;
+            const yBaseMid = (yBase1 + yBase2) * 0.5;
+
+            const yTop1 = getAeroWallTopTargetY(x1, uFlatHalf, uRampLen, bridgeUndersideY);
+            const yTop2 = getAeroWallTopTargetY(x2, uFlatHalf, uRampLen, bridgeUndersideY);
+            const yTopMid = (yTop1 + yTop2) * 0.5;
+
+            const bayH = Math.max(1.4, yTopMid - yBaseMid);
+            const pitchZ = Math.atan2(yTop2 - yTop1, stepX);
+
+            grp.add(buildAeroDecorBay(xm, yBaseMid, stepX, bayH, wz, inwardSign, pitchZ));
+          }
+        });
+
         return grp;
       }
 
@@ -1950,6 +1978,7 @@
         const uRampLen = 105;
         const uW = 68;
         const outerRoadStart = uFlatHalf + uRampLen;
+        const bridgeUndersideY = peakH - 0.36;
 
         const getDividerHalfW = (x) => {
           const totalSpan = uFlatHalf + uRampLen;
@@ -2050,7 +2079,6 @@
           cityGroup.add(endPad);
         });
 
-        // === ROUND CURVED OVERBRIDGES HUGGING CLOSE TO MINAR (Matches Reference Image 2) ===
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 6, 0.25, zSouthConnect),
@@ -2178,22 +2206,8 @@
           });
         }
 
-        // Side walls of the underpass trench (Brick + Golden Moldings + Medallions + Planter Boxes)
-        const fourXWallH = 11.2;
-        [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
-          const inwardSign = wz < 0 ? 1 : -1;
-          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 12);
-          const grpFlat = new THREE.Group();
-          const flatBays = 18;
-          const bayLen = (uFlatHalf * 2) / flatBays;
-          for (let b = 0; b < flatBays; b++) {
-            const bx = -uFlatHalf + (b + 0.5) * bayLen;
-            grpFlat.add(buildAeroDecorBay(bx, uDepth, bayLen, fourXWallH, wz, inwardSign, 0));
-          }
-          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 12);
-
-          uGroup.add(downWall, grpFlat, upWall);
-        });
+        // Both underpass side walls: rise from ramp start, touch just below bridge in center, taper down ahead
+        uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
 
         cityGroup.add(uGroup);
 
@@ -2209,7 +2223,6 @@
         addPlainRoad(-(outerRoadStart - 2), cz, -620, cz, uW, "संजय नगर मार्ग (Wide)", true, 0.28);
         addPlainRoad(outerRoadStart - 2, cz, 620, cz, uW, "दशहरा मैदान मार्ग (Wide)", true, 0.28);
 
-        // === MINAR STEPPED STONE BASE (Kept First Update - No Grass) ===
         const dividerTopY = getDividerTopY(0) + 0.18;
         const monumentGrp = new THREE.Group();
         monumentGrp.position.set(0, dividerTopY, cz);
