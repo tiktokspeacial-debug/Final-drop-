@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.19 (Gobariya Underpass Restored to Final Setup)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.18 (All 4 Curved Roads + Climb/Descent Tilt)</div>
   </div>
 
   <div id="matchLoad">
@@ -895,7 +895,25 @@
       const orangeBaseMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
       const steelRodMat = new THREE.MeshBasicMaterial({ color: 0xd1d5db });
       const darkGreenBetweenMat = new THREE.MeshBasicMaterial({ color: 0x1e4620, side: THREE.DoubleSide });
+      const warmLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const groundMat = new THREE.MeshBasicMaterial({ color: 0x4b5e43 });
+
+      const crossingMustardWallMat = new THREE.MeshBasicMaterial({ color: 0x8c673b });
+      const whiteCreamWaveMat      = new THREE.MeshBasicMaterial({ color: 0xf8f3e6 });
+      const reddishBrownCurbMat    = new THREE.MeshBasicMaterial({ color: 0xc85a32 });
+      const vCutPillarBeigeMat     = new THREE.MeshBasicMaterial({ color: 0xc2b092 });
+      const whitePlanterMat        = new THREE.MeshBasicMaterial({ color: 0xebe8e1 });
+
+      const rampGreyStripMat       = new THREE.MeshBasicMaterial({ color: 0x9fb2be });
+      const rampCreamStripMat      = new THREE.MeshBasicMaterial({ color: 0xf3e5ab });
+      const rampWalkwayCreamMat    = new THREE.MeshBasicMaterial({ color: 0xd5d0c5 });
+      const darkDrainBaseMat       = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      const blackPoleMat           = new THREE.MeshBasicMaterial({ color: 0x18181b });
+
+      const safetyBorderBaseMat    = new THREE.MeshBasicMaterial({ color: 0xd8c7a3 });
+      const safetyBorderCapMat     = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const markedGrassBoxMat      = new THREE.MeshBasicMaterial({ color: 0x1f6b2b });
+      const markedGrassTrimMat     = new THREE.MeshBasicMaterial({ color: 0x4d7c0f });
 
       const Z_GATE = 2600;
       const Z_ANANTPURA_PULIA_START = Z_GATE - 40 * BASE_RATE;
@@ -922,10 +940,31 @@
       const Z_JDB                   = Z_KST - 10 * BASE_RATE;
       const Z_JUNCTION              = Z_JDB - 40 * BASE_RATE;
 
-      const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(5200, 11200), groundMat);
-      groundPlane.rotation.x = -Math.PI / 2;
-      groundPlane.position.set(0, 0, -1600);
-      cityGroup.add(groundPlane);
+      const gobUnderHalfX = 11.5;
+      const gobZMax = Z_GOBARIYA_UNDER_START;
+      const gobZMin = Z_GOBARIYA_UNDER_END;
+
+      const aeroTrenchHalfZ = 38;
+      const aeroTrenchHalfX = 222;
+      const zAeroSouth = Z_AERODROME_CENTER + aeroTrenchHalfZ;
+      const zAeroNorth = Z_AERODROME_CENTER - aeroTrenchHalfZ;
+
+      function addGroundPatch(xMin, xMax, zMin, zMax) {
+        const w = xMax - xMin, d = zMax - zMin;
+        if (w <= 0 || d <= 0) return;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), groundMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set((xMin + xMax) / 2, 0, (zMin + zMax) / 2);
+        cityGroup.add(m);
+      }
+
+      addGroundPatch(-2600, 2600, gobZMax, 4000);
+      addGroundPatch(-2600, -gobUnderHalfX, gobZMin, gobZMax);
+      addGroundPatch(gobUnderHalfX, 2600, gobZMin, gobZMax);
+      addGroundPatch(-2600, 2600, zAeroSouth, gobZMin);
+      addGroundPatch(-2600, -aeroTrenchHalfX, zAeroNorth, zAeroSouth);
+      addGroundPatch(aeroTrenchHalfX, 2600, zAeroNorth, zAeroSouth);
+      addGroundPatch(-2600, 2600, -7200, zAeroNorth);
 
       function makeSpriteLabel(text, bg = "rgba(15,23,42,0.92)", fg = "#fde047") {
         const c = document.createElement("canvas");
@@ -946,7 +985,7 @@
         return sp;
       }
 
-      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.305) {
+      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.31) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         if (len < 2) return;
@@ -991,7 +1030,7 @@
         cityGroup.add(road);
 
         if (withWhiteMarks) {
-          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.03);
+          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.04);
         }
 
         if (label) {
@@ -1089,7 +1128,314 @@
         cityGroup.add(lbl);
       }
 
-      // Gobariya Bawdi Underpass as finalized (balanced 4.6-unit walls & smooth slopes)
+      function buildBranchedSculptureColumn(x, yBase, z, height) {
+        const grp = new THREE.Group();
+        grp.position.set(x, yBase, z);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, height, 8), steelRodMat);
+        trunk.position.y = height / 2;
+        grp.add(trunk);
+
+        const tiers = [
+          { yStart: height * 0.42, reach: 1.15, tipH: 1.65 },
+          { yStart: height * 0.64, reach: 0.95, tipH: 1.45 }
+        ];
+
+        tiers.forEach((tr, idx) => {
+          [-1, 1].forEach(dir => {
+            const outArm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, tr.reach, 6), steelRodMat);
+            outArm.rotation.z = -dir * (Math.PI / 3.2);
+            outArm.position.set(dir * (tr.reach * 0.42), tr.yStart + 0.35, 0);
+
+            const upTip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, tr.tipH, 6), steelRodMat);
+            upTip.rotation.z = -dir * 0.14;
+            upTip.position.set(dir * (tr.reach * 0.86), tr.yStart + 0.65 + tr.tipH * 0.45, (idx === 0 ? 0.12 : -0.12));
+
+            grp.add(outArm, upTip);
+          });
+        });
+
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 1.3, 6), steelRodMat);
+        crown.position.y = height + 0.55;
+        grp.add(crown);
+
+        return grp;
+      }
+
+      function buildVictorianBlackPoleLight(x, yBase, z) {
+        const pg = new THREE.Group();
+        pg.position.set(x, yBase, z);
+
+        const basePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, 0.75, 8), blackPoleMat);
+        basePedestal.position.y = 0.375;
+        pg.add(basePedestal);
+
+        const poleH = 5.4;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, poleH, 8), blackPoleMat);
+        shaft.position.y = 0.75 + poleH / 2;
+        pg.add(shaft);
+
+        const topLantern = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), warmLampMat);
+        topLantern.position.y = 0.75 + poleH + 0.22;
+        pg.add(topLantern);
+
+        [3.8, 4.8].forEach((armY, idx) => {
+          [-1, 1].forEach(dir => {
+            const reach = idx === 0 ? 0.82 : 0.64;
+            const arm = new THREE.Mesh(unitBoxGeo, blackPoleMat);
+            arm.scale.set(reach, 0.07, 0.07);
+            arm.rotation.z = dir * 0.28;
+            arm.position.set(dir * (reach * 0.46), 0.75 + armY, 0);
+
+            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 8), warmLampMat);
+            lamp.position.set(dir * (reach * 0.92), 0.75 + armY + 0.14, 0);
+            pg.add(arm, lamp);
+          });
+        });
+
+        return pg;
+      }
+
+      function buildCrossingWallDecor(wallX, yFloor, zStart, zEnd, inwardSign) {
+        const grp = new THREE.Group();
+        const spanZ = Math.abs(zStart - zEnd);
+        const midZ = (zStart + zEnd) / 2;
+        const wallH = Math.max(4.4, 0.15 - yFloor);
+
+        const mustardWall = new THREE.Mesh(unitBoxGeo, crossingMustardWallMat);
+        mustardWall.scale.set(0.32, wallH, spanZ);
+        mustardWall.position.set(wallX + inwardSign * 0.50, yFloor + wallH / 2, midZ);
+        grp.add(mustardWall);
+
+        const brownWalkway = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
+        brownWalkway.scale.set(1.45, 0.45, spanZ);
+        brownWalkway.position.set(wallX + inwardSign * 0.95, yFloor + 0.225, midZ);
+        grp.add(brownWalkway);
+
+        const waveSegs = 96;
+        const stepZ = spanZ / waveSegs;
+        for (let i = 0; i < waveSegs; i++) {
+          const t1 = i / waveSegs;
+          const t2 = (i + 1) / waveSegs;
+          const tm = (t1 + t2) * 0.5;
+          const z1 = zStart - t1 * spanZ;
+          const z2 = zStart - t2 * spanZ;
+          const wz = (z1 + z2) * 0.5;
+
+          const y1 = yFloor + wallH * 0.52 + Math.sin(t1 * Math.PI * 3.0) * 1.05;
+          const y2 = yFloor + wallH * 0.52 + Math.sin(t2 * Math.PI * 3.0) * 1.05;
+          const waveY = (y1 + y2) * 0.5;
+          const ribbonH = 1.22 + Math.cos(tm * Math.PI * 3.0) * 0.18;
+          const segHyp = Math.hypot(stepZ, y2 - y1) + 0.08;
+          const slopePitch = Math.atan2(y2 - y1, stepZ);
+
+          const whiteCreamRibbon = new THREE.Mesh(unitBoxGeo, whiteCreamWaveMat);
+          whiteCreamRibbon.scale.set(0.38, ribbonH, segHyp);
+          whiteCreamRibbon.position.set(wallX + inwardSign * 0.54, waveY, wz);
+          whiteCreamRibbon.rotation.x = slopePitch;
+          grp.add(whiteCreamRibbon);
+
+          if (i % 10 === 0) {
+            const topLamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 6), warmLampMat);
+            topLamp.position.set(wallX + inwardSign * 0.62, Math.min(yFloor + wallH - 0.55, waveY + ribbonH / 2 + 0.72), wz);
+            grp.add(topLamp);
+
+            if (waveY - ribbonH / 2 - 0.85 > yFloor + 0.95) {
+              const botLamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), warmLampMat);
+              botLamp.position.set(wallX + inwardSign * 0.62, waveY - ribbonH / 2 - 0.68, wz);
+              grp.add(botLamp);
+            }
+          }
+        }
+
+        [-0.36, -0.12, 0.12, 0.36].forEach((rel) => {
+          const pz = midZ + rel * spanZ;
+          const pot = new THREE.Mesh(unitBoxGeo, whitePlanterMat);
+          pot.scale.set(0.76, 0.72, 0.76);
+          pot.position.set(wallX + inwardSign * 1.05, yFloor + 0.81, pz);
+
+          const palmTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.35, 6), sandstoneMat);
+          palmTrunk.position.set(wallX + inwardSign * 1.05, yFloor + 1.55, pz);
+
+          const palmCrown = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.95, 6), darkGreenBetweenMat);
+          palmCrown.position.set(wallX + inwardSign * 1.05, yFloor + 2.35, pz);
+          grp.add(pot, palmTrunk, palmCrown);
+        });
+
+        return grp;
+      }
+
+      function buildLoadBearingCrossingPillars(yFloor, zStart, zEnd) {
+        const grp = new THREE.Group();
+        const midZ = (zStart + zEnd) / 2;
+        const totalH = Math.max(2.0, 0.2 - yFloor);
+        const pillarPositions = [zStart - 16, midZ, zEnd + 16];
+
+        pillarPositions.forEach((pz) => {
+          [-0.65, 0.65].forEach((zOff, legIdx) => {
+            const leg = new THREE.Mesh(unitBoxGeo, vCutPillarBeigeMat);
+            leg.scale.set(1.55, totalH, 0.72);
+            leg.position.set(0, yFloor + totalH / 2, pz + zOff);
+            leg.rotation.x = legIdx === 0 ? -0.14 : 0.14;
+            grp.add(leg);
+          });
+
+          const topBeam = new THREE.Mesh(unitBoxGeo, vCutPillarBeigeMat);
+          topBeam.scale.set(1.65, 1.1, 2.8);
+          topBeam.position.set(0, -0.35, pz);
+          grp.add(topBeam);
+
+          const basePlinth = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
+          basePlinth.scale.set(1.65, 0.7, 2.5);
+          basePlinth.position.set(0, yFloor + 0.35, pz);
+          grp.add(basePlinth);
+        });
+
+        return grp;
+      }
+
+      function buildExactRampWallSection(wallX, yBase, zPos, segLen, inwardSign, stepIndex) {
+        const grp = new THREE.Group();
+        const wallH = Math.max(1.2, 0.25 - yBase);
+
+        const wall = new THREE.Mesh(unitBoxGeo, rampGreyStripMat);
+        wall.scale.set(0.95, wallH, segLen + 0.15);
+        wall.position.set(wallX, yBase + wallH / 2, zPos);
+        grp.add(wall);
+
+        const stripsPerSeg = 4;
+        const singleStripZ = segLen / stripsPerSeg;
+        const stripH = Math.max(0.6, wallH - 0.55);
+        for (let s = 0; s < stripsPerSeg; s++) {
+          const sz = (zPos + segLen / 2) - (s + 0.5) * singleStripZ;
+          const isCream = ((stepIndex * stripsPerSeg + s) % 2 === 1);
+          const stripMat = isCream ? rampCreamStripMat : rampGreyStripMat;
+
+          const vStrip = new THREE.Mesh(unitBoxGeo, stripMat);
+          vStrip.scale.set(0.14, stripH, singleStripZ * 0.94);
+          vStrip.position.set(wallX + inwardSign * 0.50, yBase + 0.45 + stripH / 2, sz);
+          grp.add(vStrip);
+        }
+
+        const topCoping = new THREE.Mesh(unitBoxGeo, rampGreyStripMat);
+        topCoping.scale.set(1.12, 0.22, segLen + 0.2);
+        topCoping.position.set(wallX + inwardSign * 0.06, yBase + wallH - 0.1, zPos);
+        grp.add(topCoping);
+
+        const drainStrip = new THREE.Mesh(unitBoxGeo, darkDrainBaseMat);
+        drainStrip.scale.set(0.24, 0.35, segLen + 0.2);
+        drainStrip.position.set(wallX + inwardSign * 0.54, yBase + 0.25, zPos);
+        grp.add(drainStrip);
+
+        const creamLedge = new THREE.Mesh(unitBoxGeo, rampWalkwayCreamMat);
+        creamLedge.scale.set(0.95, 0.28, segLen + 0.2);
+        creamLedge.position.set(wallX + inwardSign * 0.95, yBase + 0.14, zPos);
+        grp.add(creamLedge);
+
+        const outerBrownCurb = new THREE.Mesh(unitBoxGeo, reddishBrownCurbMat);
+        outerBrownCurb.scale.set(0.32, 0.32, segLen + 0.2);
+        outerBrownCurb.position.set(wallX + inwardSign * 1.48, yBase + 0.16, zPos);
+        grp.add(outerBrownCurb);
+
+        if (stepIndex % 3 === 1 && wallH > 1.6) {
+          const pot = new THREE.Mesh(unitBoxGeo, whitePlanterMat);
+          pot.scale.set(0.62, 0.58, 0.62);
+          pot.position.set(wallX + inwardSign * 0.96, yBase + 0.56, zPos);
+
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.95, 6), sandstoneMat);
+          stem.position.set(wallX + inwardSign * 0.96, yBase + 1.15, zPos);
+
+          const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.72, 6), darkGreenBetweenMat);
+          leaves.position.set(wallX + inwardSign * 0.96, yBase + 1.72, zPos);
+          grp.add(pot, stem, leaves);
+        }
+
+        return grp;
+      }
+
+      const solidSurfaceBoxes = [];
+
+      function buildServiceRoadTrenchSafetyBorders(zEntry, zExit, midZ, underpassHalfW = 11.5) {
+        const grp = new THREE.Group();
+        const junctionClearHalfZ = 19.5;
+        const borderXList = [-(underpassHalfW + 1.25), (underpassHalfW + 1.25)];
+
+        const legs = [
+          { zStart: zEntry - 6, zEnd: midZ + junctionClearHalfZ },
+          { zStart: midZ - junctionClearHalfZ, zEnd: zExit + 6 }
+        ];
+
+        legs.forEach((leg) => {
+          const spanZ = leg.zStart - leg.zEnd;
+          if (spanZ <= 4) return;
+          const segs = 14;
+          const segLen = spanZ / segs;
+
+          borderXList.forEach((bx) => {
+            for (let i = 0; i < segs; i++) {
+              const zm = leg.zStart - (i + 0.5) * segLen;
+
+              const curbBlock = new THREE.Mesh(unitBoxGeo, safetyBorderBaseMat);
+              curbBlock.scale.set(1.15, 1.15, segLen + 0.08);
+              curbBlock.position.set(bx, 0.575, zm);
+              grp.add(curbBlock);
+
+              const topCap = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
+              topCap.scale.set(1.30, 0.28, segLen + 0.12);
+              topCap.position.set(bx, 1.26, zm);
+              grp.add(topCap);
+
+              if (i % 4 === 0) {
+                const post = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
+                post.scale.set(0.38, 0.72, 0.38);
+                post.position.set(bx, 1.65, zm);
+                grp.add(post);
+              }
+            }
+
+            solidBoxes.push({
+              minX: bx - 0.65,
+              maxX: bx + 0.65,
+              minZ: leg.zEnd,
+              maxZ: leg.zStart
+            });
+          });
+        });
+
+        const spanBetweenBordersX = (underpassHalfW + 1.25) * 2;
+        const grassBoxD = 5.5;
+        const grassBoxH = 0.72;
+        const crossRoadHalfW = 17.0;
+
+        [1, -1].forEach((sideZSign) => {
+          const gz = midZ + sideZSign * (crossRoadHalfW + grassBoxD * 0.5);
+
+          const baseDeck = new THREE.Mesh(unitBoxGeo, safetyBorderCapMat);
+          baseDeck.scale.set(spanBetweenBordersX, 0.32, grassBoxD);
+          baseDeck.position.set(0, 0.16, gz);
+          grp.add(baseDeck);
+
+          const gBox = new THREE.Mesh(unitBoxGeo, markedGrassBoxMat);
+          gBox.scale.set(spanBetweenBordersX - 0.6, grassBoxH, grassBoxD - 0.4);
+          gBox.position.set(0, 0.32 + grassBoxH * 0.5, gz);
+          grp.add(gBox);
+
+          const gTrim = new THREE.Mesh(unitBoxGeo, markedGrassTrimMat);
+          gTrim.scale.set(spanBetweenBordersX - 0.4, 0.12, grassBoxD - 0.2);
+          gTrim.position.set(0, 0.32 + grassBoxH + 0.04, gz);
+          grp.add(gTrim);
+
+          solidSurfaceBoxes.push({
+            minX: -spanBetweenBordersX * 0.5,
+            maxX: spanBetweenBordersX * 0.5,
+            minZ: gz - grassBoxD * 0.5,
+            maxZ: gz + grassBoxD * 0.5
+          });
+        });
+
+        return grp;
+      }
+
       function buildGobariyaChaurahaAndUnderpass(zEntry, zExit, width = 22, depthY = -8.2) {
         const totalLen = Math.abs(zEntry - zExit);
         const midZ = (zEntry + zExit) / 2;
@@ -1115,15 +1461,6 @@
         exitSlab.rotation.x = slopeAngle;
         cityGroup.add(exitSlab);
 
-        const wallH = 4.6;
-        [-width / 2 - 0.5, width / 2 + 0.5].forEach(wx => {
-          const wRamp = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          wRamp.scale.set(1.0, wallH, totalLen);
-          wRamp.position.set(wx, depthY + wallH / 2, midZ);
-          cityGroup.add(wRamp);
-          solidBoxes.push({ minX: wx - 0.8, maxX: wx + 0.8, minZ: zExit, maxZ: zEntry });
-        });
-
         const getUnderY = (z) => {
           const dEntry = zEntry - z;
           if (dEntry >= 0 && dEntry <= rampLen) return (dEntry / rampLen) * depthY;
@@ -1132,21 +1469,138 @@
           return depthY;
         };
 
+        const crossHalfSpan = 26;
+
+        const steps = 42;
+        const stepLen = totalLen / steps;
+        for (let i = 0; i <= steps; i++) {
+          const z = zEntry - i * stepLen;
+          const y = getUnderY(z);
+
+          if (Math.abs(z - midZ) >= crossHalfSpan - 1.5) {
+            cityGroup.add(buildExactRampWallSection(-width / 2 - 0.5, y, z, stepLen, 1, i));
+            cityGroup.add(buildExactRampWallSection(width / 2 + 0.5, y, z, stepLen, -1, i));
+          }
+        }
+
+        cityGroup.add(buildServiceRoadTrenchSafetyBorders(zEntry, zExit, midZ, width / 2 + 0.5));
+
+        const dividerSegs = 32;
+        const divSegLen = totalLen / dividerSegs;
+        for (let i = 0; i < dividerSegs; i++) {
+          const z1 = zEntry - i * divSegLen;
+          const z2 = z1 - divSegLen;
+          const y1 = getUnderY(z1);
+          const y2 = getUnderY(z2);
+          const zm = (z1 + z2) / 2;
+          const ym = (y1 + y2) / 2;
+          const dLen = Math.hypot(divSegLen, y2 - y1) + 0.25;
+          const pitch = Math.atan2(y2 - y1, divSegLen);
+
+          const divBar = new THREE.Mesh(unitBoxGeo, railYellowMat);
+          divBar.scale.set(0.95, 0.52, dLen);
+          divBar.position.set(0, ym + 0.26, zm);
+          divBar.rotation.x = pitch;
+          cityGroup.add(divBar);
+
+          const divShrub = new THREE.Mesh(unitBoxGeo, darkGreenBetweenMat);
+          divShrub.scale.set(0.72, 0.85, dLen * 0.95);
+          divShrub.position.set(0, ym + 0.72, zm);
+          divShrub.rotation.x = pitch;
+          cityGroup.add(divShrub);
+        }
+
+        const poleCount = 8;
+        for (let p = 0; p < poleCount; p++) {
+          const pz = (zEntry - rampLen * 0.25) - ((p + 0.5) / poleCount) * (totalLen - rampLen * 0.5);
+          cityGroup.add(buildVictorianBlackPoleLight(0, getUnderY(pz) + 0.30, pz));
+        }
+
+        cityGroup.add(buildCrossingWallDecor(-width / 2 - 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, 1));
+        cityGroup.add(buildCrossingWallDecor(width / 2 + 0.5, depthY, midZ + crossHalfSpan, midZ - crossHalfSpan, -1));
+        cityGroup.add(buildLoadBearingCrossingPillars(depthY, midZ + crossHalfSpan, midZ - crossHalfSpan));
+
         [-21, 21].forEach(sx => {
           addPlainRoad(sx, zEntry + 12, sx, zExit - 12, 16, "");
         });
 
         addPlainRoad(-360, midZ, 480, midZ, 34, "गोबरिया बावड़ी चौराहा → डकनिया तालाब / विश्वकर्मा चौराहा");
 
-        const kerb = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.8, 0.7, 28), railYellowMat);
-        kerb.position.set(0, 0.35, midZ);
-        const island = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.2, 0.9, 28), darkGreenBetweenMat);
-        island.position.set(0, 0.45, midZ);
-        cityGroup.add(kerb, island);
-        solidBoxes.push({ minX: -8.2, maxX: 8.2, minZ: midZ - 8.2, maxZ: midZ + 8.2 });
+        const cScale = 0.72;
+        const circleGrp = new THREE.Group();
+        circleGrp.position.set(0, 0, midZ);
+        circleGrp.scale.set(cScale, cScale, cScale);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी चौराहा", "rgba(153,27,27,0.92)", "#ffffff");
-        lbl.position.set(0, 12, midZ);
+        const outerWhiteR = 11.4;
+        const innerWhiteR = 7.2;
+        const gridR = 6.5;
+
+        const outerWhiteBand = new THREE.Mesh(
+          new THREE.RingGeometry(outerWhiteR - 0.35, outerWhiteR + 0.4, 44),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        );
+        outerWhiteBand.rotation.x = -Math.PI / 2;
+        outerWhiteBand.position.set(0, 0.48, 0);
+
+        const darkGreenBetweenBand = new THREE.Mesh(
+          new THREE.RingGeometry(innerWhiteR + 0.35, outerWhiteR - 0.35, 44),
+          darkGreenBetweenMat
+        );
+        darkGreenBetweenBand.rotation.x = -Math.PI / 2;
+        darkGreenBetweenBand.position.set(0, 0.50, 0);
+
+        const innerWhiteBand = new THREE.Mesh(
+          new THREE.RingGeometry(innerWhiteR - 0.35, innerWhiteR + 0.35, 44),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+        );
+        innerWhiteBand.rotation.x = -Math.PI / 2;
+        innerWhiteBand.position.set(0, 0.52, 0);
+
+        circleGrp.add(outerWhiteBand, darkGreenBetweenBand, innerWhiteBand);
+
+        const rodOffsets = [-4.6, -2.76, -0.92, 0.92, 2.76, 4.6];
+        [0.45, -0.45].forEach(ly => {
+          const underRing = new THREE.Mesh(
+            new THREE.RingGeometry(gridR - 0.4, gridR + 0.6, 36),
+            new THREE.MeshBasicMaterial({ color: 0x9ca3af, side: THREE.DoubleSide })
+          );
+          underRing.rotation.x = -Math.PI / 2;
+          underRing.position.set(0, ly, 0);
+          circleGrp.add(underRing);
+
+          [Math.PI / 4, -Math.PI / 4].forEach(diagAngle => {
+            rodOffsets.forEach(off => {
+              const maxHalf = Math.sqrt(Math.max(0, gridR * gridR - off * off));
+              const span = maxHalf * 1.98;
+              if (span > 1.0) {
+                const rod = new THREE.Mesh(unitBoxGeo, steelRodMat);
+                rod.scale.set(0.28, 0.24, span);
+                const cosA = Math.cos(diagAngle), sinA = Math.sin(diagAngle);
+                rod.position.set(cosA * off, ly, sinA * off);
+                rod.rotation.y = diagAngle;
+                circleGrp.add(rod);
+              }
+            });
+          });
+        });
+
+        const clusterSpecs = [
+          { dx: 0, dz: 0, h: 9.5 },
+          { dx: -2.2, dz: -1.4, h: 7.8 },
+          { dx: 2.3, dz: -1.1, h: 8.2 },
+          { dx: -1.9, dz: 1.8, h: 6.8 },
+          { dx: 2.1, dz: 1.7, h: 7.4 },
+          { dx: 0, dz: -2.9, h: 6.4 },
+          { dx: 0, dz: 2.8, h: 6.6 }
+        ];
+        clusterSpecs.forEach(cs => {
+          circleGrp.add(buildBranchedSculptureColumn(cs.dx, 0.55, cs.dz, cs.h));
+        });
+
+        cityGroup.add(circleGrp);
+
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Toyota Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
+        lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
         AREA_LIST.push({ name: "गोबरिया बावड़ी चौराहा (सेंटर)", x: 0, z: midZ });
@@ -1245,7 +1699,7 @@
           const pitchZ = Math.atan2(dy, dx);
 
           const rampProgress = isEntryRamp ? tm : (1 - tm);
-          const heightScale = 0.22 + 0.78 * Math.pow(rampProgress, 0.85);
+          const heightScale = 0.16 + 0.84 * Math.pow(rampProgress, 0.85);
           const segH = maxWallH * heightScale;
 
           const wSeg = new THREE.Mesh(unitBoxGeo, creamWallMat);
@@ -1255,7 +1709,7 @@
           grp.add(wSeg);
 
           const trimBand = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-          trimBand.scale.set(segLen, Math.max(0.25, segH * 0.14), 1.32);
+          trimBand.scale.set(segLen, Math.max(0.3, segH * 0.12), 1.32);
           const trimOff = segH * 0.25 - 0.15;
           trimBand.position.set(
             (x1 + x2) / 2 - Math.sin(pitchZ) * trimOff,
@@ -1266,7 +1720,7 @@
           grp.add(trimBand);
 
           const capSeg = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
-          capSeg.scale.set(segLen, 0.30, 1.42);
+          capSeg.scale.set(segLen, 0.36, 1.42);
           const capOffset = segH * 0.5 - 0.05;
           capSeg.position.set(
             (x1 + x2) / 2 - Math.sin(pitchZ) * capOffset,
@@ -1380,6 +1834,7 @@
         return tGrp;
       }
 
+      // All 4 curved roads from Vigyan Nagar (South) & Chhawani (North) connected into Sanjay Nagar (-620) & Dussehra Maidan (+620)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1390,6 +1845,60 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
+        const srvRoadWidth = 22;
+
+        const externalServiceRoads = [
+          // 1. Vigyan Nagar side (South) -> Left to Sanjay Nagar (-620, cz) with graceful curve
+          [
+            new THREE.Vector3(-22, 0.28, zSouthConnect),
+            new THREE.Vector3(-96, 0.28, cz + 128),
+            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz + 42),
+            new THREE.Vector3(-620, 0.28, cz + 16)
+          ],
+          // 2. Vigyan Nagar side (South) -> Right to Dussehra Maidan (+620, cz) with graceful curve
+          [
+            new THREE.Vector3(22, 0.28, zSouthConnect),
+            new THREE.Vector3(96, 0.28, cz + 128),
+            new THREE.Vector3(outerRoadStart + 10, 0.28, cz + 42),
+            new THREE.Vector3(620, 0.28, cz + 16)
+          ],
+          // 3. Chhawani / North side -> Left to Sanjay Nagar (-620, cz) with graceful curve
+          [
+            new THREE.Vector3(-22, 0.28, zNorthConnect),
+            new THREE.Vector3(-96, 0.28, cz - 128),
+            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz - 42),
+            new THREE.Vector3(-620, 0.28, cz - 16)
+          ],
+          // 4. Chhawani / North side -> Right to Dussehra Maidan (+620, cz) with graceful curve
+          [
+            new THREE.Vector3(22, 0.28, zNorthConnect),
+            new THREE.Vector3(96, 0.28, cz - 128),
+            new THREE.Vector3(outerRoadStart + 10, 0.28, cz - 42),
+            new THREE.Vector3(620, 0.28, cz - 16)
+          ]
+        ];
+
+        externalServiceRoads.forEach(pts => {
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.55);
+          const segs = 92;
+          for (let i = 0; i < segs; i++) {
+            const p1 = curve.getPoint(i / segs);
+            const p2 = curve.getPoint((i + 1) / segs);
+            const len = p1.distanceTo(p2) + 2.2;
+            const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+            const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
+
+            const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
+            roadMesh.scale.set(srvRoadWidth, 0.26, len);
+            roadMesh.position.set(mx, 0.15, mz);
+            roadMesh.rotation.y = yaw;
+            cityGroup.add(roadMesh);
+
+            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
+          }
+        });
+
+        // Curved Flyover Bridges
         [-1, 1].forEach(side => {
           const pts = [
             new THREE.Vector3(side * 10, 0.25, zSouthConnect),
@@ -1462,6 +1971,7 @@
           });
         });
 
+        // Underpass & Tapered Walls
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
 
@@ -1479,19 +1989,19 @@
         uStripe.position.set(0, uDepth, 0);
         uGroup.add(uStripe);
 
-        const shortWallH = 4.2;
+        const fourXWallH = 4.6 * 4;
         [-uW / 2 - 0.8, uW / 2 + 0.8].forEach(wz => {
-          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, shortWallH, wz, true, 48);
+          const downWall = buildSlopedUnderpassWallStrip(-(uFlatHalf + uRampLen), -uFlatHalf, 0, uDepth, fourXWallH, wz, true, 48);
           const flatWall = new THREE.Mesh(unitBoxGeo, creamWallMat);
-          flatWall.scale.set(uFlatHalf * 2 + 1.2, shortWallH, 1.2);
-          flatWall.position.set(0, uDepth + shortWallH * 0.5 - 0.15, wz);
+          flatWall.scale.set(uFlatHalf * 2 + 1.2, fourXWallH, 1.2);
+          flatWall.position.set(0, uDepth + fourXWallH * 0.5 - 0.15, wz);
           const flatTrim = new THREE.Mesh(unitBoxGeo, sandstoneMat);
-          flatTrim.scale.set(uFlatHalf * 2 + 1.2, shortWallH * 0.14, 1.32);
-          flatTrim.position.set(0, uDepth + shortWallH * 0.25 - 0.15, wz);
+          flatTrim.scale.set(uFlatHalf * 2 + 1.2, fourXWallH * 0.12, 1.32);
+          flatTrim.position.set(0, uDepth + fourXWallH * 0.25 - 0.15, wz);
           const flatCap = new THREE.Mesh(unitBoxGeo, deepGoldStoneMat);
-          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.30, 1.42);
-          flatCap.position.set(0, uDepth + shortWallH - 0.2, wz);
-          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, shortWallH, wz, false, 48);
+          flatCap.scale.set(uFlatHalf * 2 + 1.2, 0.36, 1.42);
+          flatCap.position.set(0, uDepth + fourXWallH - 0.2, wz);
+          const upWall = buildSlopedUnderpassWallStrip(uFlatHalf, uFlatHalf + uRampLen, uDepth, 0, fourXWallH, wz, false, 48);
 
           uGroup.add(downWall, flatWall, flatTrim, flatCap, upWall);
         });
@@ -1548,7 +2058,7 @@
         tier2.position.y = h1 + h2 / 2;
 
         const r3 = 11.5, h3 = 0.65;
-        const tier3 = new THREE.Mesh(new THREE.CylinderGeometry(r3, r3 + 0.3, h3, 48), darkGreenBetweenMat);
+        const tier3 = new THREE.Mesh(new THREE.CylinderGeometry(r3, r3 + 0.3, h3, 48), markedGrassBoxMat);
         tier3.position.y = h1 + h2 + h3 / 2;
 
         monumentGrp.add(tier1, tier2, tier3);
@@ -1561,7 +2071,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (4 कर्व रोड्स • चढ़ाई-उतराई फील)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
@@ -1774,8 +2284,95 @@
 
       function resolveCollisions() {
         const carR = 1.8;
+
+        const insideGobUnderpass = (
+          playerMesh.position.y < -0.35 &&
+          playerMesh.position.z <= Z_GOBARIYA_UNDER_START + 2 &&
+          playerMesh.position.z >= Z_GOBARIYA_UNDER_END - 2
+        );
+        if (insideGobUnderpass) {
+          const maxInnerX = 11.0 - carR;
+          if (playerMesh.position.x > maxInnerX) {
+            playerMesh.position.x = maxInnerX;
+            carSpeed *= 0.6;
+          } else if (playerMesh.position.x < -maxInnerX) {
+            playerMesh.position.x = -maxInnerX;
+            carSpeed *= 0.6;
+          }
+
+          const divMinZ = Z_GOBARIYA_UNDER_END + 6;
+          const divMaxZ = Z_GOBARIYA_UNDER_START - 6;
+          const divHalfW = 0.55;
+          if (playerMesh.position.z >= divMinZ && playerMesh.position.z <= divMaxZ) {
+            const totalHalf = divHalfW + carR;
+            if (Math.abs(playerMesh.position.x) < totalHalf) {
+              const pushSign = playerMesh.position.x >= 0 ? 1 : -1;
+              playerMesh.position.x = pushSign * totalHalf;
+              carSpeed *= 0.65;
+            }
+          }
+
+          const crossHalfSpan = 26;
+          const pillarZList = [
+            Z_GOBARIYA_CENTER + crossHalfSpan - 16,
+            Z_GOBARIYA_CENTER,
+            Z_GOBARIYA_CENTER - crossHalfSpan + 16
+          ];
+          for (const pz of pillarZList) {
+            const cx = Math.max(-0.9, Math.min(playerMesh.position.x, 0.9));
+            const cz = Math.max(pz - 1.4, Math.min(playerMesh.position.z, pz + 1.4));
+            const dx = playerMesh.position.x - cx;
+            const dz = playerMesh.position.z - cz;
+            const dSq = dx * dx + dz * dz;
+            if (dSq < carR * carR) {
+              const dist = Math.sqrt(dSq) || 0.01;
+              const push = carR - dist;
+              playerMesh.position.x += (dx / dist) * push;
+              playerMesh.position.z += (dz / dist) * push;
+              carSpeed *= 0.45;
+            }
+          }
+        }
+
         if (playerAeroLock === "underpass" || playerMesh.position.y < -0.5) return;
         if (playerMesh.position.y > 2.5) return;
+
+        if (playerMesh.position.y > -0.5) {
+          const dxG = playerMesh.position.x - 0;
+          const dzG = playerMesh.position.z - Z_GOBARIYA_CENTER;
+          const distG = Math.hypot(dxG, dzG);
+          if (distG < 8.0 && distG > 0.01) {
+            const push = 8.0 - distG;
+            playerMesh.position.x += (dxG / distG) * push;
+            playerMesh.position.z += (dzG / distG) * push;
+            carSpeed *= 0.45;
+          }
+
+          const dxA = playerMesh.position.x - 0;
+          const dzA = playerMesh.position.z - Z_AERODROME_CENTER;
+          const distA = Math.hypot(dxA, dzA);
+          if (distA < 19.5 && distA > 0.01) {
+            const push = 19.5 - distA;
+            playerMesh.position.x += (dxA / distA) * push;
+            playerMesh.position.z += (dzA / distA) * push;
+            carSpeed *= 0.45;
+          }
+
+          for (const sb of solidSurfaceBoxes) {
+            const cx = Math.max(sb.minX, Math.min(playerMesh.position.x, sb.maxX));
+            const cz = Math.max(sb.minZ, Math.min(playerMesh.position.z, sb.maxZ));
+            const dx = playerMesh.position.x - cx;
+            const dz = playerMesh.position.z - cz;
+            const distSq = dx * dx + dz * dz;
+            if (distSq < carR * carR) {
+              const dist = Math.sqrt(distSq) || 0.01;
+              const push = carR - dist;
+              playerMesh.position.x += (dx / dist) * push;
+              playerMesh.position.z += (dz / dist) * push;
+              carSpeed *= 0.45;
+            }
+          }
+        }
 
         for (const b of solidBoxes) {
           const cx = Math.max(b.minX, Math.min(playerMesh.position.x, b.maxX));
@@ -1900,7 +2497,7 @@
       };
 
       let steerVal = 0, fwdOn = false, backOn = false, nitroOn = false, nitroFuel = 100;
-      let gameState = "splash", carSpeed = 0, carYaw = 0;
+      let gameState = "splash", carSpeed = 0, carYaw = 0, carPitch = 0;
 
       function bindBtn(id, onD, onU) {
         const el = document.getElementById(id);
@@ -1997,7 +2594,7 @@
         playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
-        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
+        carSpeed = 0; carYaw = 0; carPitch = 0; nitroOn = false; nitroFuel = 100;
         playerUpperLocked = false;
         playerAeroLock = null;
         camMode = 0;
@@ -2104,6 +2701,10 @@
             carYaw += steerVal * 2.1 * dt * Math.sign(carSpeed);
           }
 
+          const prevX = playerMesh.position.x;
+          const prevY = playerMesh.position.y;
+          const prevZ = playerMesh.position.z;
+
           playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
           playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
           playerMesh.position.x = Math.max(-2400, Math.min(2400, playerMesh.position.x));
@@ -2118,7 +2719,20 @@
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
+
+          // Climb / descent pitch tilt feel on bridges & ramps
+          const horizMove = Math.hypot(playerMesh.position.x - prevX, playerMesh.position.z - prevZ);
+          const vertMove = playerMesh.position.y - prevY;
+          let targetPitch = 0;
+          if (horizMove > 0.015) {
+            const slope = THREE.MathUtils.clamp(vertMove / horizMove, -0.35, 0.35);
+            targetPitch = slope * 0.45 * Math.sign(carSpeed || 1);
+          }
+          carPitch += (targetPitch - carPitch) * (1 - Math.exp(-14 * dt));
+
+          playerMesh.rotation.order = "YXZ";
           playerMesh.rotation.y = carYaw;
+          playerMesh.rotation.x = carPitch;
 
           resolveCollisions();
 
