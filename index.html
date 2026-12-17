@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.24 (Black-Line Drawn Curved Roads Matched)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.25 (White-Highlighted Curved Roads Enhanced)</div>
   </div>
 
   <div id="matchLoad">
@@ -1834,7 +1834,7 @@
         return tGrp;
       }
 
-      // Black-line drawn curved side roads positioned around the Aerodrome Circle & underpass flanks
+      // White-highlighted curved roads around Aerodrome Circle (116903.jpg)
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1845,55 +1845,53 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        const blackLineRoadWidth = 24;
-        const blackLineRoads = [
-          // Top-left (North-West) black-line curve
+        const srvRoadWidth = 26;
+        const xCornerBridge = 22;
+        const xMidCurve = 66;
+        const xEndOuter = outerRoadStart + 14;
+        const zMidCurveOffset = 94;
+        const zEndOuterOffset = 22;
+
+        const highlightedCurvedRoads = [
           [
-            new THREE.Vector3(-48, 0.28, zNorthConnect - 90),
-            new THREE.Vector3(-72, 0.28, cz - 78),
-            new THREE.Vector3(-125, 0.28, cz - 34),
-            new THREE.Vector3(-outerRoadStart - 25, 0.28, cz - 24)
+            new THREE.Vector3(-xCornerBridge, 0.28, zSouthConnect + 10),
+            new THREE.Vector3(-xMidCurve, 0.28, cz + zMidCurveOffset),
+            new THREE.Vector3(-xEndOuter, 0.28, cz + zEndOuterOffset)
           ],
-          // Top-right (North-East) black-line curve
           [
-            new THREE.Vector3(48, 0.28, zNorthConnect - 90),
-            new THREE.Vector3(82, 0.28, cz - 76),
-            new THREE.Vector3(145, 0.28, cz - 38),
-            new THREE.Vector3(outerRoadStart + 25, 0.28, cz - 24)
+            new THREE.Vector3(xCornerBridge, 0.28, zSouthConnect + 10),
+            new THREE.Vector3(xMidCurve, 0.28, cz + zMidCurveOffset),
+            new THREE.Vector3(xEndOuter, 0.28, cz + zEndOuterOffset)
           ],
-          // Bottom-left (South-West) black-line curve
           [
-            new THREE.Vector3(-outerRoadStart - 25, 0.28, cz + 24),
-            new THREE.Vector3(-125, 0.28, cz + 42),
-            new THREE.Vector3(-74, 0.28, cz + 88),
-            new THREE.Vector3(-48, 0.28, zSouthConnect + 90)
+            new THREE.Vector3(-xCornerBridge, 0.28, zNorthConnect - 10),
+            new THREE.Vector3(-xMidCurve, 0.28, cz - zMidCurveOffset),
+            new THREE.Vector3(-xEndOuter, 0.28, cz - zEndOuterOffset)
           ],
-          // Bottom-right (South-East) black-line curve
           [
-            new THREE.Vector3(48, 0.28, zSouthConnect + 90),
-            new THREE.Vector3(74, 0.28, cz + 86),
-            new THREE.Vector3(125, 0.28, cz + 38),
-            new THREE.Vector3(outerRoadStart + 25, 0.28, cz + 24)
+            new THREE.Vector3(xCornerBridge, 0.28, zNorthConnect - 10),
+            new THREE.Vector3(xMidCurve, 0.28, cz - zMidCurveOffset),
+            new THREE.Vector3(xEndOuter, 0.28, cz - zEndOuterOffset)
           ]
         ];
 
-        blackLineRoads.forEach(pts => {
+        highlightedCurvedRoads.forEach(pts => {
           const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
-          const segs = 80;
+          const segs = 76;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 2.6;
+            const len = p1.distanceTo(p2) + 2.8;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
 
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(blackLineRoadWidth, 0.28, len);
+            roadMesh.scale.set(srvRoadWidth, 0.28, len);
             roadMesh.position.set(mx, 0.16, mz);
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
 
-            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, blackLineRoadWidth, 0.31);
+            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
           }
         });
 
@@ -2070,7 +2068,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (Black-Line Curved Roads)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (हाईलाइटेड कर्व रोड्स)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
