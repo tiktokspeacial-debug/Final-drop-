@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.22 (Aerodrome Wave Side Roads & Underpass Ramps)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.23 (Removed Added Wave Side Roads)</div>
   </div>
 
   <div id="matchLoad">
@@ -1834,7 +1834,7 @@
         return tGrp;
       }
 
-      // Aerodrome wave/curved side roads along underpass flanks so cars can drive smoothly along the S-wave flow (116896.png)
+      // Aerodrome Junction without the added wave side roads
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1844,60 +1844,6 @@
         const uRampLen = 105;
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
-
-        const waveRoadWidth = 24;
-        const waveSideRoads = [
-          // Left (West) side wave road curving smoothly around the underpass side & connecting north-south
-          [
-            new THREE.Vector3(-34, 0.28, zSouthConnect + 65),
-            new THREE.Vector3(-76, 0.28, cz + 115),
-            new THREE.Vector3(-48, 0.28, cz + 28),
-            new THREE.Vector3(-88, 0.28, cz - 42),
-            new THREE.Vector3(-42, 0.28, zNorthConnect - 65)
-          ],
-          // Right (East) side wave road curving smoothly around the underpass side & connecting north-south
-          [
-            new THREE.Vector3(34, 0.28, zSouthConnect + 65),
-            new THREE.Vector3(76, 0.28, cz + 115),
-            new THREE.Vector3(48, 0.28, cz + 28),
-            new THREE.Vector3(88, 0.28, cz - 42),
-            new THREE.Vector3(42, 0.28, zNorthConnect - 65)
-          ],
-          // Lower-left to West corridor wave connector
-          [
-            new THREE.Vector3(-46, 0.28, cz + 125),
-            new THREE.Vector3(-115, 0.28, cz + 78),
-            new THREE.Vector3(-165, 0.28, cz + 18),
-            new THREE.Vector3(-620, 0.28, cz)
-          ],
-          // Lower-right to East corridor wave connector
-          [
-            new THREE.Vector3(46, 0.28, cz + 125),
-            new THREE.Vector3(115, 0.28, cz + 78),
-            new THREE.Vector3(165, 0.28, cz + 18),
-            new THREE.Vector3(620, 0.28, cz)
-          ]
-        ];
-
-        waveSideRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.55);
-          const segs = 96;
-          for (let i = 0; i < segs; i++) {
-            const p1 = curve.getPoint(i / segs);
-            const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 3.0;
-            const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
-            const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
-
-            const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(waveRoadWidth, 0.28, len);
-            roadMesh.position.set(mx, 0.16, mz);
-            roadMesh.rotation.y = yaw;
-            cityGroup.add(roadMesh);
-
-            addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, waveRoadWidth, 0.31);
-          }
-        });
 
         // Curved Flyover Bridges
         [-1, 1].forEach(side => {
@@ -2072,7 +2018,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (Wave Side Roads • Drivable)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
