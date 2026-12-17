@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.42 (Clean Fixed Build)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.43 (Compact Walking Ramp Under Aerodrome Bridge)</div>
   </div>
 
   <div id="matchLoad">
@@ -1095,6 +1095,70 @@
         });
 
         return grp;
+      }
+
+      // === COMPACT WALKING RAMP UNDER AERODROME BRIDGE (NON-BLOCKING) ===
+      function buildCompactWalkingRampUnderBridge(uDepth, uW) {
+        const walkGrp = new THREE.Group();
+        const walkW = 3.2;
+        const railH = 0.72;
+        const descentLen = 14.0;
+        const xUnderStart = -22.0;
+        const xUnderEnd = xUnderStart + descentLen;
+        const yTopDeck = 0.25;
+        const yBotFloor = uDepth + 0.32;
+
+        const zFrontSide = -uW * 0.5 + 3.6;
+        const zBackSide = uW * 0.5 - 3.6;
+
+        [zFrontSide, zBackSide].forEach((zLane) => {
+          const segs = 12;
+          for (let i = 0; i < segs; i++) {
+            const t1 = i / segs;
+            const t2 = (i + 1) / segs;
+            const x1 = xUnderStart + t1 * descentLen;
+            const x2 = xUnderStart + t2 * descentLen;
+            const y1 = yTopDeck + t1 * (yBotFloor - yTopDeck);
+            const y2 = yTopDeck + t2 * (yBotFloor - yTopDeck);
+
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const segLen = Math.hypot(dx, dy) + 0.08;
+            const pitchZ = Math.atan2(dy, dx);
+
+            const rampDeck = new THREE.Mesh(unitBoxGeo, rampWalkwayCreamMat);
+            rampDeck.scale.set(segLen, 0.24, walkW);
+            rampDeck.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5, zLane);
+            rampDeck.rotation.z = pitchZ;
+            walkGrp.add(rampDeck);
+
+            [-walkW * 0.45, walkW * 0.45].forEach((zOff) => {
+              const rail = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
+              rail.scale.set(segLen, 0.12, 0.14);
+              rail.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5 + railH, zLane + zOff);
+              rail.rotation.z = pitchZ;
+              walkGrp.add(rail);
+            });
+          }
+
+          [-walkW * 0.45, walkW * 0.45].forEach((zOff) => {
+            const pStart = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
+            pStart.scale.set(0.18, railH + 0.15, 0.18);
+            pStart.position.set(xUnderStart, yTopDeck + (railH + 0.15) * 0.5, zLane + zOff);
+
+            const pEnd = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
+            pEnd.scale.set(0.18, railH + 0.15, 0.18);
+            pEnd.position.set(xUnderEnd, yBotFloor + (railH + 0.15) * 0.5, zLane + zOff);
+            walkGrp.add(pStart, pEnd);
+          });
+        });
+
+        const bridgeConnector = new THREE.Mesh(unitBoxGeo, rampWalkwayCreamMat);
+        bridgeConnector.scale.set(walkW, 0.22, Math.abs(zBackSide - zFrontSide) + walkW);
+        bridgeConnector.position.set(xUnderStart, yTopDeck, 0);
+        walkGrp.add(bridgeConnector);
+
+        return walkGrp;
       }
 
       const Z_GATE = 2600;
@@ -2205,6 +2269,7 @@
         }
 
         uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
+        uGroup.add(buildCompactWalkingRampUnderBridge(uDepth, uW));
         cityGroup.add(uGroup);
 
         crossRamps.push({
