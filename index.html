@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.36 (Yellow Wall Trim Flush Under Bridge Deck)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.37 (Underpass Wall Top Strictly Below Overbridge/Flyover)</div>
   </div>
 
   <div id="matchLoad">
@@ -1003,7 +1003,7 @@
         bayGrp.add(brickWall);
 
         // Flush under bridge underside so top edge never pokes above the bridge deck
-        const copingH = 0.42;
+        const copingH = 0.36;
         const topCoping = new THREE.Mesh(unitBoxGeo, aeroGoldMoldMat);
         topCoping.scale.set(bayLen + 0.2, copingH, 1.55);
         topCoping.position.set(0, bayH - 0.1 - copingH * 0.5, inwardSign * 0.18);
@@ -1057,7 +1057,7 @@
         const smoothArch = Math.pow(centerProfile, 1.35);
 
         const startTopY = 1.25;
-        const maxTouchTopY = bridgeUndersideY - 0.14;
+        const maxTouchTopY = bridgeUndersideY - 0.25;
         return Math.min(maxTouchTopY, startTopY + smoothArch * (maxTouchTopY - startTopY));
       }
 
@@ -1997,7 +1997,7 @@
           if (absX >= totalSpan) return 0.28;
           const centerFactor = 1 - (absX / totalSpan);
           const bump = Math.pow(centerFactor, 1.35);
-          const targetTop = peakH - 0.75;
+          const targetTop = peakH - 0.85;
           return 0.28 + bump * (targetTop - 0.28);
         };
 
@@ -2208,7 +2208,7 @@
           });
         }
 
-        // Both underpass side walls: rise from ramp start, touch flush under bridge deck, taper down ahead
+        // Both underpass side walls: rise from ramp start, stay strictly below overbridge/flyover, taper down ahead
         uGroup.add(buildAeroUnderpassWallsFull(uFlatHalf, uRampLen, uDepth, uW, bridgeUndersideY));
 
         cityGroup.add(uGroup);
