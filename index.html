@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.18 (All 4 Curved Roads + Climb/Descent Tilt)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.20 (Seamless Side-to-Main Road Join • No Grass Gap)</div>
   </div>
 
   <div id="matchLoad">
@@ -985,7 +985,7 @@
         return sp;
       }
 
-      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.31) {
+      function addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop = 0.305) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         if (len < 2) return;
@@ -1030,7 +1030,7 @@
         cityGroup.add(road);
 
         if (withWhiteMarks) {
-          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.04);
+          addWhiteMarkingsToSegment(x1, z1, x2, z2, width, yTop + 0.03);
         }
 
         if (label) {
@@ -1834,7 +1834,7 @@
         return tGrp;
       }
 
-      // All 4 curved roads from Vigyan Nagar (South) & Chhawani (North) connected into Sanjay Nagar (-620) & Dussehra Maidan (+620)
+      // Side roads joined seamlessly into outer/main roads so no grass gap is visible and roads appear unified
       function buildWhiteLinedCurvedAerodromeJunction(cz) {
         const peakH = 8.5;
         const zSouthConnect = cz + 190;
@@ -1845,57 +1845,69 @@
         const uW = 64;
         const outerRoadStart = uFlatHalf + uRampLen;
 
-        const srvRoadWidth = 22;
+        const srvRoadWidth = 26;
+        const xCornerBridge = 21;
+        const xMidCurve = 64;
+        const xJoinOuter = outerRoadStart - 2;
+        const zMidCurveOffset = 90;
 
-        const externalServiceRoads = [
-          // 1. Vigyan Nagar side (South) -> Left to Sanjay Nagar (-620, cz) with graceful curve
+        // Extend ends directly into the horizontal outer roads (z = cz) with wide joint overlap to eliminate grass gaps
+        const fourSymmetricalCurvedRoads = [
+          // 1. South-West side road -> merged into West outer road (xJoinOuter, cz)
           [
-            new THREE.Vector3(-22, 0.28, zSouthConnect),
-            new THREE.Vector3(-96, 0.28, cz + 128),
-            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz + 42),
-            new THREE.Vector3(-620, 0.28, cz + 16)
+            new THREE.Vector3(-xCornerBridge, 0.28, zSouthConnect),
+            new THREE.Vector3(-xMidCurve, 0.28, cz + zMidCurveOffset),
+            new THREE.Vector3(-xJoinOuter, 0.28, cz + 12),
+            new THREE.Vector3(-xJoinOuter - 35, 0.28, cz)
           ],
-          // 2. Vigyan Nagar side (South) -> Right to Dussehra Maidan (+620, cz) with graceful curve
+          // 2. South-East side road -> merged into East outer road (xJoinOuter, cz)
           [
-            new THREE.Vector3(22, 0.28, zSouthConnect),
-            new THREE.Vector3(96, 0.28, cz + 128),
-            new THREE.Vector3(outerRoadStart + 10, 0.28, cz + 42),
-            new THREE.Vector3(620, 0.28, cz + 16)
+            new THREE.Vector3(xCornerBridge, 0.28, zSouthConnect),
+            new THREE.Vector3(xMidCurve, 0.28, cz + zMidCurveOffset),
+            new THREE.Vector3(xJoinOuter, 0.28, cz + 12),
+            new THREE.Vector3(xJoinOuter + 35, 0.28, cz)
           ],
-          // 3. Chhawani / North side -> Left to Sanjay Nagar (-620, cz) with graceful curve
+          // 3. North-West side road -> merged into West outer road (xJoinOuter, cz)
           [
-            new THREE.Vector3(-22, 0.28, zNorthConnect),
-            new THREE.Vector3(-96, 0.28, cz - 128),
-            new THREE.Vector3(-(outerRoadStart + 10), 0.28, cz - 42),
-            new THREE.Vector3(-620, 0.28, cz - 16)
+            new THREE.Vector3(-xCornerBridge, 0.28, zNorthConnect),
+            new THREE.Vector3(-xMidCurve, 0.28, cz - zMidCurveOffset),
+            new THREE.Vector3(-xJoinOuter, 0.28, cz - 12),
+            new THREE.Vector3(-xJoinOuter - 35, 0.28, cz)
           ],
-          // 4. Chhawani / North side -> Right to Dussehra Maidan (+620, cz) with graceful curve
+          // 4. North-East side road -> merged into East outer road (xJoinOuter, cz)
           [
-            new THREE.Vector3(22, 0.28, zNorthConnect),
-            new THREE.Vector3(96, 0.28, cz - 128),
-            new THREE.Vector3(outerRoadStart + 10, 0.28, cz - 42),
-            new THREE.Vector3(620, 0.28, cz - 16)
+            new THREE.Vector3(xCornerBridge, 0.28, zNorthConnect),
+            new THREE.Vector3(xMidCurve, 0.28, cz - zMidCurveOffset),
+            new THREE.Vector3(xJoinOuter, 0.28, cz - 12),
+            new THREE.Vector3(xJoinOuter + 35, 0.28, cz)
           ]
         ];
 
-        externalServiceRoads.forEach(pts => {
-          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.55);
-          const segs = 92;
+        fourSymmetricalCurvedRoads.forEach(pts => {
+          const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
+          const segs = 76;
           for (let i = 0; i < segs; i++) {
             const p1 = curve.getPoint(i / segs);
             const p2 = curve.getPoint((i + 1) / segs);
-            const len = p1.distanceTo(p2) + 2.2;
+            const len = p1.distanceTo(p2) + 3.2;
             const yaw = Math.atan2(p2.x - p1.x, p2.z - p1.z);
             const mx = (p1.x + p2.x) / 2, mz = (p1.z + p2.z) / 2;
 
             const roadMesh = new THREE.Mesh(unitBoxGeo, plainDamarMat);
-            roadMesh.scale.set(srvRoadWidth, 0.26, len);
-            roadMesh.position.set(mx, 0.15, mz);
+            roadMesh.scale.set(srvRoadWidth, 0.28, len);
+            roadMesh.position.set(mx, 0.16, mz);
             roadMesh.rotation.y = yaw;
             cityGroup.add(roadMesh);
 
             addWhiteMarkingsToSegment(p1.x, p1.z, p2.x, p2.z, srvRoadWidth, 0.31);
           }
+
+          // Extra seamless connector pad at the outer road junction point so no grass shows through
+          const endPt = pts[pts.length - 1];
+          const joinPad = new THREE.Mesh(unitBoxGeo, plainDamarMat);
+          joinPad.scale.set(44, 0.28, 44);
+          joinPad.position.set(endPt.x, 0.16, cz);
+          cityGroup.add(joinPad);
         });
 
         // Curved Flyover Bridges
@@ -2071,7 +2083,7 @@
 
         cityGroup.add(monumentGrp);
 
-        const lbl = makeSpriteLabel("एरोड्रम सर्कल (4 कर्व रोड्स • चढ़ाई-उतराई फील)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("एरोड्रम सर्कल (जुड़े हुए रोड्स • बिना घास गैप)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.scale.set(74, 11.8, 1);
         lbl.position.set(0, flyoverTopY + baseTopY + 62, cz);
         cityGroup.add(lbl);
@@ -2497,7 +2509,7 @@
       };
 
       let steerVal = 0, fwdOn = false, backOn = false, nitroOn = false, nitroFuel = 100;
-      let gameState = "splash", carSpeed = 0, carYaw = 0, carPitch = 0;
+      let gameState = "splash", carSpeed = 0, carYaw = 0;
 
       function bindBtn(id, onD, onU) {
         const el = document.getElementById(id);
@@ -2594,7 +2606,7 @@
         playerMesh = buildCarMesh(CARS[selectedCarId] || CARS[0]);
         playerMesh.position.set(7, 0.3, Z_GATE + 45);
         cityGroup.add(playerMesh);
-        carSpeed = 0; carYaw = 0; carPitch = 0; nitroOn = false; nitroFuel = 100;
+        carSpeed = 0; carYaw = 0; nitroOn = false; nitroFuel = 100;
         playerUpperLocked = false;
         playerAeroLock = null;
         camMode = 0;
@@ -2701,10 +2713,6 @@
             carYaw += steerVal * 2.1 * dt * Math.sign(carSpeed);
           }
 
-          const prevX = playerMesh.position.x;
-          const prevY = playerMesh.position.y;
-          const prevZ = playerMesh.position.z;
-
           playerMesh.position.x -= Math.sin(carYaw) * carSpeed * dt;
           playerMesh.position.z -= Math.cos(carYaw) * carSpeed * dt;
           playerMesh.position.x = Math.max(-2400, Math.min(2400, playerMesh.position.x));
@@ -2719,20 +2727,7 @@
           const elev = getCarElevationForEntity(playerMesh.position.x, playerMesh.position.z, playerMesh.position.y, pState);
           const yAlpha = 1 - Math.exp(-28 * dt);
           playerMesh.position.y += (elev.y - playerMesh.position.y) * yAlpha;
-
-          // Climb / descent pitch tilt feel on bridges & ramps
-          const horizMove = Math.hypot(playerMesh.position.x - prevX, playerMesh.position.z - prevZ);
-          const vertMove = playerMesh.position.y - prevY;
-          let targetPitch = 0;
-          if (horizMove > 0.015) {
-            const slope = THREE.MathUtils.clamp(vertMove / horizMove, -0.35, 0.35);
-            targetPitch = slope * 0.45 * Math.sign(carSpeed || 1);
-          }
-          carPitch += (targetPitch - carPitch) * (1 - Math.exp(-14 * dt));
-
-          playerMesh.rotation.order = "YXZ";
           playerMesh.rotation.y = carYaw;
-          playerMesh.rotation.x = carPitch;
 
           resolveCollisions();
 
