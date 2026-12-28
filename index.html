@@ -242,7 +242,7 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.43 (Terzo Millennio Swap)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.44 (Terzo Millennio Exact RGB)</div>
   </div>
 
   <div id="matchLoad">
@@ -319,7 +319,7 @@
         </div>
         <div class="car-card">
           <b>2. Lamborghini Terzo Millennio PBR</b>
-          <span style="color:#f97316;">Carbon-fiber weave + glowing orange copper wheel accents unlocked in Car Shop!</span>
+          <span style="color:#f97316;">Exact RGB Satin Gunmetal Grey + glowing copper-orange wheel accents unlocked in Car Shop!</span>
         </div>
       </div>
     </div>
@@ -416,7 +416,7 @@
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
         { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 86, accel: 37 },
         { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 88, accel: 38 },
-        { id: 11, name: "Lamborghini Terzo Millennio", price: 11000, color: 0x26292e, top: 92, accel: 40, terzo: true, rare: true },
+        { id: 11, name: "Lamborghini Terzo Millennio", price: 11000, color: 0x383c42, top: 92, accel: 40, terzo: true, rare: true },
         { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 92, accel: 40 },
         { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 }
       ];
@@ -608,11 +608,11 @@
         canvas.width = 64;
         canvas.height = 64;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#14161a";
+        ctx.fillStyle = "rgb(38, 41, 46)";
         ctx.fillRect(0, 0, 64, 64);
         for (let y = 0; y < 64; y += 8) {
           for (let x = 0; x < 64; x += 8) {
-            ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? "#1f2329" : "#0f1114";
+            ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? "rgb(54, 58, 64)" : "rgb(28, 30, 34)";
             ctx.fillRect(x, y, 8, 8);
             ctx.fillStyle = "rgba(255,255,255,0.03)";
             ctx.fillRect(x, y, 4, 4);
@@ -621,73 +621,79 @@
         const tex = new THREE.CanvasTexture(canvas);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(16, 16);
+        tex.repeat.set(18, 18);
         return tex;
       }
       const terzoCarbonMap = createCarbonTexture();
+      let terzoOrangeMats = [];
 
       function buildTerzoMillennioMesh() {
         const root = new THREE.Group();
         const car = new THREE.Group();
-        // Align front (+Z in Terzo code) with game forward (-Z)
+        // Align front (+Z) with game forward (-Z)
         car.rotation.y = Math.PI;
         root.add(car);
 
+        // ==========================================
+        // EXACT RGB PBR MATERIALS (r128 Compatible)
+        // ==========================================
         const bodyPaintMat = new THREE.MeshStandardMaterial({
-          color: 0x26292e,
+          color: new THREE.Color("rgb(56, 60, 66)"),       // Satin Gunmetal Grey
           metalness: 0.78,
-          roughness: 0.24,
+          roughness: 0.28,
           map: terzoCarbonMap,
           bumpMap: terzoCarbonMap,
-          bumpScale: 0.008
+          bumpScale: 0.007
         });
 
         const darkCarbonMat = new THREE.MeshStandardMaterial({
-          color: 0x111316,
-          metalness: 0.55,
-          roughness: 0.38,
+          color: new THREE.Color("rgb(18, 20, 23)"),       // Matte Forged Carbon
+          metalness: 0.42,
+          roughness: 0.46,
           map: terzoCarbonMap
         });
 
         const glassMat = new THREE.MeshStandardMaterial({
-          color: 0x050709,
+          color: new THREE.Color("rgb(10, 12, 16)"),       // Deep Tinted Canopy
           metalness: 0.85,
-          roughness: 0.08
+          roughness: 0.06
         });
 
-        const orangeGlowMat = new THREE.MeshStandardMaterial({
-          color: 0xff5e00,
-          emissive: 0xff4500,
-          emissiveIntensity: 2.2,
-          metalness: 0.6,
-          roughness: 0.25
+        const orangeCopperMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color("rgb(255, 98, 12)"),      // Copper-Orange Wheel Glow
+          emissive: new THREE.Color("rgb(255, 72, 0)"),
+          emissiveIntensity: 2.1,
+          metalness: 0.65,
+          roughness: 0.22
         });
+        terzoOrangeMats.push(orangeCopperMat);
 
-        const redAccentMat = new THREE.MeshStandardMaterial({
-          color: 0xcc1818,
-          metalness: 0.7,
-          roughness: 0.25
+        const redTowHookMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color("rgb(214, 34, 24)"),      // Front Red Tow Hooks
+          metalness: 0.68,
+          roughness: 0.24
         });
 
         const headlightMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          emissive: 0xe6f2ff,
+          color: new THREE.Color("rgb(240, 248, 255)"),    // Cool White LED
+          emissive: new THREE.Color("rgb(225, 240, 255)"),
           emissiveIntensity: 3.0,
           roughness: 0.1
         });
 
         const tireMat = new THREE.MeshStandardMaterial({
-          color: 0x121315,
+          color: new THREE.Color("rgb(20, 21, 23)"),       // Matte Rubber
           roughness: 0.88,
           metalness: 0.05
         });
 
         const rimMat = new THREE.MeshStandardMaterial({
-          color: 0x16181c,
-          metalness: 0.9,
-          roughness: 0.2
+          color: new THREE.Color("rgb(16, 17, 20)"),       // Gloss Black Rim
+          metalness: 0.92,
+          roughness: 0.18
         });
 
+        // Lower Carbon Chassis & Splitter
         const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 4.7), darkCarbonMat);
         chassis.position.set(0, 0.2, 0);
         car.add(chassis);
@@ -696,6 +702,7 @@
         splitter.position.set(0, 0.13, 2.25);
         car.add(splitter);
 
+        // Sculpted Main Body
         const bodyShape = new THREE.Shape();
         bodyShape.moveTo(-2.35, 0.22);
         bodyShape.lineTo(-2.25, 0.72);
@@ -720,13 +727,14 @@
         mainBody.position.set(0, 0.62, 0.02);
         car.add(mainBody);
 
-        const canopyGeo = new THREE.CylinderGeometry(0.55, 0.82, 2.15, 24);
-        const canopy = new THREE.Mesh(canopyGeo, glassMat);
+        // Tinted Canopy / Windshield
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.82, 2.15, 24), glassMat);
         canopy.rotation.x = Math.PI / 2;
         canopy.scale.set(1.02, 1.0, 0.48);
         canopy.position.set(0, 0.86, 0.35);
         car.add(canopy);
 
+        // Fenders / Wheel Arches
         const archPositions = [
           [-0.9, 0.42, 1.48],
           [0.9, 0.42, 1.48],
@@ -744,22 +752,25 @@
           car.add(arch);
         });
 
+        // Side Aero Intakes & Orange Trim
         [-0.98, 0.98].forEach((sideX) => {
           const intake = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 1.15), darkCarbonMat);
           intake.position.set(sideX, 0.42, -0.35);
           car.add(intake);
 
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.025, 0.55), orangeGlowMat);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.025, 0.55), orangeCopperMat);
           trim.position.set(sideX + Math.sign(sideX) * 0.08, 0.32, -0.85);
           car.add(trim);
         });
 
+        // Front Red Tow Hooks
         [-0.58, 0.58].forEach((x) => {
-          const hook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 12, 24), redAccentMat);
+          const hook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 12, 24), redTowHookMat);
           hook.position.set(x, 0.25, 2.38);
           car.add(hook);
         });
 
+        // Y-Shaped LED Headlights
         function addYHeadlight(side) {
           const group = new THREE.Group();
           const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.04), headlightMat);
@@ -782,6 +793,7 @@
         addYHeadlight(-1);
         addYHeadlight(1);
 
+        // Rear Wing
         const wing = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.04, 0.32), darkCarbonMat);
         wing.position.set(0, 0.96, -2.25);
         wing.rotation.x = 0.12;
@@ -793,6 +805,7 @@
           car.add(strut);
         });
 
+        // Wheels with Copper-Orange Glowing Segments (Steerable + Spinning)
         const frontWheels = [];
         const allWheels = [];
         function createWheel(x, y, z, radius, width, isRightSide, isFront) {
@@ -813,15 +826,15 @@
           for (let i = 0; i < 6; i++) {
             const angle = (i / 6) * Math.PI * 2;
             const arc = new THREE.Mesh(
-              new THREE.TorusGeometry(radius * 0.82, 0.018, 10, 16, Math.PI * 0.2),
-              orangeGlowMat
+              new THREE.TorusGeometry(radius * 0.82, 0.02, 10, 16, Math.PI * 0.22),
+              orangeCopperMat
             );
             arc.rotation.y = Math.PI / 2;
             arc.rotation.x = angle;
             arc.position.x = faceX;
             wheelGroup.add(arc);
 
-            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.02, radius * 0.72, 0.025), rimMat);
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, radius * 0.72, 0.025), rimMat);
             spoke.position.x = faceX;
             spoke.position.y = Math.cos(angle) * radius * 0.36;
             spoke.position.z = Math.sin(angle) * radius * 0.36;
@@ -829,7 +842,7 @@
             wheelGroup.add(spoke);
           }
 
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), orangeGlowMat);
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), orangeCopperMat);
           hub.rotation.z = Math.PI / 2;
           hub.position.x = faceX;
           wheelGroup.add(hub);
@@ -845,6 +858,7 @@
         createWheel(-0.98, 0.42, -1.42, 0.42, 0.34, false, false);
         createWheel(0.98, 0.42, -1.42, 0.42, 0.34, true, false);
 
+        // Nitro Flames
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
         const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
         flameL.rotation.x = -Math.PI / 2; flameL.position.set(-0.48, 0.36, -2.75); flameL.visible = false;
@@ -3128,6 +3142,12 @@
         requestAnimationFrame(animate);
         const dt = Math.min((now - lastTime) / 1000, 0.033);
         lastTime = now;
+
+        const tGlow = now * 0.001;
+        const glowVal = 1.9 + Math.sin(tGlow * 2.5) * 0.35;
+        for (let i = 0; i < terzoOrangeMats.length; i++) {
+          terzoOrangeMats[i].emissiveIntensity = glowVal;
+        }
 
         if (gameState === "lobby" || gameState === "splash") {
           showroomGroup.rotation.y += 0.55 * dt;
