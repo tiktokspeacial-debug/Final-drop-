@@ -242,12 +242,12 @@
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.46 (Zig-Zag Ramp Between Bridges on Grass Pocket Descending to Underpass)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.43 (Terzo Millennio Swap)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Solid Underpass • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Terzo Millennio • Gobariya Corridor</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -318,8 +318,8 @@
           <span style="color:#fde047;">Customize 7 body colors & 7 FORTUNER badge colors (Black & White compulsory) in Car Shop and drive across Kota Corridor!</span>
         </div>
         <div class="car-card">
-          <b>2. 2x Speed & 3 Camera Views</b>
-          <span style="color:#94a3b8;">2x स्पीड और 📷 CAM बटन से Full View का मज़ा लें (+500 Coins)!</span>
+          <b>2. Lamborghini Terzo Millennio PBR</b>
+          <span style="color:#f97316;">Carbon-fiber weave + glowing orange copper wheel accents unlocked in Car Shop!</span>
         </div>
       </div>
     </div>
@@ -416,7 +416,7 @@
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
         { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 86, accel: 37 },
         { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 88, accel: 38 },
-        { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 90, accel: 39 },
+        { id: 11, name: "Lamborghini Terzo Millennio", price: 11000, color: 0x26292e, top: 92, accel: 40, terzo: true, rare: true },
         { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 92, accel: 40 },
         { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 }
       ];
@@ -603,6 +603,260 @@
         return texture;
       }
 
+      function createCarbonTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#14161a";
+        ctx.fillRect(0, 0, 64, 64);
+        for (let y = 0; y < 64; y += 8) {
+          for (let x = 0; x < 64; x += 8) {
+            ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? "#1f2329" : "#0f1114";
+            ctx.fillRect(x, y, 8, 8);
+            ctx.fillStyle = "rgba(255,255,255,0.03)";
+            ctx.fillRect(x, y, 4, 4);
+          }
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(16, 16);
+        return tex;
+      }
+      const terzoCarbonMap = createCarbonTexture();
+
+      function buildTerzoMillennioMesh() {
+        const root = new THREE.Group();
+        const car = new THREE.Group();
+        // Align front (+Z in Terzo code) with game forward (-Z)
+        car.rotation.y = Math.PI;
+        root.add(car);
+
+        const bodyPaintMat = new THREE.MeshStandardMaterial({
+          color: 0x26292e,
+          metalness: 0.78,
+          roughness: 0.24,
+          map: terzoCarbonMap,
+          bumpMap: terzoCarbonMap,
+          bumpScale: 0.008
+        });
+
+        const darkCarbonMat = new THREE.MeshStandardMaterial({
+          color: 0x111316,
+          metalness: 0.55,
+          roughness: 0.38,
+          map: terzoCarbonMap
+        });
+
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: 0x050709,
+          metalness: 0.85,
+          roughness: 0.08
+        });
+
+        const orangeGlowMat = new THREE.MeshStandardMaterial({
+          color: 0xff5e00,
+          emissive: 0xff4500,
+          emissiveIntensity: 2.2,
+          metalness: 0.6,
+          roughness: 0.25
+        });
+
+        const redAccentMat = new THREE.MeshStandardMaterial({
+          color: 0xcc1818,
+          metalness: 0.7,
+          roughness: 0.25
+        });
+
+        const headlightMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xe6f2ff,
+          emissiveIntensity: 3.0,
+          roughness: 0.1
+        });
+
+        const tireMat = new THREE.MeshStandardMaterial({
+          color: 0x121315,
+          roughness: 0.88,
+          metalness: 0.05
+        });
+
+        const rimMat = new THREE.MeshStandardMaterial({
+          color: 0x16181c,
+          metalness: 0.9,
+          roughness: 0.2
+        });
+
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 4.7), darkCarbonMat);
+        chassis.position.set(0, 0.2, 0);
+        car.add(chassis);
+
+        const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.6), darkCarbonMat);
+        splitter.position.set(0, 0.13, 2.25);
+        car.add(splitter);
+
+        const bodyShape = new THREE.Shape();
+        bodyShape.moveTo(-2.35, 0.22);
+        bodyShape.lineTo(-2.25, 0.72);
+        bodyShape.quadraticCurveTo(-1.7, 0.95, -0.9, 1.02);
+        bodyShape.quadraticCurveTo(0.1, 1.08, 0.85, 0.78);
+        bodyShape.lineTo(1.75, 0.56);
+        bodyShape.lineTo(2.38, 0.28);
+        bodyShape.lineTo(2.38, 0.18);
+        bodyShape.lineTo(-2.35, 0.18);
+
+        const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+          depth: 1.56,
+          bevelEnabled: true,
+          bevelSegments: 5,
+          steps: 1,
+          bevelSize: 0.08,
+          bevelThickness: 0.14
+        });
+        bodyGeo.center();
+        const mainBody = new THREE.Mesh(bodyGeo, bodyPaintMat);
+        mainBody.rotation.y = -Math.PI / 2;
+        mainBody.position.set(0, 0.62, 0.02);
+        car.add(mainBody);
+
+        const canopyGeo = new THREE.CylinderGeometry(0.55, 0.82, 2.15, 24);
+        const canopy = new THREE.Mesh(canopyGeo, glassMat);
+        canopy.rotation.x = Math.PI / 2;
+        canopy.scale.set(1.02, 1.0, 0.48);
+        canopy.position.set(0, 0.86, 0.35);
+        car.add(canopy);
+
+        const archPositions = [
+          [-0.9, 0.42, 1.48],
+          [0.9, 0.42, 1.48],
+          [-0.92, 0.45, -1.42],
+          [0.92, 0.45, -1.42]
+        ];
+        archPositions.forEach(([x, y, z], idx) => {
+          const isRear = idx >= 2;
+          const arch = new THREE.Mesh(
+            new THREE.CylinderGeometry(isRear ? 0.5 : 0.46, isRear ? 0.52 : 0.48, 0.46, 28, 1, false, 0, Math.PI),
+            bodyPaintMat
+          );
+          arch.rotation.z = Math.PI / 2;
+          arch.position.set(x, y + 0.02, z);
+          car.add(arch);
+        });
+
+        [-0.98, 0.98].forEach((sideX) => {
+          const intake = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 1.15), darkCarbonMat);
+          intake.position.set(sideX, 0.42, -0.35);
+          car.add(intake);
+
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.025, 0.55), orangeGlowMat);
+          trim.position.set(sideX + Math.sign(sideX) * 0.08, 0.32, -0.85);
+          car.add(trim);
+        });
+
+        [-0.58, 0.58].forEach((x) => {
+          const hook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 12, 24), redAccentMat);
+          hook.position.set(x, 0.25, 2.38);
+          car.add(hook);
+        });
+
+        function addYHeadlight(side) {
+          const group = new THREE.Group();
+          const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.04), headlightMat);
+          bar1.position.set(side * 0.65, 0.53, 2.24);
+          bar1.rotation.y = side * -0.25;
+          bar1.rotation.z = side * 0.12;
+          group.add(bar1);
+
+          const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.04), headlightMat);
+          bar2.position.set(side * 0.8, 0.46, 2.2);
+          bar2.rotation.z = side * -0.75;
+          group.add(bar2);
+
+          const bar3 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.016, 0.03), headlightMat);
+          bar3.position.set(side * 0.55, 0.33, 2.33);
+          group.add(bar3);
+
+          car.add(group);
+        }
+        addYHeadlight(-1);
+        addYHeadlight(1);
+
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.04, 0.32), darkCarbonMat);
+        wing.position.set(0, 0.96, -2.25);
+        wing.rotation.x = 0.12;
+        car.add(wing);
+
+        [-0.55, 0.55].forEach((x) => {
+          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.18), darkCarbonMat);
+          strut.position.set(x, 0.8, -2.2);
+          car.add(strut);
+        });
+
+        const frontWheels = [];
+        const allWheels = [];
+        function createWheel(x, y, z, radius, width, isRightSide, isFront) {
+          const pivot = new THREE.Group();
+          pivot.position.set(x, y, z);
+
+          const wheelGroup = new THREE.Group();
+          const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 36), tireMat);
+          tire.rotation.z = Math.PI / 2;
+          wheelGroup.add(tire);
+
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.78, radius * 0.78, width + 0.01, 24), rimMat);
+          rim.rotation.z = Math.PI / 2;
+          wheelGroup.add(rim);
+
+          const faceX = isRightSide ? width / 2 + 0.012 : -width / 2 - 0.012;
+
+          for (let i = 0; i < 6; i++) {
+            const angle = (i / 6) * Math.PI * 2;
+            const arc = new THREE.Mesh(
+              new THREE.TorusGeometry(radius * 0.82, 0.018, 10, 16, Math.PI * 0.2),
+              orangeGlowMat
+            );
+            arc.rotation.y = Math.PI / 2;
+            arc.rotation.x = angle;
+            arc.position.x = faceX;
+            wheelGroup.add(arc);
+
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.02, radius * 0.72, 0.025), rimMat);
+            spoke.position.x = faceX;
+            spoke.position.y = Math.cos(angle) * radius * 0.36;
+            spoke.position.z = Math.sin(angle) * radius * 0.36;
+            spoke.rotation.x = -angle;
+            wheelGroup.add(spoke);
+          }
+
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), orangeGlowMat);
+          hub.rotation.z = Math.PI / 2;
+          hub.position.x = faceX;
+          wheelGroup.add(hub);
+
+          pivot.add(wheelGroup);
+          car.add(pivot);
+          allWheels.push(wheelGroup);
+          if (isFront) frontWheels.push(pivot);
+        }
+
+        createWheel(-0.96, 0.39, 1.48, 0.39, 0.28, false, true);
+        createWheel(0.96, 0.39, 1.48, 0.39, 0.28, true, true);
+        createWheel(-0.98, 0.42, -1.42, 0.42, 0.34, false, false);
+        createWheel(0.98, 0.42, -1.42, 0.42, 0.34, true, false);
+
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
+        flameL.rotation.x = -Math.PI / 2; flameL.position.set(-0.48, 0.36, -2.75); flameL.visible = false;
+        const flameR = flameL.clone(); flameR.position.x = 0.48;
+        car.add(flameL, flameR);
+
+        root.userData.frontWheels = frontWheels;
+        root.userData.allWheels = allWheels;
+        root.userData.flames = [flameL, flameR];
+        return root;
+      }
+
       function buildToyotaFortunerMesh(spec) {
         const root = new THREE.Group();
         const bodyShell = new THREE.Group();
@@ -782,6 +1036,9 @@
       function buildCarMesh(spec) {
         if (spec.fortuner) {
           return buildToyotaFortunerMesh(spec);
+        }
+        if (spec.terzo) {
+          return buildTerzoMillennioMesh();
         }
 
         const g = new THREE.Group();
@@ -1091,93 +1348,6 @@
             const pitchZ = Math.atan2(yTop2 - yTop1, stepX);
 
             grp.add(buildAeroDecorBay(xm, yBaseMid, stepX, bayH, wz, inwardSign, pitchZ));
-          }
-        });
-
-        return grp;
-      }
-
-      // === ZIG-ZAG WALKING RAMP ON GRASS POCKET BETWEEN 2 PULIYAS (ROAD LEVEL -> UNDERPASS) ===
-      function buildZigZagGrassRampBetweenBridges(cz, peakH, zSouthConnect, zNorthConnect, uDepth) {
-        const grp = new THREE.Group();
-        const rampW = 2.6;
-        const borderW = 3.0;
-        const yRoadTop = 0.35;
-        const yUnderTarget = Math.max(uDepth + 0.4, -4.5);
-
-        // Two pockets on grass between the 2 curved puliyas (white-marked areas in Image 1 & 2)
-        const pocketSpecs = [
-          { zStart: cz + 78, zEnd: cz + 38, xSign: 1 },
-          { zStart: cz - 78, zEnd: cz - 38, xSign: -1 }
-        ];
-
-        pocketSpecs.forEach((pk) => {
-          const steps = 44;
-          for (let i = 0; i < steps; i++) {
-            const t1 = i / steps;
-            const t2 = (i + 1) / steps;
-            const tm = (t1 + t2) * 0.5;
-
-            const z1 = pk.zStart + (pk.zEnd - pk.zStart) * t1;
-            const z2 = pk.zStart + (pk.zEnd - pk.zStart) * t2;
-            const zm = (z1 + z2) * 0.5;
-
-            // Curved bridge center X around this Z
-            const uBridge1 = Math.max(0, Math.min(1, (zSouthConnect - z1) / (zSouthConnect - zNorthConnect)));
-            const uBridge2 = Math.max(0, Math.min(1, (zSouthConnect - z2) / (zSouthConnect - zNorthConnect)));
-            const curvePts = [
-              new THREE.Vector3(pk.xSign * 6, 0.25, zSouthConnect),
-              new THREE.Vector3(pk.xSign * 15.5, peakH * 0.62, cz + 42),
-              new THREE.Vector3(pk.xSign * 18.5, peakH, cz),
-              new THREE.Vector3(pk.xSign * 15.5, peakH * 0.62, cz - 42),
-              new THREE.Vector3(pk.xSign * 6, 0.25, zNorthConnect)
-            ];
-            const bridgeCurve = new THREE.CatmullRomCurve3(curvePts);
-            const bPt1 = bridgeCurve.getPoint(uBridge1);
-            const bPt2 = bridgeCurve.getPoint(uBridge2);
-
-            // Offset inward into the grass area between the two puliyas (away from road deck)
-            const grassCenterX1 = bPt1.x * 0.52;
-            const grassCenterX2 = bPt2.x * 0.52;
-
-            // Zig-zag / serpentine wave across the grass pocket
-            const zigAmp = 3.2;
-            const zig1 = Math.sin(t1 * Math.PI * 5.0) * zigAmp;
-            const zig2 = Math.sin(t2 * Math.PI * 5.0) * zigAmp;
-
-            const x1 = grassCenterX1 + zig1;
-            const x2 = grassCenterX2 + zig2;
-
-            // Descends smoothly from road level (top) down toward underpass level
-            const y1 = yRoadTop + t1 * (yUnderTarget - yRoadTop);
-            const y2 = yRoadTop + t2 * (yUnderTarget - yRoadTop);
-
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const dz = z2 - z1;
-            const horizLen = Math.hypot(dx, dz);
-            const segLen = Math.hypot(horizLen, dy) + 0.16;
-            const yaw = Math.atan2(dx, dz);
-            const pitch = Math.atan2(dy, horizLen);
-            const mx = (x1 + x2) * 0.5;
-            const my = (y1 + y2) * 0.5;
-            const mz = (z1 + z2) * 0.5;
-
-            const zigDeck = new THREE.Mesh(unitBoxGeo, aeroGoldLedgeMat);
-            zigDeck.scale.set(rampW, 0.24, segLen);
-            zigDeck.position.set(mx, my, mz);
-            zigDeck.rotation.order = "YXZ";
-            zigDeck.rotation.y = yaw;
-            zigDeck.rotation.x = pitch;
-            grp.add(zigDeck);
-
-            const zigTrim = new THREE.Mesh(unitBoxGeo, whiteCreamWaveMat);
-            zigTrim.scale.set(borderW, 0.08, segLen);
-            zigTrim.position.set(mx, my + 0.14, mz);
-            zigTrim.rotation.order = "YXZ";
-            zigTrim.rotation.y = yaw;
-            zigTrim.rotation.x = pitch;
-            grp.add(zigTrim);
           }
         });
 
@@ -2235,9 +2405,6 @@
             tag: " (Aerodrome White-Lined Curved Bridge)"
           });
         });
-
-        // Zig-zag walking ramp on grass pockets between the two puliyas (road level -> underpass)
-        cityGroup.add(buildZigZagGrassRampBetweenBridges(cz, peakH, zSouthConnect, zNorthConnect, uDepth));
 
         const uGroup = new THREE.Group();
         uGroup.position.set(0, 0, cz);
