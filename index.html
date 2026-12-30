@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Lamborghini Revuelto (Upgraded PBR)</title>
+  <title>Kota Turbo 3D - Lamborghini Revuelto High-Poly PBR</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -238,16 +238,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>LAMBORGHINI REVUELTO (FIXED PBR) • ALL 14 CARS</p>
+      <p>LAMBORGHINI REVUELTO (HIGH-POLY MESH & PBR)</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.70 (Lamborghini Revuelto Fixed High-Poly PBR)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.75 (Lamborghini Revuelto High-Poly Mesh & PBR)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Lamborghini Revuelto (Upgraded) • Bugatti • Porsche • Ferrari • Thar • Fortuner</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Lamborghini Revuelto (Carbon Roof PBR) • Bugatti • Porsche • Ferrari • Thar • Fortuner</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -314,8 +314,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Lamborghini Revuelto (Fixed High-Poly PBR)</b>
-          <span style="color:#fde047;">Upgraded beveled central wedge, sculpted front & rear fender arches, flush Y-shaped LEDs, and diamond-cut rim lip rings!</span>
+          <b>1. Lamborghini Revuelto (High-Poly Mesh & PBR)</b>
+          <span style="color:#fde047;">Ultra-smooth beveled wedge, carbon roof panel, sculpted front & rear fender arches, flush Y-shaped LEDs, and 64-segment diamond-cut wheels!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -504,13 +504,13 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setClearColor(0x7ec8e3, 1);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.18;
       document.body.appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95); hemi.position.set(0, 300, 0); scene.add(hemi);
-      const sun = new THREE.DirectionalLight(0xfff7ed, 1.6); sun.position.set(250, 450, 250); scene.add(sun);
-      const rimLight = new THREE.DirectionalLight(0x86efac, 0.9); rimLight.position.set(-220, 180, -220); scene.add(rimLight);
+      const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x111827, 0.9); hemi.position.set(0, 300, 0); scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xffffff, 1.65); sun.position.set(250, 450, 250); scene.add(sun);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9); rimLight.position.set(-220, 180, -220); scene.add(rimLight);
 
       let camMode = 0, fullViewOrbitYaw = 0, fullViewHeight = 145, isOrbitDragging = false, lastOrbitX = 0, lastOrbitY = 0;
       const camLookTarget = new THREE.Vector3(0, 1.2, 0), desiredCamPos = new THREE.Vector3(0, 4.2, 8.2), desiredLookPos = new THREE.Vector3(0, 1.2, 0);
@@ -871,7 +871,7 @@
         return root;
       }
 
-      // 12. LAMBORGHINI REVUELTO (Fixed High-Poly PBR integrated from user's latest code)
+      // 12. LAMBORGHINI REVUELTO (Latest High-Poly Mesh & PBR integrated from user)
       function buildLamborghini(spec) {
         const root = new THREE.Group();
         root.name = "lamborghini_revuelto_pbr";
@@ -881,7 +881,7 @@
         car.rotation.y = Math.PI;
         root.add(car);
 
-        const greenPaint = new THREE.MeshPhysicalMaterial({
+        const paintMat = new THREE.MeshPhysicalMaterial({
           color: getCarBodyColor(spec),
           metalness: 0.58,
           roughness: 0.14,
@@ -890,19 +890,19 @@
         });
 
         const carbonMat = new THREE.MeshStandardMaterial({
-          color: 0x14171c,
+          color: 0x13161b,
           metalness: 0.35,
-          roughness: 0.38
+          roughness: 0.36
         });
 
         const darkVentMat = new THREE.MeshStandardMaterial({
-          color: 0x090a0d,
+          color: 0x08090c,
           metalness: 0.15,
-          roughness: 0.85
+          roughness: 0.88
         });
 
         const glassMat = new THREE.MeshPhysicalMaterial({
-          color: 0x0b1016,
+          color: 0x0a1017,
           metalness: 0.2,
           roughness: 0.04,
           transparent: true,
@@ -912,13 +912,13 @@
 
         const silverAlloy = new THREE.MeshStandardMaterial({
           color: 0xe2e8f0,
-          metalness: 0.95,
+          metalness: 0.96,
           roughness: 0.14
         });
 
         const redCaliper = new THREE.MeshStandardMaterial({
           color: 0xdc2626,
-          metalness: 0.35,
+          metalness: 0.38,
           roughness: 0.22
         });
 
@@ -931,22 +931,22 @@
         const drlMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
           emissive: 0xe0f2fe,
-          emissiveIntensity: 2.8,
-          roughness: 0.08
+          emissiveIntensity: 3.0,
+          roughness: 0.06
         });
 
         const tailMat = new THREE.MeshStandardMaterial({
           color: 0xff1e2d,
           emissive: 0xdc2626,
-          emissiveIntensity: 2.4,
+          emissiveIntensity: 2.5,
           roughness: 0.12
         });
 
-        // Flat Carbon Underbody & Side Skirts
+        // Underbody & Carbon Side Skirts
         addPart(car, new THREE.BoxGeometry(1.94, 0.08, 4.32), carbonMat, 0, 0.18, -0.02);
-        addPart(car, new THREE.BoxGeometry(2.08, 0.05, 1.98), carbonMat, 0, 0.165, -0.06);
+        addPart(car, new THREE.BoxGeometry(2.1, 0.05, 1.98), carbonMat, 0, 0.165, -0.06);
 
-        // Smooth Central Wedge Body (Extruded & Beveled)
+        // Smooth Central Wedge Body (High-Poly bevelSegments: 8, curveSegments: 24)
         const centerShape = new THREE.Shape();
         centerShape.moveTo(-2.15, 0.28);
         centerShape.lineTo(-2.18, 0.68);
@@ -964,13 +964,14 @@
           bevelEnabled: true,
           bevelThickness: 0.08,
           bevelSize: 0.05,
-          bevelSegments: 6
+          bevelSegments: 8,
+          curveSegments: 24
         });
         centerGeo.rotateY(Math.PI / 2);
         centerGeo.translate(-0.74, 0, 0);
-        addPart(car, centerGeo, greenPaint, 0, 0, 0);
+        addPart(car, centerGeo, paintMat, 0, 0, 0);
 
-        // Sculpted Front Fenders (Muscular arches over front wheels)
+        // Front Fenders
         const fFenderShape = new THREE.Shape();
         fFenderShape.moveTo(0.55, 0.22);
         fFenderShape.lineTo(0.68, 0.68);
@@ -985,13 +986,13 @@
           bevelEnabled: true,
           bevelThickness: 0.05,
           bevelSize: 0.03,
-          bevelSegments: 5
+          bevelSegments: 6
         });
         fFenderGeo.rotateY(Math.PI / 2);
-        addPart(car, fFenderGeo, greenPaint, 0.66, 0, 0);
-        addPart(car, fFenderGeo, greenPaint, -0.94, 0, 0);
+        addPart(car, fFenderGeo, paintMat, 0.66, 0, 0);
+        addPart(car, fFenderGeo, paintMat, -0.94, 0, 0);
 
-        // Muscular Rear Haunches (Wide rear fenders over rear wheels)
+        // Rear Haunches
         const rFenderShape = new THREE.Shape();
         rFenderShape.moveTo(-2.16, 0.24);
         rFenderShape.lineTo(-2.12, 0.76);
@@ -1005,21 +1006,21 @@
           bevelEnabled: true,
           bevelThickness: 0.06,
           bevelSize: 0.04,
-          bevelSegments: 5
+          bevelSegments: 6
         });
         rFenderGeo.rotateY(Math.PI / 2);
-        addPart(car, rFenderGeo, greenPaint, 0.68, 0, 0);
-        addPart(car, rFenderGeo, greenPaint, -1.02, 0, 0);
+        addPart(car, rFenderGeo, paintMat, 0.68, 0, 0);
+        addPart(car, rFenderGeo, paintMat, -1.02, 0, 0);
 
-        // Front Bumper Air Intake Cavity & Sharp Splitter (Flush inside nose)
+        // Front Bumper Intake & Splitter
         addPart(car, new THREE.BoxGeometry(1.86, 0.19, 0.24), darkVentMat, 0, 0.28, 2.02);
         addPart(car, new THREE.BoxGeometry(1.98, 0.045, 0.26), carbonMat, 0, 0.175, 2.08);
         [-0.46, 0.46].forEach((x) => {
-          addPart(car, new THREE.BoxGeometry(0.11, 0.18, 0.22), greenPaint, x, 0.28, 2.09, 0.15, 0, x > 0 ? -0.4 : 0.4);
+          addPart(car, new THREE.BoxGeometry(0.11, 0.18, 0.22), paintMat, x, 0.28, 2.09, 0.15, 0, x > 0 ? -0.4 : 0.4);
         });
         addPart(car, new THREE.CylinderGeometry(0.045, 0.045, 0.012, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 }), 0, 0.42, 1.98, 0.32, 0, 0);
 
-        // Flush Y-Shaped LED Headlights (Tucked cleanly inside front fender pockets)
+        // Flush Y-Shaped LED Headlights
         [-0.72, 0.72].forEach((x) => {
           const side = Math.sign(x);
           addPart(car, new THREE.BoxGeometry(0.36, 0.09, 0.26), darkVentMat, x, 0.49, 1.78, 0.22, -side * 0.24, 0);
@@ -1028,22 +1029,22 @@
           addPart(car, new THREE.BoxGeometry(0.17, 0.02, 0.03), drlMat, x + side * 0.11, 0.435, 1.90, 0, -side * 0.35, -side * 0.52);
         });
 
-        // Sleek Tinted Glass Canopy
+        // Glass Canopy & Carbon Roof
         addPart(car, new THREE.BoxGeometry(1.36, 0.04, 1.08), glassMat, 0, 0.87, 0.62, 0.41, 0, 0);
-        addPart(car, new THREE.BoxGeometry(1.32, 0.04, 0.72), greenPaint, 0, 1.08, -0.14);
+        addPart(car, new THREE.BoxGeometry(1.32, 0.04, 0.72), carbonMat, 0, 1.08, -0.14);
         addPart(car, new THREE.BoxGeometry(1.38, 0.25, 1.06), glassMat, 0, 0.89, -0.12);
         addPart(car, new THREE.BoxGeometry(1.26, 0.06, 0.96), carbonMat, 0, 0.86, -1.22, -0.16, 0, 0);
 
-        // Side Air Intakes & Aero Mirrors
+        // Side Aero Blades & Mirrors
         [-0.96, 0.96].forEach((x) => {
           const side = Math.sign(x);
           addPart(car, new THREE.BoxGeometry(0.14, 0.38, 0.66), darkVentMat, side * 0.86, 0.56, -0.52);
-          addPart(car, new THREE.BoxGeometry(0.06, 0.38, 0.32), greenPaint, side * 0.95, 0.56, -0.36, 0, side * 0.22, -side * 0.2);
+          addPart(car, new THREE.BoxGeometry(0.06, 0.38, 0.32), paintMat, side * 0.95, 0.56, -0.36, 0, side * 0.22, -side * 0.2);
           addPart(car, new THREE.BoxGeometry(0.13, 0.03, 0.04), carbonMat, side * 0.86, 0.77, 0.42);
           addPart(car, new THREE.BoxGeometry(0.17, 0.075, 0.13), carbonMat, side * 0.96, 0.79, 0.42, 0, -side * 0.2, 0);
         });
 
-        // Rear Carbon Diffuser, Twin Hex Exhausts & Y-Taillights
+        // Rear Diffuser, Hex Exhausts & Taillights
         addPart(car, new THREE.BoxGeometry(1.88, 0.26, 0.16), carbonMat, 0, 0.32, -2.18);
         [-0.68, 0.68].forEach((x) => {
           addPart(car, new THREE.BoxGeometry(0.38, 0.03, 0.04), tailMat, x, 0.70, -2.19);
@@ -1055,19 +1056,19 @@
           car.add(tip);
         });
 
-        // High-Poly Diamond-Cut Alloy Wheel Builder
+        // High-Poly Diamond-Cut Alloy Wheels (64-seg tires, 48-seg barrel, 64-seg lip)
         function createRevueltoWheel(r, w) {
           const wheel = new THREE.Group();
 
-          const tireGeo = new THREE.CylinderGeometry(r, r, w, 32);
+          const tireGeo = new THREE.CylinderGeometry(r, r, w, 64);
           tireGeo.rotateZ(Math.PI / 2);
           wheel.add(new THREE.Mesh(tireGeo, tireRubber));
 
-          const barrelGeo = new THREE.CylinderGeometry(r * 0.77, r * 0.77, w + 0.01, 24);
+          const barrelGeo = new THREE.CylinderGeometry(r * 0.77, r * 0.77, w + 0.01, 48);
           barrelGeo.rotateZ(Math.PI / 2);
           wheel.add(new THREE.Mesh(barrelGeo, carbonMat));
 
-          const discGeo = new THREE.CylinderGeometry(r * 0.56, r * 0.56, w * 0.38, 24);
+          const discGeo = new THREE.CylinderGeometry(r * 0.56, r * 0.56, w * 0.38, 36);
           discGeo.rotateZ(Math.PI / 2);
           wheel.add(new THREE.Mesh(discGeo, silverAlloy));
 
@@ -1080,13 +1081,12 @@
             const s1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.025, r * 0.048, r * 0.74), silverAlloy);
             s1.rotation.x = a + 0.15;
             wheel.add(s1);
-
             const s2 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.025, r * 0.048, r * 0.74), silverAlloy);
             s2.rotation.x = a - 0.15;
             wheel.add(s2);
           }
 
-          const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.77, 0.016, 12, 36), silverAlloy);
+          const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.77, 0.016, 16, 64), silverAlloy);
           lip.rotation.y = Math.PI / 2;
           lip.position.x = w * 0.5 + 0.005;
           wheel.add(lip);
