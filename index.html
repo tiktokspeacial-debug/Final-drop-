@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Complete Build (GLB Loader + PBR Reflections)</title>
+  <title>Kota Turbo 3D - Complete Fixed Build (GLB + DRACO + PBR)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -74,7 +74,7 @@
     .menu-btn {
       background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56,189,248,0.45);
       color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 800;
-      text-align: left; cursor: pointer; min-width: 175px; backdrop-filter: blur(6px);
+      text-align: left; cursor: pointer; min-width: 185px; backdrop-filter: blur(6px);
     }
     .menu-btn.active {
       background: #0284c7; border-color: #7dd3fc; box-shadow: 0 0 12px rgba(56,189,248,0.5);
@@ -227,7 +227,7 @@
       position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
       background: #16a34a; color: #fff; padding: 8px 18px; border-radius: 999px;
       font-weight: 800; font-size: 14px; z-index: 95; display: none;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.6); text-align: center; max-width: 90%;
     }
   </style>
 </head>
@@ -243,23 +243,22 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>HIGH-POLY GLB LOADER + PBR REFLECTIONS</p>
+      <p>GLB + DRACO + PBR REFLECTIONS (FIXED)</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v101.0 (Real GLB Loader + RoomEnvironment PBR)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v102.0 (DRACO + GLB + Real Reflections)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Real GLB Models • Lamborghini PBR • Bugatti Chiron • Thar • Fortuner</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Real GLB/DRACO Models • Lamborghini PBR • Bugatti • Thar • Fortuner</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
 
   <div id="toast"></div>
 
-  <!-- Hidden file input for loading real .GLB/.GLTF cars -->
   <input type="file" id="glbFileInput" accept=".glb,.gltf" style="display:none;" />
 
   <div id="lobby">
@@ -324,8 +323,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Real .GLB / .GLTF Car Loader Active!</b>
-          <span style="color:#fde047;">Left menu mein <b>"📦 Load .GLB Car (Real)"</b> button se Sketchfab se download ki hui koi bhi asli Lamborghini Revuelto ya Bugatti .glb file load karein aur seedha Kota Road par chalayein!</span>
+          <b>1. DRACO + Real .GLB Car Loader Active!</b>
+          <span style="color:#fde047;">Ab compressed aur uncompressed dono tarah ki <b>.glb / .gltf</b> cars "📦 Load .GLB Car (Real)" button se load hongi!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -376,9 +375,10 @@
     </div>
   </div>
 
-  <!-- Three.js r128 + GLTFLoader + RoomEnvironment for Real Reflections -->
+  <!-- Three.js r128 + GLTFLoader + DRACOLoader + RoomEnvironment -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 
   <script>
@@ -399,7 +399,6 @@
       const BASE_RATE = 34;
       let wireModeOn = false;
 
-      // Custom loaded .GLB model storage
       let customGLBTemplate = null;
       let customGLBName = "Custom .GLB Car";
       let useCustomGLB = false;
@@ -501,7 +500,8 @@
       function showToast(msg) {
         const t = document.getElementById("toast");
         t.textContent = msg; t.style.display = "block";
-        setTimeout(() => { t.style.display = "none"; }, 2400);
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
       }
 
       function applyWireframe(rootGroup) {
@@ -565,7 +565,6 @@
       renderer.toneMappingExposure = 1.18;
       document.body.appendChild(renderer.domElement);
 
-      // REAL REFLECTIONS (RoomEnvironment for shiny clearcoat car paint)
       if (typeof THREE.RoomEnvironment !== "undefined") {
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
         scene.environment = pmremGenerator.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
@@ -598,48 +597,48 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // GLTF/GLB LOADER LOGIC
+      // GLTF + DRACO LOADER SETUP
       const gltfLoader = (typeof THREE.GLTFLoader !== "undefined") ? new THREE.GLTFLoader() : null;
+      if (gltfLoader && typeof THREE.DRACOLoader !== "undefined") {
+        const dracoLoader = new THREE.DRACOLoader();
+        dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.6/");
+        gltfLoader.setDRACOLoader(dracoLoader);
+      }
 
       function prepareLoadedGLB(carModel, overrideColorHex) {
         const wrapper = new THREE.Group();
         const clone = carModel.clone(true);
 
-        // Auto-Scale to ~4.6 units length
         const box = new THREE.Box3().setFromObject(clone);
         const size = box.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
         clone.scale.setScalar(4.6 / maxDim);
 
-        // Auto-Center and align bottom to y = 0
         const newBox = new THREE.Box3().setFromObject(clone);
         const center = newBox.getCenter(new THREE.Vector3());
         clone.position.x -= center.x;
         clone.position.z -= center.z;
         clone.position.y -= newBox.min.y;
 
-        // Upgrade paint materials to glossy clearcoat PBR
         clone.traverse((child) => {
           if (child.isMesh && child.material) {
             child.castShadow = true;
             child.receiveShadow = true;
             const matName = (child.material.name || "").toLowerCase();
             if (matName.includes("paint") || matName.includes("body") || matName.includes("carpaint") || matName.includes("exterior")) {
-              const newMat = new THREE.MeshPhysicalMaterial({
+              child.material = new THREE.MeshPhysicalMaterial({
                 color: overrideColorHex !== undefined ? new THREE.Color(overrideColorHex) : child.material.color,
                 metalness: 0.85,
                 roughness: 0.12,
                 clearcoat: 1.0,
                 clearcoatRoughness: 0.05
               });
-              child.material = newMat;
             }
           }
         });
 
         wrapper.add(clone);
 
-        // Attach nitro flames
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
         const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 16), flameMat);
         flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.42, 0.36, 2.45); flameL.visible = false;
@@ -656,12 +655,13 @@
         const file = e.target.files[0];
         if (!file) return;
         if (!gltfLoader) {
-          showToast("GLTFLoader load nahi hua, internet check karein.");
+          showToast("❌ GLTFLoader CDN se load nahi hua. Internet check karein.");
           return;
         }
         customGLBName = file.name.replace(/\.(glb|gltf)$/i, "");
-        showToast("⏳ Loading " + file.name + "...");
+        showToast("⏳ Reading " + file.name + "...");
         const objectURL = URL.createObjectURL(file);
+
         gltfLoader.load(
           objectURL,
           (gltf) => {
@@ -669,12 +669,17 @@
             useCustomGLB = true;
             saveState();
             refreshLobbyCar();
-            showToast("✅ Real 3D Car Loaded: " + customGLBName);
+            showToast("✅ Loaded: " + customGLBName);
           },
-          undefined,
+          (xhr) => {
+            if (xhr.total > 0) {
+              const pct = Math.round((xhr.loaded / xhr.total) * 100);
+              showToast("⏳ Loading: " + pct + "%");
+            }
+          },
           (err) => {
-            console.error(err);
-            showToast("❌ GLB file load karne mein error aaya!");
+            console.error("GLB Error:", err);
+            showToast("❌ Load Failed: " + (err.message || "File corrupt ya unsupported hai"));
           }
         );
       });
@@ -813,7 +818,6 @@
         [-0.68, 0.68].forEach(x => {
           addBox(root, 0.34, 0.14, 0.08, m.hl, x, 0.78, -1.88);
           addBox(root, 0.34, 0.16, 0.08, m.tl, x, 0.82, 1.88);
-          addBox(root, 0.16, 0.09, 0.12, m.paint, x > 0 ? 0.96 : -0.96, 1.0, -0.45);
         });
         attachWheelsAndNitro(root, 0.92, 0.38, -1.18, 1.18, 0xe11d48, 5, 0.32, 2.1);
         return root;
@@ -902,10 +906,6 @@
         addBox(root, 1.92, 0.5, 4.65, m.paint, 0, 0.6, 0);
         addBox(root, 1.66, 0.48, 2.28, m.glass, 0, 1.08, 0.22);
         addBox(root, 1.56, 0.06, 1.58, m.paint, 0, 1.34, 0.22);
-        [-0.72, 0.72].forEach(x => {
-          addBox(root, 0.38, 0.11, 0.08, m.hl, x, 0.72, -2.33);
-          addBox(root, 0.42, 0.12, 0.08, m.tl, x, 0.76, 2.33);
-        });
         attachWheelsAndNitro(root, 0.96, 0.41, -1.4, 1.4, 0x22c55e, 5, 0.34, 2.55);
         return root;
       }
@@ -915,7 +915,6 @@
         addBox(root, 1.98, 0.48, 4.7, m.paint, 0, 0.58, 0);
         addBox(root, 1.66, 0.48, 2.2, m.glass, 0, 1.08, 0.22);
         addBox(root, 1.56, 0.06, 1.5, m.carbon, 0, 1.34, 0.22);
-        [-0.22, 0.22].forEach(kx => addBox(root, 0.36, 0.32, 0.08, m.dark, kx, 0.56, -2.36));
         attachWheelsAndNitro(root, 1.0, 0.42, -1.42, 1.42, 0x1d4ed8, 10, 0.34, 2.6);
         return root;
       }
