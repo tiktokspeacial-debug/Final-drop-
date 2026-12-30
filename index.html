@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Complete Fixed Build (GLB + DRACO + PBR)</title>
+  <title>Kota Turbo 3D - Permanent Veneno GLB + PBR Reflections</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -74,13 +74,10 @@
     .menu-btn {
       background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56,189,248,0.45);
       color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 800;
-      text-align: left; cursor: pointer; min-width: 185px; backdrop-filter: blur(6px);
+      text-align: left; cursor: pointer; min-width: 175px; backdrop-filter: blur(6px);
     }
     .menu-btn.active {
       background: #0284c7; border-color: #7dd3fc; box-shadow: 0 0 12px rgba(56,189,248,0.5);
-    }
-    .menu-btn.glb-btn {
-      background: linear-gradient(135deg, #065f46, #047857); border-color: #34d399; color: #ecfdf5;
     }
     .menu-btn:active { transform: scale(0.96); }
     .right-panel {
@@ -243,23 +240,21 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GLB + DRACO + PBR REFLECTIONS (FIXED)</p>
+      <p>PERMANENT VENENO GLB • PBR REFLECTIONS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v102.0 (DRACO + GLB + Real Reflections)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v103.0 (Permanent lamborghini_venevo.glb)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Real GLB/DRACO Models • Lamborghini PBR • Bugatti • Thar • Fortuner</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Lamborghini Veneno GLB • Bugatti • Thar • Fortuner</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
 
   <div id="toast"></div>
-
-  <input type="file" id="glbFileInput" accept=".glb,.gltf" style="display:none;" />
 
   <div id="lobby">
     <div class="top-bar">
@@ -268,7 +263,6 @@
     </div>
 
     <div class="left-menu">
-      <button class="menu-btn glb-btn" onclick="document.getElementById('glbFileInput').click()">📦 Load .GLB Car (Real)</button>
       <button class="menu-btn" onclick="openModal('shopModal')">🚗 Car Shop (14)</button>
       <button class="menu-btn" id="wireBtn" onclick="toggleWireframe()">🕸️ Wireframe: OFF</button>
       <button class="menu-btn" onclick="openModal('eventModal')">🏆 Events</button>
@@ -297,7 +291,7 @@
   <div class="modal" id="shopModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🚗 Car Shop (14 Cars + Custom .GLB Slot)</h3>
+        <h3>🚗 Car Shop (14 Cars — Veneno Permanent)</h3>
         <button class="close-btn" onclick="closeModal('shopModal')">Close</button>
       </div>
       <div class="shop-grid" id="shopGrid"></div>
@@ -323,8 +317,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. DRACO + Real .GLB Car Loader Active!</b>
-          <span style="color:#fde047;">Ab compressed aur uncompressed dono tarah ki <b>.glb / .gltf</b> cars "📦 Load .GLB Car (Real)" button se load hongi!</span>
+          <b>1. Lamborghini Veneno Permanent Setup!</b>
+          <span style="color:#fde047;">Car Shop mein <b>Lamborghini</b> slot par <code>./lamborghini_venevo.glb</code> permanent auto-load set hai.</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -375,7 +369,6 @@
     </div>
   </div>
 
-  <!-- Three.js r128 + GLTFLoader + DRACOLoader + RoomEnvironment -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
@@ -398,10 +391,6 @@
 
       const BASE_RATE = 34;
       let wireModeOn = false;
-
-      let customGLBTemplate = null;
-      let customGLBName = "Custom .GLB Car";
-      let useCustomGLB = false;
 
       const wireOverlayMat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
@@ -445,7 +434,7 @@
         { id: 8,  name: "Audi R8",                price: 8000,  color: 0xdc2626, top: 84, accel: 36, model: "audi" },
         { id: 9,  name: "Mercedes AMG",           price: 9000,  color: 0x64748b, top: 86, accel: 37, model: "amg" },
         { id: 10, name: "Porsche 911",            price: 10000, color: 0xeab308, top: 88, accel: 38, model: "porsche" },
-        { id: 11, name: "Lamborghini",            price: 11000, color: 0xff5500, top: 92, accel: 40, model: "lambo", rare: true },
+        { id: 11, name: "Lamborghini Veneno",     price: 11000, color: 0xff5500, top: 92, accel: 40, model: "lambo", rare: true },
         { id: 12, name: "Ferrari F8",             price: 12000, color: 0xb91c1c, top: 92, accel: 40, model: "ferrari", rare: true },
         { id: 13, name: "Bugatti Chiron",         price: 13000, color: 0x0c54b8, top: 96, accel: 42, model: "bugatti", rare: true }
       ];
@@ -489,12 +478,8 @@
         localStorage.setItem("fortuner_badge_idx", fortunerBadgeIdx);
         document.getElementById("coinTxt").textContent = coins;
         document.getElementById("hudCoins").textContent = coins;
-        if (useCustomGLB && customGLBTemplate) {
-          document.getElementById("selCarName").textContent = "📦 " + customGLBName + " (REAL GLB)";
-        } else {
-          const c = CARS[selectedCarId] || CARS[0];
-          document.getElementById("selCarName").textContent = c.name + (c.price === 0 ? " (FREE)" : "");
-        }
+        const c = CARS[selectedCarId] || CARS[0];
+        document.getElementById("selCarName").textContent = c.name + (c.price === 0 ? " (FREE)" : "");
       };
 
       function showToast(msg) {
@@ -597,13 +582,16 @@
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
 
-      // GLTF + DRACO LOADER SETUP
+      // GLTF + DRACO LOADER FOR PERMANENT lamborghini_venevo.glb
       const gltfLoader = (typeof THREE.GLTFLoader !== "undefined") ? new THREE.GLTFLoader() : null;
       if (gltfLoader && typeof THREE.DRACOLoader !== "undefined") {
         const dracoLoader = new THREE.DRACOLoader();
         dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.6/");
         gltfLoader.setDRACOLoader(dracoLoader);
       }
+
+      let venenoGLBTemplate = null;
+      let venenoLoading = false;
 
       function prepareLoadedGLB(carModel, overrideColorHex) {
         const wrapper = new THREE.Group();
@@ -651,38 +639,27 @@
         return wrapper;
       }
 
-      document.getElementById("glbFileInput").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (!gltfLoader) {
-          showToast("❌ GLTFLoader CDN se load nahi hua. Internet check karein.");
-          return;
-        }
-        customGLBName = file.name.replace(/\.(glb|gltf)$/i, "");
-        showToast("⏳ Reading " + file.name + "...");
-        const objectURL = URL.createObjectURL(file);
-
+      function loadVenenoPermanent() {
+        if (venenoGLBTemplate || venenoLoading || !gltfLoader) return;
+        venenoLoading = true;
         gltfLoader.load(
-          objectURL,
+          "./lamborghini_venevo.glb",
           (gltf) => {
-            customGLBTemplate = gltf.scene;
-            useCustomGLB = true;
-            saveState();
-            refreshLobbyCar();
-            showToast("✅ Loaded: " + customGLBName);
-          },
-          (xhr) => {
-            if (xhr.total > 0) {
-              const pct = Math.round((xhr.loaded / xhr.total) * 100);
-              showToast("⏳ Loading: " + pct + "%");
+            venenoGLBTemplate = gltf.scene;
+            venenoLoading = false;
+            if ((CARS[selectedCarId] || {}).model === "lambo") {
+              refreshLobbyCar();
             }
+            showToast("✅ Lamborghini Veneno 3D Model Ready!");
           },
+          undefined,
           (err) => {
-            console.error("GLB Error:", err);
-            showToast("❌ Load Failed: " + (err.message || "File corrupt ya unsupported hai"));
+            venenoLoading = false;
+            console.warn("Veneno GLB fallback active (procedural model used):", err);
           }
         );
-      });
+      }
+      loadVenenoPermanent();
 
       function createFrontTextTexture(text, fontSize, color) {
         const c = document.createElement("canvas"); c.width = 512; c.height = 96;
@@ -815,10 +792,6 @@
         addBox(root, 1.56, 0.08, 1.85, m.paint, 0, 1.42, 0.34);
         addBox(root, 1.48, 0.08, 0.32, m.dark, 0, 1.46, 1.38);
         addBox(root, 1.02, 0.28, 0.08, m.dark, 0, 0.62, -1.89);
-        [-0.68, 0.68].forEach(x => {
-          addBox(root, 0.34, 0.14, 0.08, m.hl, x, 0.78, -1.88);
-          addBox(root, 0.34, 0.16, 0.08, m.tl, x, 0.82, 1.88);
-        });
         attachWheelsAndNitro(root, 0.92, 0.38, -1.18, 1.18, 0xe11d48, 5, 0.32, 2.1);
         return root;
       }
@@ -857,8 +830,6 @@
         const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.98, 0.48, 4), m.glass);
         cab.rotation.y = Math.PI / 4; cab.scale.set(1.18, 1, 1.85); cab.position.set(0, 1.06, 0.18); root.add(cab);
         addBox(root, 1.42, 0.05, 1.48, m.paint, 0, 1.3, 0.18);
-        addBox(root, 1.86, 0.06, 0.08, m.hl, 0, 0.78, -2.28);
-        addBox(root, 1.86, 0.07, 0.08, m.tl, 0, 0.82, 2.28);
         attachWheelsAndNitro(root, 0.96, 0.4, -1.36, 1.36, 0xe11d48, 5, 0.34, 2.5);
         return root;
       }
@@ -869,11 +840,6 @@
         addBox(root, 1.94, 0.12, 1.42, m.paint, 0, 1.12, -1.32);
         addBox(root, 1.72, 0.56, 2.55, m.glass, 0, 1.38, 0.28);
         addBox(root, 1.62, 0.07, 2.25, m.paint, 0, 1.68, 0.32);
-        [-0.68, 0.68].forEach(x => {
-          addBox(root, 0.38, 0.06, 0.08, m.hl, x, 1.04, -2.28);
-          addBox(root, 0.22, 0.18, 0.08, m.hl, x, 0.76, -2.28);
-        });
-        addBox(root, 1.92, 0.08, 0.08, m.tl, 0, 1.02, 2.28);
         attachWheelsAndNitro(root, 1.0, 0.46, -1.36, 1.36, 0x0284c7, 5, 0.44, 2.5);
         return root;
       }
@@ -949,6 +915,12 @@
       }
 
       function buildLamborghini(spec) {
+        // Permanent Veneno GLB (if loaded), otherwise safe procedural fallback
+        if (venenoGLBTemplate) {
+          return prepareLoadedGLB(venenoGLBTemplate, carCustomColors[spec.id]);
+        }
+        loadVenenoPermanent();
+
         const root = new THREE.Group();
         const car = new THREE.Group(); car.rotation.y = Math.PI; root.add(car);
         const bodyColor = getCarBodyColor(spec);
@@ -1013,9 +985,6 @@
       }
 
       function buildCarMesh(spec) {
-        if (useCustomGLB && customGLBTemplate) {
-          return prepareLoadedGLB(customGLBTemplate, carCustomColors[spec.id]);
-        }
         let mesh;
         switch (spec.model) {
           case "cyber":    mesh = buildCybertruck(spec); break;
@@ -1200,9 +1169,7 @@
         if (document.getElementById("modeSelect").value !== "multi") return;
         for (let i = 0; i < 6; i++) {
           const spec = CARS[(i * 2 + 1) % CARS.length];
-          const oldFlag = useCustomGLB; useCustomGLB = false;
           const m = buildCarMesh(spec);
-          useCustomGLB = oldFlag;
           const startZ = Z_GATE - 200 - i * 1300;
           m.position.set(i % 2 === 0 ? 7 : -7, 0.3, startZ);
           cityGroup.add(m);
@@ -1233,7 +1200,7 @@
       function renderUniversalCustomizer() {
         const spec = CARS[selectedCarId] || CARS[0];
         const currentHex = getCarBodyColor(spec);
-        document.getElementById("customCarTitle").textContent = useCustomGLB ? customGLBName.toUpperCase() : spec.name.toUpperCase();
+        document.getElementById("customCarTitle").textContent = spec.name.toUpperCase();
         const matched = CAR_COLOR_PALETTE.find(p => p.hex === currentHex);
         document.getElementById("activeBodyColorName").textContent = matched ? matched.name : "Custom Default";
 
@@ -1244,13 +1211,13 @@
           btn.innerHTML = `<span class="swatch-dot" style="background:${col.css};"></span><span>${col.name}</span>`;
           btn.onclick = () => {
             carCustomColors[spec.id] = col.hex; saveState(); refreshLobbyCar(); renderShop();
-            showToast(`${useCustomGLB ? customGLBName : spec.name}: ${col.name}`);
+            showToast(`${spec.name}: ${col.name}`);
           };
           bodyWrap.appendChild(btn);
         });
 
         const badgeRow = document.getElementById("fortunerBadgeRow");
-        if (!useCustomGLB && spec.model === "fortuner") {
+        if (spec.model === "fortuner") {
           badgeRow.style.display = "block";
           document.getElementById("activeBadgeColorName").textContent = FORTUNER_BADGE_COLORS[fortunerBadgeIdx].name;
           const badgeWrap = document.getElementById("badgeColorSwatches"); badgeWrap.innerHTML = "";
@@ -1267,7 +1234,7 @@
       function renderShop() {
         const grid = document.getElementById("shopGrid"); grid.innerHTML = "";
         CARS.forEach(c => {
-          const owned = ownedCars.includes(c.id), sel = !useCustomGLB && selectedCarId === c.id;
+          const owned = ownedCars.includes(c.id), sel = selectedCarId === c.id;
           const div = document.createElement("div"); div.className = "car-card" + (c.rare ? " rare" : "");
           div.innerHTML = `<b style="font-size:14px;">${c.name}</b><span style="font-size:12px;color:#94a3b8;">Top Speed: ${Math.floor(c.top * 3.6)} KM/H</span><span style="font-size:13px;color:#facc15;font-weight:800;">${c.price === 0 ? "FREE" : "🪙 " + c.price}</span>`;
           const btn = document.createElement("button");
@@ -1275,8 +1242,8 @@
           else if (owned) { btn.textContent = "SELECT"; btn.className = "owned"; }
           else { btn.textContent = "BUY"; }
           btn.onclick = () => {
-            if (owned) { useCustomGLB = false; selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); }
-            else if (coins >= c.price) { coins -= c.price; ownedCars.push(c.id); useCustomGLB = false; selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); showToast(`${c.name} Unlocked!`); }
+            if (owned) { selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); }
+            else if (coins >= c.price) { coins -= c.price; ownedCars.push(c.id); selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); showToast(`${c.name} Unlocked!`); }
             else { showToast(`Need ${c.price - coins} more coins!`); }
           };
           div.appendChild(btn); grid.appendChild(div);
