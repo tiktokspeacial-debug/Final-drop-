@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Toyota Fortuner 3D</title>
+  <title>Kota Turbo 3D - Toyota Fortuner & Mahindra Thar 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -238,16 +238,16 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>GOBARIYA UNDERPASS • TOYOTA FORTUNER 3D</p>
+      <p>GOBARIYA UNDERPASS • TOYOTA FORTUNER & THAR 3D</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.45 (Terzo Millennio White & Blue)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v99.43 (High-Poly PBR Thar Integrated)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Terzo Millennio White/Blue • Gobariya Corridor</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Toyota Fortuner 3D • Mahindra Thar PBR • Solid Underpass</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
@@ -314,12 +314,12 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Toyota Fortuner 3D SUV Drive</b>
-          <span style="color:#fde047;">Customize 7 body colors & 7 FORTUNER badge colors (Black & White compulsory) in Car Shop and drive across Kota Corridor!</span>
+          <b>1. Toyota Fortuner 3D & Mahindra Thar PBR</b>
+          <span style="color:#fde047;">Drive the all-new High-Poly PBR Mahindra Thar (7-slat grille, LED DRLs, Mud-Terrain wheels) or customize Toyota Fortuner in Car Shop!</span>
         </div>
         <div class="car-card">
-          <b>2. Lamborghini Terzo Millennio (White & Blue)</b>
-          <span style="color:#38bdf8;">Pearl White body + Royal Blue aero kit + glowing Electric Blue wheel accents unlocked in Car Shop!</span>
+          <b>2. 2x Speed & 3 Camera Views</b>
+          <span style="color:#94a3b8;">2x स्पीड और 📷 CAM बटन से Full View का मज़ा लें (+500 Coins)!</span>
         </div>
       </div>
     </div>
@@ -407,7 +407,7 @@
       const CARS = [
         { id: 0, name: "Tesla Cybertruck", price: 0, color: 0xb0b8c4, top: 68, accel: 28, cyber: true },
         { id: 1, name: "Swift Sport", price: 1000, color: 0xe11d48, top: 70, accel: 29 },
-        { id: 2, name: "Mahindra Thar", price: 2000, color: 0x18181b, top: 72, accel: 30 },
+        { id: 2, name: "Mahindra Thar", price: 2000, color: 0xb91c1c, top: 72, accel: 30, thar: true, rare: true },
         { id: 3, name: "Verna Turbo", price: 3000, color: 0xf1f5f9, top: 74, accel: 31 },
         { id: 4, name: "Tata Harrier", price: 4000, color: 0x0284c7, top: 76, accel: 32 },
         { id: 5, name: "Toyota Fortuner", price: 5000, color: 0x946a43, top: 82, accel: 35, fortuner: true, rare: true },
@@ -416,7 +416,7 @@
         { id: 8, name: "Audi R8", price: 8000, color: 0xdc2626, top: 84, accel: 36 },
         { id: 9, name: "Mercedes AMG", price: 9000, color: 0x64748b, top: 86, accel: 37 },
         { id: 10, name: "Porsche 911", price: 10000, color: 0xeab308, top: 88, accel: 38 },
-        { id: 11, name: "Lamborghini Terzo Millennio", price: 11000, color: 0xf8fafc, top: 92, accel: 40, terzo: true, rare: true },
+        { id: 11, name: "Lamborghini", price: 11000, color: 0xea580c, top: 90, accel: 39 },
         { id: 12, name: "Ferrari F8", price: 12000, color: 0xb91c1c, top: 92, accel: 40 },
         { id: 13, name: "Bugatti Chiron", price: 13000, color: 0x1e40af, top: 94, accel: 41 }
       ];
@@ -603,268 +603,251 @@
         return texture;
       }
 
-      function createWhiteBluePatternTexture() {
-        const canvas = document.createElement("canvas");
-        canvas.width = 64;
-        canvas.height = 64;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "rgb(241, 245, 249)";
-        ctx.fillRect(0, 0, 64, 64);
-        for (let y = 0; y < 64; y += 8) {
-          for (let x = 0; x < 64; x += 8) {
-            ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? "rgb(255, 255, 255)" : "rgb(226, 232, 240)";
-            ctx.fillRect(x, y, 8, 8);
-          }
-        }
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(16, 16);
-        return tex;
-      }
-      const terzoWhiteMap = createWhiteBluePatternTexture();
-      let terzoGlowMats = [];
-
-      function buildTerzoMillennioMesh() {
+      function buildMahindraTharMesh(spec) {
         const root = new THREE.Group();
-        const car = new THREE.Group();
-        // Align front (+Z) with game forward (-Z)
-        car.rotation.y = Math.PI;
-        root.add(car);
+        root.name = "mahindra_thar_pbr";
 
-        // ==========================================
-        // WHITE & BLUE PBR MATERIALS (r128 Compatible)
-        // ==========================================
-        const bodyPaintMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(248, 250, 252)"),     // Pearl White
-          metalness: 0.45,
+        // Rotate PI so front (+Z in original Thar code) faces -Z (game forward direction)
+        const thar = new THREE.Group();
+        thar.rotation.y = Math.PI;
+        root.add(thar);
+
+        const paintMat = new THREE.MeshPhysicalMaterial({
+          color: spec.color || 0xb91c1c, // Rage Red
+          metalness: 0.55,
           roughness: 0.22,
-          map: terzoWhiteMap,
-          bumpMap: terzoWhiteMap,
-          bumpScale: 0.004
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08
         });
 
-        const blueAeroMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(29, 78, 216)"),      // Royal Blue Aero / Carbon
-          metalness: 0.65,
-          roughness: 0.28
+        const matteBlackMat = new THREE.MeshStandardMaterial({
+          color: 0x1a1d22,
+          roughness: 0.82,
+          metalness: 0.12
         });
 
-        const glassMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(15, 23, 42)"),       // Deep Blue-Black Canopy
+        const hardTopMat = new THREE.MeshStandardMaterial({
+          color: 0x14161a,
+          roughness: 0.68,
+          metalness: 0.15
+        });
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x0b1320,
+          metalness: 0.1,
+          roughness: 0.06,
+          transparent: true,
+          opacity: 0.85,
+          reflectivity: 0.9
+        });
+
+        const alloyMat = new THREE.MeshStandardMaterial({
+          color: 0x2e3238,
           metalness: 0.85,
-          roughness: 0.06
+          roughness: 0.25
         });
 
-        const blueGlowMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(56, 189, 248)"),     // Electric Sky Blue Glow
-          emissive: new THREE.Color("rgb(2, 132, 199)"),
-          emissiveIntensity: 2.1,
-          metalness: 0.65,
-          roughness: 0.22
-        });
-        terzoGlowMats.push(blueGlowMat);
-
-        const towHookMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(37, 99, 235)"),      // Cobalt Blue Tow Hooks
-          metalness: 0.72,
-          roughness: 0.24
+        const chromeMat = new THREE.MeshStandardMaterial({
+          color: 0xe5e7eb,
+          metalness: 0.95,
+          roughness: 0.12
         });
 
-        const headlightMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(240, 248, 255)"),    // Cool White LED
-          emissive: new THREE.Color("rgb(186, 230, 253)"),
-          emissiveIntensity: 3.0,
-          roughness: 0.1
-        });
-
-        const tireMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(20, 21, 23)"),       // Matte Rubber
-          roughness: 0.88,
+        const rubberMat = new THREE.MeshStandardMaterial({
+          color: 0x161618,
+          roughness: 0.92,
           metalness: 0.05
         });
 
-        const rimMat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("rgb(30, 58, 138)"),      // Metallic Deep Blue Rim
-          metalness: 0.88,
+        const headlightGlowMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xfff7db,
+          emissiveIntensity: 2.2,
+          roughness: 0.1
+        });
+
+        const indicatorMat = new THREE.MeshStandardMaterial({
+          color: 0xff8c00,
+          emissive: 0xff6a00,
+          emissiveIntensity: 1.1,
           roughness: 0.2
         });
 
-        // Lower Blue Chassis & Splitter
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 4.7), blueAeroMat);
-        chassis.position.set(0, 0.2, 0);
-        car.add(chassis);
-
-        const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.6), blueAeroMat);
-        splitter.position.set(0, 0.13, 2.25);
-        car.add(splitter);
-
-        // Sculpted Main Body (White)
-        const bodyShape = new THREE.Shape();
-        bodyShape.moveTo(-2.35, 0.22);
-        bodyShape.lineTo(-2.25, 0.72);
-        bodyShape.quadraticCurveTo(-1.7, 0.95, -0.9, 1.02);
-        bodyShape.quadraticCurveTo(0.1, 1.08, 0.85, 0.78);
-        bodyShape.lineTo(1.75, 0.56);
-        bodyShape.lineTo(2.38, 0.28);
-        bodyShape.lineTo(2.38, 0.18);
-        bodyShape.lineTo(-2.35, 0.18);
-
-        const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
-          depth: 1.56,
-          bevelEnabled: true,
-          bevelSegments: 5,
-          steps: 1,
-          bevelSize: 0.08,
-          bevelThickness: 0.14
-        });
-        bodyGeo.center();
-        const mainBody = new THREE.Mesh(bodyGeo, bodyPaintMat);
-        mainBody.rotation.y = -Math.PI / 2;
-        mainBody.position.set(0, 0.62, 0.02);
-        car.add(mainBody);
-
-        // Tinted Canopy / Windshield
-        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.82, 2.15, 24), glassMat);
-        canopy.rotation.x = Math.PI / 2;
-        canopy.scale.set(1.02, 1.0, 0.48);
-        canopy.position.set(0, 0.86, 0.35);
-        car.add(canopy);
-
-        // Fenders / Wheel Arches (White)
-        const archPositions = [
-          [-0.9, 0.42, 1.48],
-          [0.9, 0.42, 1.48],
-          [-0.92, 0.45, -1.42],
-          [0.92, 0.45, -1.42]
-        ];
-        archPositions.forEach(([x, y, z], idx) => {
-          const isRear = idx >= 2;
-          const arch = new THREE.Mesh(
-            new THREE.CylinderGeometry(isRear ? 0.5 : 0.46, isRear ? 0.52 : 0.48, 0.46, 28, 1, false, 0, Math.PI),
-            bodyPaintMat
-          );
-          arch.rotation.z = Math.PI / 2;
-          arch.position.set(x, y + 0.02, z);
-          car.add(arch);
+        const taillightMat = new THREE.MeshStandardMaterial({
+          color: 0xdc2626,
+          emissive: 0xb91c1c,
+          emissiveIntensity: 1.6,
+          roughness: 0.2
         });
 
-        // Side Aero Intakes & Glowing Blue Trim
-        [-0.98, 0.98].forEach((sideX) => {
-          const intake = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 1.15), blueAeroMat);
-          intake.position.set(sideX, 0.42, -0.35);
-          car.add(intake);
-
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.025, 0.55), blueGlowMat);
-          trim.position.set(sideX + Math.sign(sideX) * 0.08, 0.32, -0.85);
-          car.add(trim);
-        });
-
-        // Front Blue Tow Hooks
-        [-0.58, 0.58].forEach((x) => {
-          const hook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 12, 24), towHookMat);
-          hook.position.set(x, 0.25, 2.38);
-          car.add(hook);
-        });
-
-        // Y-Shaped LED Headlights
-        function addYHeadlight(side) {
-          const group = new THREE.Group();
-          const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.04), headlightMat);
-          bar1.position.set(side * 0.65, 0.53, 2.24);
-          bar1.rotation.y = side * -0.25;
-          bar1.rotation.z = side * 0.12;
-          group.add(bar1);
-
-          const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.04), headlightMat);
-          bar2.position.set(side * 0.8, 0.46, 2.2);
-          bar2.rotation.z = side * -0.75;
-          group.add(bar2);
-
-          const bar3 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.016, 0.03), headlightMat);
-          bar3.position.set(side * 0.55, 0.33, 2.33);
-          group.add(bar3);
-
-          car.add(group);
+        function addBox(parent, w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          mesh.position.set(x, y, z);
+          mesh.rotation.set(rx, ry, rz);
+          parent.add(mesh);
+          return mesh;
         }
-        addYHeadlight(-1);
-        addYHeadlight(1);
 
-        // Rear Wing (Blue)
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.04, 0.32), blueAeroMat);
-        wing.position.set(0, 0.96, -2.25);
-        wing.rotation.x = 0.12;
-        car.add(wing);
+        // Chassis / Underbody
+        addBox(thar, 1.72, 0.26, 3.8, matteBlackMat, 0, 0.58, 0);
 
-        [-0.55, 0.55].forEach((x) => {
-          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.18), blueAeroMat);
-          strut.position.set(x, 0.8, -2.2);
-          car.add(strut);
+        // Lower Main Body Tub
+        addBox(thar, 1.78, 0.62, 2.5, paintMat, 0, 0.98, -0.58);
+
+        // Hood / Bonnet (slightly sloped)
+        addBox(thar, 1.66, 0.5, 1.28, paintMat, 0, 1.02, 1.18);
+        // Bonnet raised center bulge
+        addBox(thar, 1.18, 0.08, 1.1, paintMat, 0, 1.29, 1.12);
+        // Hood latches
+        addBox(thar, 0.07, 0.06, 0.14, matteBlackMat, -0.82, 1.14, 1.56);
+        addBox(thar, 0.07, 0.06, 0.14, matteBlackMat, 0.82, 1.14, 1.56);
+
+        // Front Grille Panel
+        addBox(thar, 1.58, 0.48, 0.12, paintMat, 0, 1.02, 1.82);
+        // 7-Slat Iconic Thar Grille
+        for (let i = -3; i <= 3; i++) {
+          addBox(thar, 0.09, 0.34, 0.06, matteBlackMat, i * 0.14, 1.02, 1.87);
+        }
+
+        // Round LED Headlights
+        [-0.6, 0.6].forEach((side) => {
+          const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 24), matteBlackMat);
+          housing.rotation.x = Math.PI / 2;
+          housing.position.set(side, 1.04, 1.85);
+          thar.add(housing);
+
+          const drl = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.014, 12, 32), headlightGlowMat);
+          drl.position.set(side, 1.04, 1.895);
+          thar.add(drl);
+
+          const projector = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 20), headlightGlowMat);
+          projector.rotation.x = Math.PI / 2;
+          projector.position.set(side, 1.04, 1.885);
+          thar.add(projector);
+
+          // Fender Turn Indicators
+          addBox(thar, 0.18, 0.06, 0.06, indicatorMat, side > 0 ? 0.94 : -0.94, 0.96, 1.62);
         });
 
-        // Wheels with Electric Blue Glowing Segments (Steerable + Spinning)
-        const frontWheels = [];
-        const allWheels = [];
-        function createWheel(x, y, z, radius, width, isRightSide, isFront) {
-          const pivot = new THREE.Group();
-          pivot.position.set(x, y, z);
+        // Heavy Off-Road Front & Rear Bumpers
+        addBox(thar, 2.04, 0.24, 0.34, matteBlackMat, 0, 0.64, 1.94);
+        // Silver skid plate
+        addBox(thar, 1.0, 0.18, 0.12, chromeMat, 0, 0.56, 2.06, -0.35, 0, 0);
+        // Rear bumper
+        addBox(thar, 2.0, 0.24, 0.3, matteBlackMat, 0, 0.64, -1.94);
 
-          const wheelGroup = new THREE.Group();
-          const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 36), tireMat);
-          tire.rotation.z = Math.PI / 2;
-          wheelGroup.add(tire);
+        // Flared Wheel Arches (Front & Rear)
+        const archPositions = [
+          [-0.96, 0.88, 1.24], [0.96, 0.88, 1.24],
+          [-0.96, 0.88, -1.24], [0.96, 0.88, -1.24]
+        ];
+        archPositions.forEach(([x, y, z]) => {
+          addBox(thar, 0.26, 0.12, 0.98, matteBlackMat, x, y + 0.16, z);
+          addBox(thar, 0.24, 0.32, 0.16, matteBlackMat, x, y, z + 0.44);
+          addBox(thar, 0.24, 0.32, 0.16, matteBlackMat, x, y, z - 0.44);
+        });
 
-          const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.78, radius * 0.78, width + 0.01, 24), rimMat);
-          rim.rotation.z = Math.PI / 2;
-          wheelGroup.add(rim);
+        // Side Footsteps
+        addBox(thar, 0.22, 0.06, 1.48, matteBlackMat, -0.96, 0.49, 0);
+        addBox(thar, 0.22, 0.06, 1.48, matteBlackMat, 0.96, 0.49, 0);
 
-          const faceX = isRightSide ? width / 2 + 0.012 : -width / 2 - 0.012;
+        // Cabin / Hard Top Roof
+        addBox(thar, 1.72, 0.66, 2.26, hardTopMat, 0, 1.62, -0.68);
+        // Roof rib details
+        for (let x = -0.6; x <= 0.6; x += 0.3) {
+          addBox(thar, 0.06, 0.04, 2.1, hardTopMat, x, 1.96, -0.68);
+        }
 
-          for (let i = 0; i < 6; i++) {
-            const angle = (i / 6) * Math.PI * 2;
-            const arc = new THREE.Mesh(
-              new THREE.TorusGeometry(radius * 0.82, 0.02, 10, 16, Math.PI * 0.22),
-              blueGlowMat
-            );
-            arc.rotation.y = Math.PI / 2;
-            arc.rotation.x = angle;
-            arc.position.x = faceX;
-            wheelGroup.add(arc);
+        // Windshield Frame & Glass
+        addBox(thar, 1.66, 0.62, 0.08, paintMat, 0, 1.56, 0.48, -0.22, 0, 0);
+        addBox(thar, 1.48, 0.48, 0.09, glassMat, 0, 1.56, 0.49, -0.22, 0, 0);
 
-            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.022, radius * 0.72, 0.025), bodyPaintMat);
-            spoke.position.x = faceX;
-            spoke.position.y = Math.cos(angle) * radius * 0.36;
-            spoke.position.z = Math.sin(angle) * radius * 0.36;
-            spoke.rotation.x = -angle;
-            wheelGroup.add(spoke);
+        // Side Windows
+        [-0.865, 0.865].forEach((side) => {
+          addBox(thar, 0.04, 0.44, 0.88, glassMat, side, 1.6, -0.02);
+          addBox(thar, 0.04, 0.42, 0.92, glassMat, side, 1.6, -1.12);
+          // Door handle
+          addBox(thar, 0.05, 0.05, 0.16, matteBlackMat, side + (side > 0 ? 0.03 : -0.03), 1.12, -0.28);
+          // Side Mirror
+          addBox(thar, 0.16, 0.04, 0.05, matteBlackMat, side + (side > 0 ? 0.1 : -0.1), 1.38, 0.42);
+          addBox(thar, 0.14, 0.2, 0.08, matteBlackMat, side + (side > 0 ? 0.2 : -0.2), 1.42, 0.42);
+        });
+
+        // Rear Glass & Taillights
+        addBox(thar, 1.3, 0.44, 0.06, glassMat, 0, 1.6, -1.8);
+        [-0.78, 0.78].forEach((side) => {
+          addBox(thar, 0.14, 0.24, 0.08, taillightMat, side, 1.05, -1.85);
+        });
+
+        // High-Poly Mud-Terrain Wheel Builder
+        function createWheel() {
+          const wheel = new THREE.Group();
+
+          const tireGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.3, 32);
+          tireGeo.rotateZ(Math.PI / 2);
+          wheel.add(new THREE.Mesh(tireGeo, rubberMat));
+
+          const lugCount = 24;
+          for (let i = 0; i < lugCount; i++) {
+            const angle = (i / lugCount) * Math.PI * 2;
+            const lug = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.045, 0.075), rubberMat);
+            lug.position.set(0, Math.sin(angle) * 0.46, Math.cos(angle) * 0.46);
+            lug.rotation.x = -angle;
+            wheel.add(lug);
           }
 
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), blueGlowMat);
-          hub.rotation.z = Math.PI / 2;
-          hub.position.x = faceX;
-          wheelGroup.add(hub);
+          const rimGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.31, 24);
+          rimGeo.rotateZ(Math.PI / 2);
+          wheel.add(new THREE.Mesh(rimGeo, alloyMat));
 
-          pivot.add(wheelGroup);
-          car.add(pivot);
-          allWheels.push(wheelGroup);
-          if (isFront) frontWheels.push(pivot);
+          for (let i = 0; i < 5; i++) {
+            const angle = (i / 5) * Math.PI * 2;
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.055, 0.25), chromeMat);
+            spoke.rotation.x = angle;
+            wheel.add(spoke);
+          }
+
+          const hubGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.34, 16);
+          hubGeo.rotateZ(Math.PI / 2);
+          wheel.add(new THREE.Mesh(hubGeo, matteBlackMat));
+
+          return wheel;
         }
 
-        createWheel(-0.96, 0.39, 1.48, 0.39, 0.28, false, true);
-        createWheel(0.96, 0.39, 1.48, 0.39, 0.28, true, true);
-        createWheel(-0.98, 0.42, -1.42, 0.42, 0.34, false, false);
-        createWheel(0.98, 0.42, -1.42, 0.42, 0.34, true, false);
+        // Rear Mounted Spare Wheel (on back of Thar body)
+        const spareWheel = createWheel();
+        spareWheel.rotation.y = Math.PI / 2;
+        spareWheel.position.set(0, 1.12, -2.02);
+        thar.add(spareWheel);
 
-        // Nitro Flames
+        // Nitro Exhaust Flames attached to root (+Z is game rear)
         const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 8), flameMat);
-        flameL.rotation.x = -Math.PI / 2; flameL.position.set(-0.48, 0.36, -2.75); flameL.visible = false;
-        const flameR = flameL.clone(); flameR.position.x = 0.48;
-        car.add(flameL, flameR);
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.82, 8), flameMat);
+        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.46, 0.52, 2.38); flameL.visible = false;
+        const flameR = flameL.clone(); flameR.position.x = 0.46;
+        root.add(flameL, flameR);
+        root.userData.flames = [flameL, flameR];
+
+        // 4 Steerable & Rolling Wheels in root space (front = -Z, rear = +Z)
+        const frontWheels = [];
+        const allWheels = [];
+        [
+          [-0.98, 0.46, -1.24, true],
+          [0.98, 0.46, -1.24, true],
+          [-0.98, 0.46, 1.24, false],
+          [0.98, 0.46, 1.24, false]
+        ].forEach(([wx, wy, wz, isFront]) => {
+          const pivot = new THREE.Group();
+          pivot.position.set(wx, wy, wz);
+          const wheel = createWheel();
+          pivot.add(wheel);
+          root.add(pivot);
+          allWheels.push(wheel);
+          if (isFront) frontWheels.push(pivot);
+        });
 
         root.userData.frontWheels = frontWheels;
         root.userData.allWheels = allWheels;
-        root.userData.flames = [flameL, flameR];
         return root;
       }
 
@@ -1045,11 +1028,11 @@
       }
 
       function buildCarMesh(spec) {
+        if (spec.thar) {
+          return buildMahindraTharMesh(spec);
+        }
         if (spec.fortuner) {
           return buildToyotaFortunerMesh(spec);
-        }
-        if (spec.terzo) {
-          return buildTerzoMillennioMesh();
         }
 
         const g = new THREE.Group();
@@ -2049,7 +2032,7 @@
 
         cityGroup.add(circleGrp);
 
-        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Toyota Fortuner 3D)", "rgba(153,27,27,0.92)", "#ffffff");
+        const lbl = makeSpriteLabel("गोबरिया बावड़ी सेंटर चौराहा (Toyota Fortuner & Thar 3D)", "rgba(153,27,27,0.92)", "#ffffff");
         lbl.position.set(0, 14, midZ);
         cityGroup.add(lbl);
 
@@ -3139,12 +3122,6 @@
         requestAnimationFrame(animate);
         const dt = Math.min((now - lastTime) / 1000, 0.033);
         lastTime = now;
-
-        const tGlow = now * 0.001;
-        const glowVal = 1.9 + Math.sin(tGlow * 2.5) * 0.35;
-        for (let i = 0; i < terzoGlowMats.length; i++) {
-          terzoGlowMats[i].emissiveIntensity = glowVal;
-        }
 
         if (gameState === "lobby" || gameState === "splash") {
           showroomGroup.rotation.y += 0.55 * dt;
