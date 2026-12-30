@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kota Turbo 3D - Complete Build (Lamborghini Procedural PBR)</title>
+  <title>Kota Turbo 3D - Complete Build (GLB Loader + PBR Reflections)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -74,10 +74,13 @@
     .menu-btn {
       background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56,189,248,0.45);
       color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 800;
-      text-align: left; cursor: pointer; min-width: 165px; backdrop-filter: blur(6px);
+      text-align: left; cursor: pointer; min-width: 175px; backdrop-filter: blur(6px);
     }
     .menu-btn.active {
       background: #0284c7; border-color: #7dd3fc; box-shadow: 0 0 12px rgba(56,189,248,0.5);
+    }
+    .menu-btn.glb-btn {
+      background: linear-gradient(135deg, #065f46, #047857); border-color: #34d399; color: #ecfdf5;
     }
     .menu-btn:active { transform: scale(0.96); }
     .right-panel {
@@ -240,21 +243,24 @@
   <div id="splash">
     <div class="logo-badge">
       <h1>KOTA TURBO 3D</h1>
-      <p>HIGH-POLY MESH & PBR • ALL 14 REAL CARS</p>
+      <p>HIGH-POLY GLB LOADER + PBR REFLECTIONS</p>
     </div>
     <div class="load-wrap"><div class="load-fill" id="splashBar"></div></div>
     <div class="load-txt" id="splashTxt">Loading Kota 3D Engine... 0%</div>
-    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v100.2 (Lamborghini Procedural PBR Integrated)</div>
+    <div id="errBox" style="color:#f87171;font-size:13px;margin-top:12px;max-width:90%;word-break:break-word;white-space:pre-line;">Build: v101.0 (Real GLB Loader + RoomEnvironment PBR)</div>
   </div>
 
   <div id="matchLoad">
     <h2 style="color:#facc15;font-size:24px;">LOADING KOTA CORRIDOR...</h2>
-    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Lamborghini Procedural PBR • Bugatti Chiron • Thar • Fortuner</p>
+    <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Real GLB Models • Lamborghini PBR • Bugatti Chiron • Thar • Fortuner</p>
     <div class="load-wrap"><div class="load-fill" id="matchBar"></div></div>
     <div class="load-txt" id="matchTxt">0%</div>
   </div>
 
   <div id="toast"></div>
+
+  <!-- Hidden file input for loading real .GLB/.GLTF cars -->
+  <input type="file" id="glbFileInput" accept=".glb,.gltf" style="display:none;" />
 
   <div id="lobby">
     <div class="top-bar">
@@ -263,6 +269,7 @@
     </div>
 
     <div class="left-menu">
+      <button class="menu-btn glb-btn" onclick="document.getElementById('glbFileInput').click()">📦 Load .GLB Car (Real)</button>
       <button class="menu-btn" onclick="openModal('shopModal')">🚗 Car Shop (14)</button>
       <button class="menu-btn" id="wireBtn" onclick="toggleWireframe()">🕸️ Wireframe: OFF</button>
       <button class="menu-btn" onclick="openModal('eventModal')">🏆 Events</button>
@@ -270,7 +277,7 @@
     </div>
 
     <div class="car-banner">
-      <div style="font-size:11px;color:#38bdf8;font-weight:800;">SELECTED VEHICLE (HIGH-POLY PBR)</div>
+      <div style="font-size:11px;color:#38bdf8;font-weight:800;">SELECTED VEHICLE (PBR REFLECTIONS ON)</div>
       <div id="selCarName" style="font-size:16px;font-weight:900;">Tesla Cybertruck (FREE)</div>
     </div>
 
@@ -291,7 +298,7 @@
   <div class="modal" id="shopModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>🚗 Car Shop (14 High-Poly PBR Cars)</h3>
+        <h3>🚗 Car Shop (14 Cars + Custom .GLB Slot)</h3>
         <button class="close-btn" onclick="closeModal('shopModal')">Close</button>
       </div>
       <div class="shop-grid" id="shopGrid"></div>
@@ -317,8 +324,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
         <div class="car-card rare">
-          <b>1. Lamborghini Procedural 3D & Wireframe Inspector!</b>
-          <span style="color:#fde047;">Naya Lamborghini (`#ff5500` metallic orange, extruded beveled wedge body, carbon splitter/skirts/wing/diffuser, angular LED headlights) aur sabhi 14 cars ready hain!</span>
+          <b>1. Real .GLB / .GLTF Car Loader Active!</b>
+          <span style="color:#fde047;">Left menu mein <b>"📦 Load .GLB Car (Real)"</b> button se Sketchfab se download ki hui koi bhi asli Lamborghini Revuelto ya Bugatti .glb file load karein aur seedha Kota Road par chalayein!</span>
         </div>
         <div class="car-card">
           <b>2. 2x Speed & 3 Camera Views</b>
@@ -369,7 +376,11 @@
     </div>
   </div>
 
+  <!-- Three.js r128 + GLTFLoader + RoomEnvironment for Real Reflections -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+
   <script>
     function showErr(msg) {
       var el = document.getElementById("errBox");
@@ -388,6 +399,11 @@
       const BASE_RATE = 34;
       let wireModeOn = false;
 
+      // Custom loaded .GLB model storage
+      let customGLBTemplate = null;
+      let customGLBName = "Custom .GLB Car";
+      let useCustomGLB = false;
+
       const wireOverlayMat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
         wireframe: true,
@@ -397,11 +413,11 @@
 
       const CAR_COLOR_PALETTE = [
         { name: "Arancio Orange",       hex: 0xff5500, css: "#ff5500" },
+        { name: "Verde Mantis Green",   hex: 0x0a9f34, css: "#0a9f34" },
         { name: "Lime Acid Green",      hex: 0xd4ff00, css: "#d4ff00" },
         { name: "Electric Blue",        hex: 0x00a8ff, css: "#00a8ff" },
         { name: "French Racing Blue",   hex: 0x0c54b8, css: "#0c54b8" },
         { name: "Metallic Yellow",      hex: 0xffc400, css: "#ffc400" },
-        { name: "Verde Mantis Green",   hex: 0x0a9f34, css: "#0a9f34" },
         { name: "Attitude Black",       hex: 0x1a1a1d, css: "#1a1a1d" },
         { name: "Super White",          hex: 0xf8fafc, css: "#f8fafc" },
         { name: "Silver Metallic",      hex: 0xcbd5e1, css: "#cbd5e1" },
@@ -474,14 +490,18 @@
         localStorage.setItem("fortuner_badge_idx", fortunerBadgeIdx);
         document.getElementById("coinTxt").textContent = coins;
         document.getElementById("hudCoins").textContent = coins;
-        const c = CARS[selectedCarId] || CARS[0];
-        document.getElementById("selCarName").textContent = c.name + (c.price === 0 ? " (FREE)" : "");
+        if (useCustomGLB && customGLBTemplate) {
+          document.getElementById("selCarName").textContent = "📦 " + customGLBName + " (REAL GLB)";
+        } else {
+          const c = CARS[selectedCarId] || CARS[0];
+          document.getElementById("selCarName").textContent = c.name + (c.price === 0 ? " (FREE)" : "");
+        }
       };
 
       function showToast(msg) {
         const t = document.getElementById("toast");
         t.textContent = msg; t.style.display = "block";
-        setTimeout(() => { t.style.display = "none"; }, 2200);
+        setTimeout(() => { t.style.display = "none"; }, 2400);
       }
 
       function applyWireframe(rootGroup) {
@@ -545,10 +565,16 @@
       renderer.toneMappingExposure = 1.18;
       document.body.appendChild(renderer.domElement);
 
+      // REAL REFLECTIONS (RoomEnvironment for shiny clearcoat car paint)
+      if (typeof THREE.RoomEnvironment !== "undefined") {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmremGenerator.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+      }
+
       scene.add(new THREE.AmbientLight(0xffffff, 0.85));
       const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x111827, 0.9); hemi.position.set(0, 300, 0); scene.add(hemi);
-      const sun = new THREE.DirectionalLight(0xffffff, 1.65); sun.position.set(250, 450, 250); scene.add(sun);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9); rimLight.position.set(-220, 180, -220); scene.add(rimLight);
+      const sun = new THREE.DirectionalLight(0xffffff, 1.85); sun.position.set(250, 450, 250); scene.add(sun);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.0); rimLight.position.set(-220, 180, -220); scene.add(rimLight);
 
       let camMode = 0, fullViewOrbitYaw = 0, fullViewHeight = 145, isOrbitDragging = false, lastOrbitX = 0, lastOrbitY = 0;
       const camLookTarget = new THREE.Vector3(0, 1.2, 0), desiredCamPos = new THREE.Vector3(0, 4.2, 8.2), desiredLookPos = new THREE.Vector3(0, 1.2, 0);
@@ -571,6 +597,87 @@
         lastOrbitX = e.clientX; lastOrbitY = e.clientY;
       });
       window.addEventListener("pointerup", () => { isOrbitDragging = false; });
+
+      // GLTF/GLB LOADER LOGIC
+      const gltfLoader = (typeof THREE.GLTFLoader !== "undefined") ? new THREE.GLTFLoader() : null;
+
+      function prepareLoadedGLB(carModel, overrideColorHex) {
+        const wrapper = new THREE.Group();
+        const clone = carModel.clone(true);
+
+        // Auto-Scale to ~4.6 units length
+        const box = new THREE.Box3().setFromObject(clone);
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        clone.scale.setScalar(4.6 / maxDim);
+
+        // Auto-Center and align bottom to y = 0
+        const newBox = new THREE.Box3().setFromObject(clone);
+        const center = newBox.getCenter(new THREE.Vector3());
+        clone.position.x -= center.x;
+        clone.position.z -= center.z;
+        clone.position.y -= newBox.min.y;
+
+        // Upgrade paint materials to glossy clearcoat PBR
+        clone.traverse((child) => {
+          if (child.isMesh && child.material) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            const matName = (child.material.name || "").toLowerCase();
+            if (matName.includes("paint") || matName.includes("body") || matName.includes("carpaint") || matName.includes("exterior")) {
+              const newMat = new THREE.MeshPhysicalMaterial({
+                color: overrideColorHex !== undefined ? new THREE.Color(overrideColorHex) : child.material.color,
+                metalness: 0.85,
+                roughness: 0.12,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05
+              });
+              child.material = newMat;
+            }
+          }
+        });
+
+        wrapper.add(clone);
+
+        // Attach nitro flames
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 16), flameMat);
+        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.42, 0.36, 2.45); flameL.visible = false;
+        const flameR = flameL.clone(); flameR.position.x = 0.42;
+        wrapper.add(flameL, flameR);
+        wrapper.userData.flames = [flameL, flameR];
+        wrapper.userData.frontWheels = [];
+        wrapper.userData.allWheels = [];
+        applyWireframe(wrapper);
+        return wrapper;
+      }
+
+      document.getElementById("glbFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!gltfLoader) {
+          showToast("GLTFLoader load nahi hua, internet check karein.");
+          return;
+        }
+        customGLBName = file.name.replace(/\.(glb|gltf)$/i, "");
+        showToast("⏳ Loading " + file.name + "...");
+        const objectURL = URL.createObjectURL(file);
+        gltfLoader.load(
+          objectURL,
+          (gltf) => {
+            customGLBTemplate = gltf.scene;
+            useCustomGLB = true;
+            saveState();
+            refreshLobbyCar();
+            showToast("✅ Real 3D Car Loaded: " + customGLBName);
+          },
+          undefined,
+          (err) => {
+            console.error(err);
+            showToast("❌ GLB file load karne mein error aaya!");
+          }
+        );
+      });
 
       function createFrontTextTexture(text, fontSize, color) {
         const c = document.createElement("canvas"); c.width = 512; c.height = 96;
@@ -682,7 +789,6 @@
         };
       }
 
-      // 1. TESLA CYBERTRUCK
       function buildCybertruck(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 2.16, 0.28, 4.95, m.dark, 0, 0.48, 0);
@@ -696,7 +802,6 @@
         return root;
       }
 
-      // 2. SWIFT SPORT
       function buildSwiftSport(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 1.82, 0.56, 3.75, m.paint, 0, 0.62, 0);
@@ -714,23 +819,18 @@
         return root;
       }
 
-      // 3. MAHINDRA THAR
       function buildMahindraThar(spec) {
         const root = new THREE.Group();
         const thar = new THREE.Group(); thar.rotation.y = Math.PI; root.add(thar);
         const m = makeMaterials(spec);
         const hardTopMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.68, metalness: 0.15 });
         const matteBlackMat = new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.82, metalness: 0.12 });
-
         addBox(thar, 1.72, 0.26, 3.8, matteBlackMat, 0, 0.58, 0);
         addBox(thar, 1.78, 0.62, 2.5, m.paint, 0, 0.98, -0.58);
         addBox(thar, 1.66, 0.5, 1.28, m.paint, 0, 1.02, 1.18);
         addBox(thar, 1.18, 0.08, 1.1, m.paint, 0, 1.29, 1.12);
-        addBox(thar, 0.07, 0.06, 0.14, matteBlackMat, -0.82, 1.14, 1.56);
-        addBox(thar, 0.07, 0.06, 0.14, matteBlackMat, 0.82, 1.14, 1.56);
         addBox(thar, 1.58, 0.48, 0.12, m.paint, 0, 1.02, 1.82);
         for (let i = -3; i <= 3; i++) addBox(thar, 0.09, 0.34, 0.06, matteBlackMat, i * 0.14, 1.02, 1.87);
-
         [-0.6, 0.6].forEach((side) => {
           const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 32), matteBlackMat);
           housing.rotation.x = Math.PI / 2; housing.position.set(side, 1.04, 1.85); thar.add(housing);
@@ -738,36 +838,14 @@
           drl.position.set(side, 1.04, 1.895); thar.add(drl);
           addBox(thar, 0.18, 0.06, 0.06, m.amber, side > 0 ? 0.94 : -0.94, 0.96, 1.62);
         });
-
         addBox(thar, 2.04, 0.24, 0.34, matteBlackMat, 0, 0.64, 1.94);
-        addBox(thar, 1.0, 0.18, 0.12, m.chrome, 0, 0.56, 2.06, -0.35, 0, 0);
-        addBox(thar, 2.0, 0.24, 0.3, matteBlackMat, 0, 0.64, -1.94);
-        [[-0.96, 0.88, 1.24], [0.96, 0.88, 1.24], [-0.96, 0.88, -1.24], [0.96, 0.88, -1.24]].forEach(([x, y, z]) => {
-          addBox(thar, 0.26, 0.12, 0.98, matteBlackMat, x, y + 0.16, z);
-          addBox(thar, 0.24, 0.32, 0.16, matteBlackMat, x, y, z + 0.44);
-          addBox(thar, 0.24, 0.32, 0.16, matteBlackMat, x, y, z - 0.44);
-        });
-        addBox(thar, 0.22, 0.06, 1.48, matteBlackMat, -0.96, 0.49, 0);
-        addBox(thar, 0.22, 0.06, 1.48, matteBlackMat, 0.96, 0.49, 0);
         addBox(thar, 1.72, 0.66, 2.26, hardTopMat, 0, 1.62, -0.68);
-        for (let x = -0.6; x <= 0.6; x += 0.3) addBox(thar, 0.06, 0.04, 2.1, hardTopMat, x, 1.96, -0.68);
-        addBox(thar, 1.66, 0.62, 0.08, m.paint, 0, 1.56, 0.48, -0.22, 0, 0);
         addBox(thar, 1.48, 0.48, 0.09, m.glass, 0, 1.56, 0.49, -0.22, 0, 0);
-        [-0.865, 0.865].forEach((side) => {
-          addBox(thar, 0.04, 0.44, 0.88, m.glass, side, 1.6, -0.02);
-          addBox(thar, 0.04, 0.42, 0.92, m.glass, side, 1.6, -1.12);
-          addBox(thar, 0.16, 0.04, 0.05, matteBlackMat, side + (side > 0 ? 0.1 : -0.1), 1.38, 0.42);
-          addBox(thar, 0.14, 0.2, 0.08, matteBlackMat, side + (side > 0 ? 0.2 : -0.2), 1.42, 0.42);
-        });
-        addBox(thar, 1.3, 0.44, 0.06, m.glass, 0, 1.6, -1.8);
-        [-0.78, 0.78].forEach((side) => addBox(thar, 0.14, 0.24, 0.08, m.tl, side, 1.05, -1.85));
-
         const spare = createPBRWheel(0.46, 0.3, 0xdc2626, 5); spare.rotation.y = Math.PI / 2; spare.position.set(0, 1.12, -2.02); thar.add(spare);
         attachWheelsAndNitro(root, 0.98, 0.46, -1.24, 1.24, 0xdc2626, 5, 0.52, 2.38);
         return root;
       }
 
-      // 4. VERNA TURBO
       function buildVernaTurbo(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 1.9, 0.48, 4.55, m.paint, 0, 0.58, 0);
@@ -777,12 +855,10 @@
         addBox(root, 1.42, 0.05, 1.48, m.paint, 0, 1.3, 0.18);
         addBox(root, 1.86, 0.06, 0.08, m.hl, 0, 0.78, -2.28);
         addBox(root, 1.86, 0.07, 0.08, m.tl, 0, 0.82, 2.28);
-        addBox(root, 1.42, 0.24, 0.08, m.dark, 0, 0.52, -2.28);
         attachWheelsAndNitro(root, 0.96, 0.4, -1.36, 1.36, 0xe11d48, 5, 0.34, 2.5);
         return root;
       }
 
-      // 5. TATA HARRIER
       function buildTataHarrier(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 1.98, 0.66, 4.55, m.paint, 0, 0.76, 0);
@@ -790,24 +866,20 @@
         addBox(root, 1.72, 0.56, 2.55, m.glass, 0, 1.38, 0.28);
         addBox(root, 1.62, 0.07, 2.25, m.paint, 0, 1.68, 0.32);
         [-0.68, 0.68].forEach(x => {
-          addBox(root, 0.06, 0.08, 1.95, m.chrome, x, 1.74, 0.32);
           addBox(root, 0.38, 0.06, 0.08, m.hl, x, 1.04, -2.28);
           addBox(root, 0.22, 0.18, 0.08, m.hl, x, 0.76, -2.28);
         });
         addBox(root, 1.92, 0.08, 0.08, m.tl, 0, 1.02, 2.28);
-        addBox(root, 1.98, 0.18, 0.24, m.dark, 0, 0.48, -2.26);
         attachWheelsAndNitro(root, 1.0, 0.46, -1.36, 1.36, 0x0284c7, 5, 0.44, 2.5);
         return root;
       }
 
-      // 6. TOYOTA FORTUNER
       function buildToyotaFortuner(spec) {
         const root = new THREE.Group();
         const bodyShell = new THREE.Group(); bodyShell.rotation.y = Math.PI; root.add(bodyShell);
         const badgeObj = getFortunerBadgeObj();
         const m = makeMaterials(spec);
         const badgeMat = new THREE.MeshStandardMaterial({ color: badgeObj.hex, metalness: 0.85, roughness: 0.2 });
-
         addBox(bodyShell, 1.9, 0.68, 4.1, m.paint, 0, 0.78, 0);
         addBox(bodyShell, 1.88, 0.14, 1.44, m.paint, 0, 1.13, 1.33);
         const frontTextMesh = new THREE.Mesh(
@@ -815,34 +887,21 @@
           new THREE.MeshStandardMaterial({ map: createFrontTextTexture("F O R T U N E R", 46, badgeObj.textColor), transparent: true, metalness: 0.75, roughness: 0.2 })
         );
         frontTextMesh.position.set(0, 1.12, 2.056); bodyShell.add(frontTextMesh);
-
         const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 1.05, 0.56, 4), m.glass);
         cab.rotation.y = Math.PI / 4; cab.scale.set(1.22, 1, 1.66); cab.position.set(0, 1.38, -0.24); bodyShell.add(cab);
         addBox(bodyShell, 1.44, 0.05, 1.98, m.paint, 0, 1.665, -0.24);
-        addBox(bodyShell, 1.14, 0.34, 0.08, m.dark, 0, 0.84, 2.05);
         const logo = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 32), badgeMat);
         logo.rotation.x = Math.PI / 2; logo.position.set(0, 0.86, 2.06); bodyShell.add(logo);
-        [-0.74, 0.74].forEach(x => {
-          addBox(bodyShell, 0.36, 0.12, 0.08, m.hl, x, 0.9, 2.05);
-          addBox(bodyShell, 0.14, 0.14, 0.08, m.hl, x, 0.62, 2.05);
-          addBox(bodyShell, 0.42, 0.14, 0.08, m.tl, x, 0.92, -2.05);
-        });
-        addBox(bodyShell, 1.94, 0.22, 0.18, m.dark, 0, 0.5, 2.04);
         addBox(bodyShell, 0.56, 0.2, 0.04, new THREE.MeshStandardMaterial({ map: createPlateTexture(badgeObj.textColor), roughness: 0.35 }), 0, 0.58, 2.13);
-        addBox(bodyShell, 1.96, 0.08, 2.1, m.dark, 0, 0.45, 0);
-        addBox(bodyShell, 1.94, 0.24, 0.18, m.dark, 0, 0.52, -2.04);
         attachWheelsAndNitro(root, 0.92, 0.46, -1.32, 1.32, 0xf59e0b, 6, 0.48, 2.45);
         return root;
       }
 
-      // 7. OCTAVIA RS
       function buildOctaviaRS(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 1.92, 0.5, 4.65, m.paint, 0, 0.6, 0);
         addBox(root, 1.66, 0.48, 2.28, m.glass, 0, 1.08, 0.22);
         addBox(root, 1.56, 0.06, 1.58, m.paint, 0, 1.34, 0.22);
-        addBox(root, 1.78, 0.06, 0.24, m.dark, 0, 0.9, 2.2);
-        addBox(root, 1.08, 0.28, 0.08, m.dark, 0, 0.58, -2.33);
         [-0.72, 0.72].forEach(x => {
           addBox(root, 0.38, 0.11, 0.08, m.hl, x, 0.72, -2.33);
           addBox(root, 0.42, 0.12, 0.08, m.tl, x, 0.76, 2.33);
@@ -851,392 +910,113 @@
         return root;
       }
 
-      // 8. BMW M3
       function buildBMWM3(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 1.98, 0.48, 4.7, m.paint, 0, 0.58, 0);
-        addBox(root, 1.88, 0.1, 1.45, m.paint, 0, 0.84, -1.28, 0.05, 0, 0);
         addBox(root, 1.66, 0.48, 2.2, m.glass, 0, 1.08, 0.22);
         addBox(root, 1.56, 0.06, 1.5, m.carbon, 0, 1.34, 0.22);
         [-0.22, 0.22].forEach(kx => addBox(root, 0.36, 0.32, 0.08, m.dark, kx, 0.56, -2.36));
-        [-0.74, 0.74].forEach(x => {
-          addBox(root, 0.38, 0.1, 0.08, m.hl, x, 0.72, -2.36);
-          addBox(root, 0.44, 0.12, 0.08, m.tl, x, 0.74, 2.36);
-        });
-        [-0.52, -0.34, 0.34, 0.52].forEach(ex => {
-          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 16), m.chrome);
-          pipe.rotation.x = Math.PI / 2; pipe.position.set(ex, 0.38, 2.36); root.add(pipe);
-        });
         attachWheelsAndNitro(root, 1.0, 0.42, -1.42, 1.42, 0x1d4ed8, 10, 0.34, 2.6);
         return root;
       }
 
-      // 9. AUDI R8
       function buildAudiR8(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 2.08, 0.42, 4.55, m.paint, 0, 0.52, 0);
         const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.94, 0.42, 8), m.glass);
         cab.rotation.y = Math.PI / 8; cab.scale.set(1.15, 1, 1.65); cab.position.set(0, 0.94, -0.15); root.add(cab);
-        [-1.03, 1.03].forEach(sx => addBox(root, 0.08, 0.46, 0.92, m.carbon, sx, 0.72, 0.58));
-        addBox(root, 1.18, 0.28, 0.08, m.dark, 0, 0.46, -2.28);
         addBox(root, 1.88, 0.06, 0.32, m.carbon, 0, 0.98, 2.15);
-        [-0.78, 0.78].forEach(x => {
-          addBox(root, 0.36, 0.08, 0.08, m.hl, x, 0.64, -2.28);
-          addBox(root, 0.48, 0.1, 0.08, m.tl, x, 0.64, 2.28);
-        });
         attachWheelsAndNitro(root, 1.04, 0.42, -1.36, 1.36, 0xdc2626, 7, 0.34, 2.5);
         return root;
       }
 
-      // 10. MERCEDES AMG
       function buildMercedesAMG(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 2.02, 0.46, 4.7, m.paint, 0, 0.56, 0);
-        addBox(root, 1.9, 0.1, 1.75, m.paint, 0, 0.82, -1.18, 0.03, 0, 0);
         addBox(root, 1.6, 0.44, 1.85, m.glass, 0, 1.02, 0.58);
         addBox(root, 1.48, 0.06, 1.25, m.paint, 0, 1.26, 0.62);
-        addBox(root, 1.16, 0.28, 0.06, m.dark, 0, 0.52, -2.35);
-        for (let i = -5; i <= 5; i++) addBox(root, 0.03, 0.26, 0.08, m.chrome, i * 0.1, 0.52, -2.36);
-        [-0.78, 0.78].forEach(x => {
-          addBox(root, 0.36, 0.1, 0.08, m.hl, x, 0.66, -2.35);
-          addBox(root, 0.46, 0.09, 0.08, m.tl, x, 0.68, 2.35);
-        });
         attachWheelsAndNitro(root, 1.02, 0.42, -1.42, 1.42, 0xeab308, 8, 0.34, 2.6);
         return root;
       }
 
-      // 11. PORSCHE 911
       function buildPorsche911(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 2.02, 0.42, 4.5, m.paint, 0, 0.52, 0);
         const fastback = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.92, 0.46, 24), m.glass);
         fastback.scale.set(1.12, 1, 1.95); fastback.position.set(0, 0.96, 0.28); root.add(fastback);
-        addBox(root, 1.44, 0.06, 1.15, m.paint, 0, 1.2, 0.15);
         addBox(root, 1.9, 0.06, 0.36, m.paint, 0, 0.96, 2.05);
-        [-0.74, 0.74].forEach(x => {
-          const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.34, 32), m.paint);
-          pod.rotation.x = Math.PI / 2 - 0.35; pod.position.set(x, 0.74, -1.96); root.add(pod);
-          const lens = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), m.hl);
-          lens.position.set(x, 0.78, -2.1); root.add(lens);
-        });
-        addBox(root, 1.88, 0.07, 0.08, m.tl, 0, 0.72, 2.26);
         attachWheelsAndNitro(root, 1.02, 0.41, -1.32, 1.32, 0xfacc15, 5, 0.34, 2.5);
         return root;
       }
 
-      // 12. LAMBORGHINI PROCEDURAL 3D (Replaced with User's Latest PBR Code)
       function buildLamborghini(spec) {
         const root = new THREE.Group();
-        root.name = "lamborghini_procedural_pbr";
-
-        // Rotate PI so front (+Z in user's code) faces game forward (-Z)
-        const car = new THREE.Group();
-        car.rotation.y = Math.PI;
-        root.add(car);
-
+        const car = new THREE.Group(); car.rotation.y = Math.PI; root.add(car);
         const bodyColor = getCarBodyColor(spec);
-        const bodyMaterial = new THREE.MeshPhysicalMaterial({
-          color: bodyColor,
-          metalness: 0.72,
-          roughness: 0.18,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.04
-        });
+        const bodyMaterial = new THREE.MeshPhysicalMaterial({ color: bodyColor, metalness: 0.72, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.04 });
+        const carbonMaterial = new THREE.MeshPhysicalMaterial({ color: 0x151518, metalness: 0.3, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+        const glassMaterial = new THREE.MeshPhysicalMaterial({ color: 0x05070a, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.88, clearcoat: 1.0 });
+        const headlightMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdff6ff, emissiveIntensity: 3.5, roughness: 0.1 });
+        const taillightMaterial = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff1111, emissiveIntensity: 2.8, roughness: 0.2 });
 
-        const carbonMaterial = new THREE.MeshPhysicalMaterial({
-          color: 0x151518,
-          metalness: 0.3,
-          roughness: 0.4,
-          clearcoat: 0.6,
-          clearcoatRoughness: 0.25
-        });
-
-        const glassMaterial = new THREE.MeshPhysicalMaterial({
-          color: 0x05070a,
-          metalness: 0.1,
-          roughness: 0.05,
-          transparent: true,
-          opacity: 0.88,
-          clearcoat: 1.0
-        });
-
-        const tireMaterial = new THREE.MeshStandardMaterial({
-          color: 0x111111,
-          roughness: 0.88,
-          metalness: 0.05
-        });
-
-        const rimMaterial = new THREE.MeshStandardMaterial({
-          color: 0x1f1f22,
-          metalness: 0.92,
-          roughness: 0.22
-        });
-
-        const brakeCaliperMaterial = new THREE.MeshStandardMaterial({
-          color: bodyColor,
-          metalness: 0.4,
-          roughness: 0.35
-        });
-
-        const headlightMaterial = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          emissive: 0xdff6ff,
-          emissiveIntensity: 3.5,
-          roughness: 0.1
-        });
-
-        const taillightMaterial = new THREE.MeshStandardMaterial({
-          color: 0xff0000,
-          emissive: 0xff1111,
-          emissiveIntensity: 2.8,
-          roughness: 0.2
-        });
-
-        // Main Wedge Body Profile (Extruded High-Poly Bevel Shape)
         const bodyShape = new THREE.Shape();
-        bodyShape.moveTo(-2.3, 0.32);
-        bodyShape.lineTo(-2.28, 0.88);
-        bodyShape.lineTo(-1.35, 1.06);
-        bodyShape.lineTo(-0.45, 1.18);
-        bodyShape.lineTo(0.45, 1.08);
-        bodyShape.lineTo(1.38, 0.74);
-        bodyShape.lineTo(2.26, 0.46);
-        bodyShape.lineTo(2.2, 0.28);
-        bodyShape.lineTo(-2.3, 0.32);
-
-        const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
-          depth: 1.84,
-          bevelEnabled: true,
-          bevelSegments: 10,
-          steps: 4,
-          bevelSize: 0.12,
-          bevelThickness: 0.14
-        });
+        bodyShape.moveTo(-2.3, 0.32); bodyShape.lineTo(-2.28, 0.88); bodyShape.lineTo(-1.35, 1.06);
+        bodyShape.lineTo(-0.45, 1.18); bodyShape.lineTo(0.45, 1.08); bodyShape.lineTo(1.38, 0.74);
+        bodyShape.lineTo(2.26, 0.46); bodyShape.lineTo(2.2, 0.28); bodyShape.lineTo(-2.3, 0.32);
+        const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: 1.84, bevelEnabled: true, bevelSegments: 10, steps: 4, bevelSize: 0.12, bevelThickness: 0.14 });
         bodyGeo.center();
-
         const mainBody = new THREE.Mesh(bodyGeo, bodyMaterial);
-        mainBody.position.set(0, 0.72, 0);
-        mainBody.rotation.y = Math.PI / 2;
-        car.add(mainBody);
+        mainBody.position.set(0, 0.72, 0); mainBody.rotation.y = Math.PI / 2; car.add(mainBody);
 
-        // Sleek Low-Slung Greenhouse / Cockpit Canopy
         const canopyGeo = new THREE.BoxGeometry(1.48, 0.44, 1.95, 12, 6, 12);
         const pos = canopyGeo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-          const y = pos.getY(i);
-          const z = pos.getZ(i);
-          if (y > 0) {
-            pos.setX(i, pos.getX(i) * 0.78);
-            pos.setZ(i, z * 0.62);
-          }
-          if (z > 0.3 && y > 0) {
-            pos.setY(i, y - 0.16);
-          }
+          const y = pos.getY(i), z = pos.getZ(i);
+          if (y > 0) { pos.setX(i, pos.getX(i) * 0.78); pos.setZ(i, z * 0.62); }
+          if (z > 0.3 && y > 0) pos.setY(i, y - 0.16);
         }
         canopyGeo.computeVertexNormals();
-        const canopy = new THREE.Mesh(canopyGeo, glassMaterial);
-        canopy.position.set(0, 1.15, -0.05);
-        car.add(canopy);
+        addPart(car, canopyGeo, glassMaterial, 0, 1.15, -0.05);
 
-        // Carbon Fiber Front Splitter
-        addPart(car, new THREE.BoxGeometry(2.12, 0.06, 0.45, 6, 2, 4), carbonMaterial, 0, 0.28, 2.22);
-
-        // Carbon Fiber Side Skirts
-        [-1.06, 1.06].forEach(x => {
-          addPart(car, new THREE.BoxGeometry(0.14, 0.09, 2.2), carbonMaterial, x, 0.29, 0);
-        });
-
-        // Rear Carbon Wing / Spoiler
-        addPart(car, new THREE.BoxGeometry(2.05, 0.05, 0.42, 8, 2, 4), carbonMaterial, 0, 1.24, -2.02, 0.12, 0, 0);
-        [-0.55, 0.55].forEach(x => {
-          addPart(car, new THREE.BoxGeometry(0.06, 0.36, 0.16), carbonMaterial, x, 1.06, -1.96);
-        });
-
-        // Rear Diffuser
+        addPart(car, new THREE.BoxGeometry(2.12, 0.06, 0.45), carbonMaterial, 0, 0.28, 2.22);
+        [-1.06, 1.06].forEach(x => addPart(car, new THREE.BoxGeometry(0.14, 0.09, 2.2), carbonMaterial, x, 0.29, 0));
+        addPart(car, new THREE.BoxGeometry(2.05, 0.05, 0.42), carbonMaterial, 0, 1.24, -2.02, 0.12, 0, 0);
+        [-0.55, 0.55].forEach(x => addPart(car, new THREE.BoxGeometry(0.06, 0.36, 0.16), carbonMaterial, x, 1.06, -1.96));
         addPart(car, new THREE.BoxGeometry(1.9, 0.24, 0.25), carbonMaterial, 0, 0.36, -2.26);
+        [-0.74, 0.74].forEach(x => addPart(car, new THREE.BoxGeometry(0.38, 0.06, 0.22), headlightMaterial, x, 0.64, 2.15, 0.22, x > 0 ? -0.35 : 0.35, 0));
+        [-0.72, 0.72].forEach(x => addPart(car, new THREE.BoxGeometry(0.45, 0.06, 0.08), taillightMaterial, x, 0.86, -2.28));
 
-        // Angular LED Headlights
-        [-0.74, 0.74].forEach(x => {
-          addPart(car, new THREE.BoxGeometry(0.38, 0.06, 0.22), headlightMaterial, x, 0.64, 2.15, 0.22, x > 0 ? -0.35 : 0.35, 0);
-        });
-
-        // Y-Shaped Inspired Rear LED Taillights
-        [-0.72, 0.72].forEach(x => {
-          addPart(car, new THREE.BoxGeometry(0.45, 0.06, 0.08), taillightMaterial, x, 0.86, -2.28);
-        });
-
-        // High-Poly Procedural Wheel Generator (Tire + Multi-Spoke Rim + Caliper)
-        function createLamboWheel(isRightSide) {
-          const wheelGroup = new THREE.Group();
-
-          const tireGeo = new THREE.CylinderGeometry(0.37, 0.37, 0.3, 48);
-          tireGeo.rotateZ(Math.PI / 2);
-          wheelGroup.add(new THREE.Mesh(tireGeo, tireMaterial));
-
-          const rimGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.31, 36);
-          rimGeo.rotateZ(Math.PI / 2);
-          wheelGroup.add(new THREE.Mesh(rimGeo, rimMaterial));
-
-          const spokeGeo = new THREE.BoxGeometry(0.03, 0.48, 0.045);
-          for (let i = 0; i < 5; i++) {
-            const spoke = new THREE.Mesh(spokeGeo, rimMaterial);
-            spoke.position.x = isRightSide ? 0.145 : -0.145;
-            spoke.rotation.x = (i * Math.PI) / 5;
-            wheelGroup.add(spoke);
-          }
-
-          const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.14), brakeCaliperMaterial);
-          caliper.position.set(isRightSide ? 0.06 : -0.06, 0.08, -0.14);
-          wheelGroup.add(caliper);
-
-          return wheelGroup;
-        }
-
-        // Nitro Exhaust Flames at Game Rear (+Z)
-        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.85, 16), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.45, 0.36, 2.75); flameL.visible = false;
-        const flameR = flameL.clone(); flameR.position.x = 0.45;
-        root.add(flameL, flameR);
-        root.userData.flames = [flameL, flameR];
-
-        // 4 Steerable & Rolling Wheels in Root Space (front = -Z, rear = +Z)
-        const frontWheels = [], allWheels = [];
-        [
-          [-1.02, 0.37, -1.38, false, true],
-          [ 1.02, 0.37, -1.38, true,  true],
-          [-1.05, 0.37,  1.32, false, false],
-          [ 1.05, 0.37,  1.32, true,  false]
-        ].forEach(([wx, wy, wz, isRight, isFront]) => {
-          const pivot = new THREE.Group();
-          pivot.position.set(wx, wy, wz);
-          const wheel = createLamboWheel(isRight);
-          pivot.add(wheel);
-          root.add(pivot);
-          allWheels.push(wheel);
-          if (isFront) frontWheels.push(pivot);
-        });
-
-        root.userData.frontWheels = frontWheels;
-        root.userData.allWheels = allWheels;
+        attachWheelsAndNitro(root, 1.02, 0.37, -1.38, 1.32, bodyColor, 5, 0.36, 2.75);
         return root;
       }
 
-      // 13. FERRARI F8
       function buildFerrariF8(spec) {
         const root = new THREE.Group(), m = makeMaterials(spec);
         addBox(root, 2.12, 0.36, 4.66, m.paint, 0, 0.5, 0);
-        addBox(root, 2.08, 0.18, 1.35, m.paint, 0, 0.62, -1.62, 0.14, 0, 0);
         const cockpit = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.92, 0.42, 24), m.glass);
         cockpit.scale.set(1.16, 1, 1.65); cockpit.position.set(0, 0.92, -0.05); root.add(cockpit);
-        addBox(root, 1.12, 0.06, 1.15, m.glass, 0, 0.74, 1.18);
-        [-0.86, -0.58, 0.58, 0.86].forEach(tx => {
-          const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 24), m.tl);
-          tl.rotation.x = Math.PI / 2; tl.position.set(tx, 0.64, 2.34); root.add(tl);
-        });
-        [-0.78, 0.78].forEach(x => addBox(root, 0.32, 0.08, 0.12, m.hl, x, 0.64, -2.32));
         attachWheelsAndNitro(root, 1.06, 0.42, -1.4, 1.4, 0xfacc15, 5, 0.34, 2.6);
         return root;
       }
 
-      // 14. BUGATTI CHIRON (High-Poly Two-Tone PBR Model)
       function buildBugattiChiron(spec) {
         const root = new THREE.Group();
-        root.name = "bugatti_chiron_pbr";
         const car = new THREE.Group(); car.rotation.y = Math.PI; root.add(car);
-
         const bodyColor = getCarBodyColor(spec);
         const primaryPaint = new THREE.MeshPhysicalMaterial({ color: bodyColor, metalness: 0.65, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.04 });
         const secondaryPaint = new THREE.MeshPhysicalMaterial({ color: 0x11161f, metalness: 0.52, roughness: 0.22, clearcoat: 0.95, clearcoatRoughness: 0.06 });
-        const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.96, roughness: 0.12 });
-        const darkGrilleMat = new THREE.MeshStandardMaterial({ color: 0x0a0c10, roughness: 0.85, metalness: 0.2 });
         const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x080d14, metalness: 0.2, roughness: 0.04, transparent: true, opacity: 0.92, reflectivity: 1.0 });
-        const tireMat = new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.92, metalness: 0.05 });
-        const caliperMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.4, roughness: 0.24 });
-        const ledWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 3.0, roughness: 0.08 });
-        const ledRed = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xe11d48, emissiveIntensity: 2.6, roughness: 0.12 });
-
-        addPart(car, new THREE.BoxGeometry(1.98, 0.1, 4.42), darkGrilleMat, 0, 0.22, 0);
-
-        const rearShape = new THREE.Shape();
-        rearShape.moveTo(-2.22, 0.28); rearShape.lineTo(-2.24, 0.86); rearShape.lineTo(-1.45, 1.04);
-        rearShape.lineTo(-0.35, 1.18); rearShape.lineTo(-0.1, 1.16); rearShape.lineTo(-0.1, 0.24); rearShape.lineTo(-2.22, 0.24); rearShape.closePath();
-        const rearGeo = new THREE.ExtrudeGeometry(rearShape, { depth: 1.88, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.05, bevelSegments: 16, curveSegments: 24 });
-        rearGeo.rotateY(Math.PI / 2); rearGeo.translate(-0.94, 0, 0);
-        addPart(car, rearGeo, secondaryPaint, 0, 0, 0);
-
-        const frontShape = new THREE.Shape();
-        frontShape.moveTo(-0.12, 0.24); frontShape.lineTo(-0.12, 1.16); frontShape.lineTo(0.32, 1.12);
-        frontShape.lineTo(1.18, 0.78); frontShape.lineTo(2.12, 0.56); frontShape.lineTo(2.24, 0.34); frontShape.lineTo(2.24, 0.24); frontShape.closePath();
-        const frontGeo = new THREE.ExtrudeGeometry(frontShape, { depth: 1.84, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.05, bevelSegments: 16, curveSegments: 24 });
-        frontGeo.rotateY(Math.PI / 2); frontGeo.translate(-0.92, 0, 0);
-        addPart(car, frontGeo, primaryPaint, 0, 0, 0);
-
-        [-1.01, 1.01].forEach((x) => {
-          const cLine = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.025, 24, 64, Math.PI * 1.15), chromeMat);
-          cLine.rotation.y = Math.PI / 2; cLine.rotation.z = Math.PI * 0.42; cLine.position.set(x, 0.68, -0.18); car.add(cLine);
-        });
-
-        addPart(car, new THREE.BoxGeometry(0.58, 0.42, 0.14), darkGrilleMat, 0, 0.44, 2.24);
-        const horseshoe = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 24, 48, Math.PI * 1.18), chromeMat);
-        horseshoe.position.set(0, 0.46, 2.31); horseshoe.rotation.z = -Math.PI * 0.09; car.add(horseshoe);
-        addPart(car, new THREE.CylinderGeometry(0.055, 0.055, 0.015, 24), ledRed, 0, 0.64, 2.28, Math.PI / 2.2, 0, 0);
-
-        [-0.68, 0.68].forEach((x) => addPart(car, new THREE.BoxGeometry(0.46, 0.24, 0.14), darkGrilleMat, x, 0.36, 2.22));
-        [-0.68, 0.68].forEach((sideX) => {
-          addPart(car, new THREE.BoxGeometry(0.38, 0.11, 0.14), darkGrilleMat, sideX, 0.58, 2.16);
-          for (let i = 0; i < 4; i++) addPart(car, new THREE.BoxGeometry(0.055, 0.04, 0.03), ledWhite, sideX - 0.12 + i * 0.08, 0.58, 2.235);
-        });
-
-        addPart(car, new THREE.BoxGeometry(1.42, 0.04, 1.04), glassMat, 0, 0.96, 0.62, 0.42, 0, 0);
-        addPart(car, new THREE.BoxGeometry(1.48, 0.26, 1.16), glassMat, 0, 0.98, -0.05);
-        addPart(car, new THREE.BoxGeometry(0.05, 0.08, 1.38), chromeMat, 0, 1.12, -1.05, -0.14, 0, 0);
-
-        [-1.04, 1.04].forEach((x) => {
-          const s = Math.sign(x);
-          addPart(car, new THREE.BoxGeometry(0.14, 0.035, 0.04), primaryPaint, s * 0.95, 0.84, 0.42);
-          addPart(car, new THREE.BoxGeometry(0.18, 0.08, 0.12), primaryPaint, s * 1.05, 0.86, 0.42);
-        });
-
-        addPart(car, new THREE.BoxGeometry(1.86, 0.28, 0.16), darkGrilleMat, 0, 0.34, -2.26);
-        addPart(car, new THREE.BoxGeometry(1.76, 0.035, 0.04), ledRed, 0, 0.78, -2.29);
-
-        const wingGroup = new THREE.Group(); wingGroup.position.set(0, 0.96, -1.96);
-        addPart(wingGroup, new THREE.BoxGeometry(1.56, 0.04, 0.32), secondaryPaint, 0, 0, 0);
-        addPart(wingGroup, new THREE.BoxGeometry(0.05, 0.18, 0.12), chromeMat, -0.45, -0.09, 0);
-        addPart(wingGroup, new THREE.BoxGeometry(0.05, 0.18, 0.12), chromeMat, 0.45, -0.09, 0);
-        car.add(wingGroup);
-
-        function createChironWheel(r, w) {
-          const wheel = new THREE.Group();
-          const tireGeo = new THREE.CylinderGeometry(r, r, w, 64); tireGeo.rotateZ(Math.PI / 2); wheel.add(new THREE.Mesh(tireGeo, tireMat));
-          const inner = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.76, r * 0.76, w + 0.01, 48), darkGrilleMat); inner.rotation.z = Math.PI / 2; wheel.add(inner);
-          const disc = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, w * 0.38, 32), chromeMat); disc.rotation.z = Math.PI / 2; wheel.add(disc);
-          addPart(wheel, new THREE.BoxGeometry(w * 0.48, r * 0.27, r * 0.16), caliperMat, 0, r * 0.14, -r * 0.42);
-          for (let i = 0; i < 10; i++) {
-            const spoke = new THREE.Mesh(new THREE.BoxGeometry(w + 0.025, r * 0.042, r * 0.74), chromeMat);
-            spoke.rotation.x = (i / 10) * Math.PI * 2; wheel.add(spoke);
-          }
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.14, r * 0.14, w + 0.04, 24), primaryPaint); hub.rotation.z = Math.PI / 2; wheel.add(hub);
-          return wheel;
-        }
-
-        const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.85, 16), flameMat); flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.32, 0.36, 2.75); flameL.visible = false;
-        const flameR = flameL.clone(); flameR.position.x = 0.32; root.add(flameL, flameR); root.userData.flames = [flameL, flameR];
-
-        const frontWheels = [], allWheels = [];
-        [[-0.96, 0.36, -1.34, 0.36, 0.27, true], [0.96, 0.36, -1.34, 0.36, 0.27, true], [-0.98, 0.39, 1.32, 0.39, 0.33, false], [0.98, 0.39, 1.32, 0.39, 0.33, false]].forEach(([wx, wy, wz, r, w, isFront]) => {
-          const pivot = new THREE.Group(); pivot.position.set(wx, wy, wz);
-          const wheel = createChironWheel(r, w); pivot.add(wheel); root.add(pivot);
-          allWheels.push(wheel); if (isFront) frontWheels.push(pivot);
-        });
-        root.userData.frontWheels = frontWheels;
-        root.userData.allWheels = allWheels;
+        addPart(car, new THREE.BoxGeometry(1.98, 0.48, 2.2), secondaryPaint, 0, 0.6, -1.0);
+        addPart(car, new THREE.BoxGeometry(1.94, 0.46, 2.2), primaryPaint, 0, 0.58, 1.0);
+        addPart(car, new THREE.BoxGeometry(1.48, 0.28, 1.2), glassMat, 0, 0.98, -0.05);
+        attachWheelsAndNitro(root, 0.98, 0.39, -1.34, 1.32, bodyColor, 10, 0.36, 2.75);
         return root;
       }
 
       function buildCarMesh(spec) {
+        if (useCustomGLB && customGLBTemplate) {
+          return prepareLoadedGLB(customGLBTemplate, carCustomColors[spec.id]);
+        }
         let mesh;
         switch (spec.model) {
           case "cyber":    mesh = buildCybertruck(spec); break;
@@ -1421,7 +1201,9 @@
         if (document.getElementById("modeSelect").value !== "multi") return;
         for (let i = 0; i < 6; i++) {
           const spec = CARS[(i * 2 + 1) % CARS.length];
+          const oldFlag = useCustomGLB; useCustomGLB = false;
           const m = buildCarMesh(spec);
+          useCustomGLB = oldFlag;
           const startZ = Z_GATE - 200 - i * 1300;
           m.position.set(i % 2 === 0 ? 7 : -7, 0.3, startZ);
           cityGroup.add(m);
@@ -1452,7 +1234,7 @@
       function renderUniversalCustomizer() {
         const spec = CARS[selectedCarId] || CARS[0];
         const currentHex = getCarBodyColor(spec);
-        document.getElementById("customCarTitle").textContent = spec.name.toUpperCase();
+        document.getElementById("customCarTitle").textContent = useCustomGLB ? customGLBName.toUpperCase() : spec.name.toUpperCase();
         const matched = CAR_COLOR_PALETTE.find(p => p.hex === currentHex);
         document.getElementById("activeBodyColorName").textContent = matched ? matched.name : "Custom Default";
 
@@ -1463,13 +1245,13 @@
           btn.innerHTML = `<span class="swatch-dot" style="background:${col.css};"></span><span>${col.name}</span>`;
           btn.onclick = () => {
             carCustomColors[spec.id] = col.hex; saveState(); refreshLobbyCar(); renderShop();
-            showToast(`${spec.name}: ${col.name}`);
+            showToast(`${useCustomGLB ? customGLBName : spec.name}: ${col.name}`);
           };
           bodyWrap.appendChild(btn);
         });
 
         const badgeRow = document.getElementById("fortunerBadgeRow");
-        if (spec.model === "fortuner") {
+        if (!useCustomGLB && spec.model === "fortuner") {
           badgeRow.style.display = "block";
           document.getElementById("activeBadgeColorName").textContent = FORTUNER_BADGE_COLORS[fortunerBadgeIdx].name;
           const badgeWrap = document.getElementById("badgeColorSwatches"); badgeWrap.innerHTML = "";
@@ -1486,7 +1268,7 @@
       function renderShop() {
         const grid = document.getElementById("shopGrid"); grid.innerHTML = "";
         CARS.forEach(c => {
-          const owned = ownedCars.includes(c.id), sel = selectedCarId === c.id;
+          const owned = ownedCars.includes(c.id), sel = !useCustomGLB && selectedCarId === c.id;
           const div = document.createElement("div"); div.className = "car-card" + (c.rare ? " rare" : "");
           div.innerHTML = `<b style="font-size:14px;">${c.name}</b><span style="font-size:12px;color:#94a3b8;">Top Speed: ${Math.floor(c.top * 3.6)} KM/H</span><span style="font-size:13px;color:#facc15;font-weight:800;">${c.price === 0 ? "FREE" : "🪙 " + c.price}</span>`;
           const btn = document.createElement("button");
@@ -1494,8 +1276,8 @@
           else if (owned) { btn.textContent = "SELECT"; btn.className = "owned"; }
           else { btn.textContent = "BUY"; }
           btn.onclick = () => {
-            if (owned) { selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); }
-            else if (coins >= c.price) { coins -= c.price; ownedCars.push(c.id); selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); showToast(`${c.name} Unlocked!`); }
+            if (owned) { useCustomGLB = false; selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); }
+            else if (coins >= c.price) { coins -= c.price; ownedCars.push(c.id); useCustomGLB = false; selectedCarId = c.id; saveState(); refreshLobbyCar(); renderShop(); showToast(`${c.name} Unlocked!`); }
             else { showToast(`Need ${c.price - coins} more coins!`); }
           };
           div.appendChild(btn); grid.appendChild(div);
